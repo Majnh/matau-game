@@ -20,4 +20,4 @@ Chạy `npm run check:fast` từ thư mục gốc để kiểm tra kiểu dữ l
 
 Workflow GitHub Actions kiểm tra pull request và triển khai nhánh `main` lên Cloudflare. Cấu hình secret `CLOUDFLARE_API_TOKEN` và các biến `CLOUDFLARE_ACCOUNT_ID`, `PAGES_PROJECT_NAME`, `VITE_API_URL`, `VITE_WS_URL`, `VITE_TURNSTILE_SITE_KEY` trong GitHub Actions. Worker và D1 được triển khai trước khi upload `frontend/dist` lên Pages.
 
-Build production trong CI bật giao diện Solo khi `VITE_SOLO_ENABLED=true`. Solo cần bộ ảnh và font có quyền sử dụng phù hợp tại `frontend/public/solo-assets/` và cấu hình riêng trên Worker. Các test đối chiếu kết quả tính điểm dùng tài liệu cục bộ tại `docs/references/` khi có dữ liệu tham chiếu.
+Build production trong CI bật MaTau Solo khi `VITE_SOLO_ENABLED=true`, dùng giao diện mặt bài chữ và ký hiệu. Solo cần cấu hình quản trị trên Worker. Nếu chưa cấu hình Resend, quản trị viên xử lý yêu cầu cấp quyền trong `/solo/admin`. Các test đối chiếu kết quả tính điểm dùng tài liệu cục bộ tại `docs/references/` khi có dữ liệu tham chiếu.

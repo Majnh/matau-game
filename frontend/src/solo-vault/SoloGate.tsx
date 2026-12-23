@@ -74,8 +74,8 @@ export function SoloGate({
       setStatusMsg({
         ok: true,
         text: vi
-          ? "Đã gửi yêu cầu tới Admin! Mật khẩu sẽ gửi qua email khi được duyệt."
-          : "Access request sent to Admin! Check email after approval.",
+          ? "Đã gửi yêu cầu. Quản trị viên sẽ xem xét cấp quyền."
+          : "Request submitted. An administrator will review it.",
       });
     } catch {
       balatroSfx.playErrorBuzz();

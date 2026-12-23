@@ -111,6 +111,7 @@ export default function SoloVaultApp() {
   return (
     <div
       data-lang={lang}
+      data-sprites={import.meta.env.VITE_SOLO_SPRITES !== "false"}
       className="solo-vault-root relative min-h-screen overflow-x-hidden antialiased"
     >
       <BalatroCrtBackdrop

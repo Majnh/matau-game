@@ -1,5 +1,6 @@
 import type { DragEvent } from "react";
 import type { Edition, JokerDefinition, JokerInstance } from "../../contracts/solo";
+import { ENV } from "../../config/env";
 import { useSoloStore } from "../store/soloStore";
 import { describeJoker } from "../i18n/joker-descriptions";
 import type { SoloLocale } from "../i18n/solo-i18n";
@@ -140,9 +141,17 @@ export function BalatroJokerCard({
       >
         {/* Base Joker Sprite from Jokers.png */}
         <div className="absolute inset-0 solo-pixel" style={jokerSliceStyle(spritePos)} />
+        {!ENV.SOLO_SPRITES && (
+          <div className="absolute inset-[7%] flex flex-col items-center justify-center gap-1 rounded border border-white/35 px-1 text-center text-white">
+            <span aria-hidden="true" className="text-xl leading-none">✦</span>
+            <span className="line-clamp-3 break-words text-[clamp(8px,1.2vw,12px)] font-bold leading-tight">
+              {locked || faceDown ? "?" : joker.name}
+            </span>
+          </div>
+        )}
 
         {/* Floating 3D Parallax Soul Layer (y=9) for Hologram & 5 Legendary Jokers */}
-        {!locked && !faceDown && joker.soulPos && (
+        {ENV.SOLO_SPRITES && !locked && !faceDown && joker.soulPos && (
           <div
             className="solo-soul-layer solo-pixel pointer-events-none absolute inset-0"
             style={jokerSliceStyle(joker.soulPos)}

@@ -17,7 +17,7 @@
 }
 
 /* Full Vietnamese glyph harmony: Chakra Petch + Be Vietnam Pro prevents mixed-font diacritic glitches */
-.solo-vault-root[data-lang="vi"] {
+.solo-vault-root[data-lang="vi"], .solo-vault-root[data-sprites="false"] {
   --font-balatro: "Chakra Petch", "Be Vietnam Pro", system-ui, sans-serif;
   letter-spacing: 0.012em;
 }

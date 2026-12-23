@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { balatroSfx } from "../audio/balatroSfx";
+import { ENV } from "../../config/env";
+import { PlayingCardFace } from "../cards/PlayingCardFace";
 
 interface DiamondWipeProps {
   triggerKey: number;
@@ -63,11 +65,14 @@ export function DiamondWipe({ triggerKey, highContrast = false }: DiamondWipePro
               ? "scale(1.18) rotate(360deg)"
               : "scale(0.35) rotate(540deg)",
           opacity: stage === "closing" ? 1 : 0,
-          backgroundImage: `url(${deckSheet}), url(/solo-assets/Enhancers.png)`,
-          backgroundPosition: `-${71 * cardCol}px -${95 * suitRow}px, -71px 0px`,
+          backgroundImage: ENV.SOLO_SPRITES ? `url(${deckSheet}), url(/solo-assets/Enhancers.png)` : undefined,
+          backgroundPosition: ENV.SOLO_SPRITES ? `-${71 * cardCol}px -${95 * suitRow}px, -71px 0px` : undefined,
+          backgroundColor: ENV.SOLO_SPRITES ? undefined : "#fff9ea",
           backgroundRepeat: "no-repeat",
         }}
-      />
+      >
+        {!ENV.SOLO_SPRITES && <PlayingCardFace rank={cardCol + 2} suit={suitRow} highContrast={highContrast} />}
+      </div>
     </div>
   );
 }

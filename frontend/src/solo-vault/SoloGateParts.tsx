@@ -1,4 +1,5 @@
 import { balatroSfx } from "./audio/balatroSfx";
+import { ENV } from "../config/env";
 import { BalatroPlayingCard } from "./cards/BalatroPlayingCard";
 import type { SoloLocale } from "./i18n/solo-i18n";
 
@@ -7,6 +8,13 @@ import type { SoloLocale } from "./i18n/solo-i18n";
  * Matches docs/references/solo-balatro/01_main_menu_vault_gate.jpg & 07_yt_intro_menu_jimbo.jpg.
  */
 export function BalatroLogoHeader({ compact = false }: { compact?: boolean }) {
+  if (!ENV.SOLO_SPRITES) {
+    return (
+      <h1 className={`text-center font-display font-black tracking-tight text-amber-200 ${compact ? "mb-3 text-3xl" : "mb-5 text-5xl"}`}>
+        MaTau Solo
+      </h1>
+    );
+  }
   return (
     <div className={`relative flex flex-col items-center justify-center select-none ${compact ? "mb-3" : "mb-5"}`}>
       <img
@@ -31,7 +39,7 @@ export function GateShowcasePanel({
   return (
     <div className="space-y-3 pt-1">
       <div className="text-center text-base font-bold text-[#f3b958]">
-        {vi ? "4 EDITIONS · SPRITE 8-BIT GỐC" : "4 EDITIONS · AUTHENTIC 8-BIT SPRITES"}
+        {vi ? "4 hiệu ứng bài" : "4 card editions"}
       </div>
       <div className="flex flex-wrap justify-center gap-2.5 py-2">
         <BalatroPlayingCard

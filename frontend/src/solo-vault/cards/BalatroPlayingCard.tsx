@@ -3,9 +3,9 @@ import type { PlayingCard } from "../../contracts/solo";
 import type { SoloLocale } from "../i18n/solo-i18n";
 import { useSoloStore } from "../store/soloStore";
 import { CardActionTabs, CardTooltip, type AttachedTabAction } from "./CardTooltip";
+import { PlayingCardFace } from "./PlayingCardFace";
 import {
   DECK_BACK_POS,
-  deckFaceSliceStyle,
   EDITION_COL,
   editionSliceStyle,
   ENHANCEMENT_POS,
@@ -170,13 +170,12 @@ export function BalatroPlayingCard({
 
         {/* Layer 2: 8-Bit Rank & Suit Face (Crisp contrast even on Glass/Steel/Gold) */}
         {!card.faceDown && !isStone && (
-          <div
-            className={`absolute inset-0 solo-pixel ${
+          <PlayingCardFace rank={card.rank} suit={card.suit} highContrast={highContrast}
+            className={
               card.enhancement === "glass" || card.enhancement === "steel"
                 ? "contrast-125 brightness-[0.97] drop-shadow-[0_0_1px_rgba(255,255,255,0.9)]"
                 : ""
-            }`}
-            style={deckFaceSliceStyle(card.rank, card.suit, highContrast)}
+            }
           />
         )}
 

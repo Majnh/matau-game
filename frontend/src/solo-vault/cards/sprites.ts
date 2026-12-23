@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import type { Edition, Enhancement, PlayingCard } from "../../contracts/solo";
+import { ENV } from "../../config/env";
 
 /**
  * Exact 71x95px (and 29x29px chips) pixel grid coordinates for `/solo-assets/*.png`
@@ -92,10 +93,26 @@ export function sheetSliceStyle(
 }
 
 export function jokerSliceStyle(pos: [number, number]): CSSProperties {
+  if (!ENV.SOLO_SPRITES) {
+    const hue = (pos[0] * 29 + pos[1] * 41) % 360;
+    return { background: `linear-gradient(150deg, hsl(${hue} 43% 32%), #172137)` };
+  }
   return sheetSliceStyle("/solo-assets/Jokers.png", 10, 16, pos[0], pos[1]);
 }
 
 export function enhancerSliceStyle(pos: [number, number]): CSSProperties {
+  if (!ENV.SOLO_SPRITES) {
+    const [col, row] = pos;
+    const seal = Object.entries(SEAL_POS).find(([, [x, y]]) => x === col && y === row)?.[0];
+    if (seal) {
+      const color = { gold: "#bc860e", purple: "#6945a0", red: "#ac2447", blue: "#2569a7" }[seal];
+      return { background: `radial-gradient(circle at 80% 83%, ${color} 0 7%, transparent 8%)` };
+    }
+    const face = Object.values(ENHANCEMENT_POS).some(([x, y]) => x === col && y === row);
+    const hue = (col * 39 + row * 113 + 346) % 360;
+    if (face) return { background: `linear-gradient(155deg, #fff9ea, hsl(${hue} 48% 85%))` };
+    return { background: `repeating-linear-gradient(45deg, hsl(${hue} 48% 28%) 0 5px, hsl(${hue} 46% 19%) 5px 10px)` };
+  }
   return sheetSliceStyle("/solo-assets/Enhancers.png", 7, 5, pos[0], pos[1]);
 }
 
@@ -107,10 +124,15 @@ export function deckFaceSliceStyle(rank: number, suit: number, highContrast: boo
 }
 
 export function editionSliceStyle(col: number): CSSProperties {
+  if (!ENV.SOLO_SPRITES) return {};
   return sheetSliceStyle("/solo-assets/Editions.png", 5, 1, col, 0);
 }
 
 export function chipSliceStyle(stakeKey: string): CSSProperties {
   const pos = STAKE_CHIP_POS[stakeKey] ?? STAKE_CHIP_POS.white!;
+  if (!ENV.SOLO_SPRITES) {
+    const hue = (pos[0] * 46 + pos[1] * 53) % 360;
+    return { borderRadius: "50%", background: `radial-gradient(circle, hsl(${hue} 55% 33%) 0 53%, #fff2d4 55% 61%, hsl(${hue} 57% 49%) 63%)` };
+  }
   return sheetSliceStyle("/solo-assets/chips.png", 5, 2, pos[0], pos[1]);
 }
