@@ -34,6 +34,10 @@ it("runs single-use email decisions, accounts and isolated CAS saves in workerd 
       return (await r.json() as {token:string}).token;
     };
     const root=await login("solo_admin",password);
+    expect(root.split(".")).toHaveLength(3);
+    const claims=JSON.parse(Buffer.from(root.split(".")[1]!,"base64url").toString("utf8"));
+    expect(claims).toMatchObject({iss:"matau-solo",exp:expect.any(Number)});
+    expect(Object.values(claims)).not.toContain(password);
     const person={username:"wave",email:"wave@example.org"};
     expect((await call("request-access",{...person,note:"<b>test</b>"})).status).toBe(202);
     expect(inbox[0]?.to).toEqual([admin]);expect(inbox[0]?.html).not.toContain("<b>test");
@@ -41,8 +45,8 @@ it("runs single-use email decisions, accounts and isolated CAS saves in workerd 
     expect((await mf.dispatchFetch(link.replace("action=approve","action=reject"))).status).toBe(403);
     const r=await mf.dispatchFetch(link);
     expect(r.status).toBe(200);
-    const granted=(await r.text()).match(/<code>([^<]+)</)![1]!;
-    expect(inbox[1]?.html).toContain(granted);
+    const granted=inbox[1]!.html.match(/<code>([^<]+)</)![1]!;
+    expect(await r.text()).not.toContain(granted);
     expect(inbox[1]?.to).toEqual([person.email]);
     expect((await mf.dispatchFetch(link)).status).toBe(409);
     const user=await login("wave",granted);
@@ -56,6 +60,15 @@ it("runs single-use email decisions, accounts and isolated CAS saves in workerd 
     await db.prepare("UPDATE solo_access_requests SET expires_at=0 WHERE status='PENDING'").run();
     expect((await mf.dispatchFetch(expired)).status).toBe(409);
     expect((await call("admin",{action:"create",...extra},root)).status).toBe(200);
+    for(const [username,email,message] of [
+      ["TEMP","different@example.org","Username already exists"],
+      ["different","TEMP@example.org","Email already exists"],
+      ["solo_admin","different@example.org","Admin account already exists"],
+    ]){
+      const conflict=await call("admin",{action:"create",username,email},root);
+      expect(conflict.status).toBe(409);
+      expect(await conflict.json()).toEqual({error:message});
+    }
     expect((await call("admin",undefined,user)).status).toBe(403);
     const start={revision:0,command:{type:"start"}};
     const jump={revision:0,command:{type:"start",master:true,ante:8,boss:25}};

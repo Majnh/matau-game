@@ -73,7 +73,8 @@ export async function emailDecision(c:Ctx){
     !same(sig,await mac(e,"decision/"+action+"/"+[id,nonce,exp].join("."))))fail(403,"Invalid link");
   const result=await decide(e,id,action,nonce);
   const msg=result.status==="REJECTED"?"Đã từ chối / Rejected":
-    result.username+"<p><code>"+result.password+"</code></p>"+(result.mailed?"Đã gửi / Sent":"Chưa gửi email / Mail not sent");
+    result.username+"<p>"+(result.mailed?"Đã gửi email / Email sent":
+      "Đã duyệt. Đặt lại mật khẩu trong trang Admin để cấp cho người chơi. / Approved. Reset the password in Admin to share it with the player.")+"</p>";
   return c.html('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">'+
     '<style>body{margin:12vh auto;text-align:center;background:#10162b;color:white;font:18px system-ui}code{color:#ffda75}</style>'+
     '<h1>MaTau Solo</h1>'+msg);
@@ -105,6 +106,12 @@ export async function manage(c:Ctx){
     e.DB.prepare("UPDATE solo_users SET password_hash=?,version=version+1 WHERE id=? AND role='PLAYER' RETURNING username,email")
       .bind(digest,cmd.id);
   const u=await stmt.first<Account>();
-  if(!u)fail(409,"Account conflict");
+  if(!u){
+    if(cmd.action!=="create")fail(404,"Player missing");
+    if(cmd.username===e.SOLO_ADMIN_USERNAME||cmd.email===e.SOLO_ADMIN_EMAIL)fail(409,"Admin account already exists");
+    const taken=await e.DB.prepare("SELECT EXISTS(SELECT 1 FROM solo_users WHERE username=?) AS taken")
+      .bind(cmd.username).first<number>("taken");
+    fail(409,taken?"Username already exists":"Email already exists");
+  }
   return c.json(await credentials(e,u,password));
 }

@@ -1,0 +1,38 @@
+import { useState } from "react";
+import type { SoloLocale } from "./i18n/solo-i18n";
+
+export function IssuedPassword({ username, password, lang, onDismiss }: {
+  username: string;
+  password: string;
+  lang: SoloLocale;
+  onDismiss: () => void;
+}) {
+  const [result, setResult] = useState("");
+  const vi = lang === "vi";
+
+  async function copyPassword() {
+    try {
+      await navigator.clipboard.writeText(password);
+      setResult(vi ? "Đã sao chép mật khẩu." : "Password copied.");
+    } catch {
+      setResult(vi ? "Không thể sao chép. Hãy thử lại." : "Could not copy. Try again.");
+    }
+  }
+
+  return (
+    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-[#FFD600] bg-amber-950/60 p-3.5">
+      <div className="text-xs font-bold text-amber-200">
+        <p>{vi ? `Đã cấp mật khẩu cho ${username}.` : `Password issued for ${username}.`}</p>
+        <p role="status">{result}</p>
+      </div>
+      <div className="flex gap-2">
+        <button type="button" onClick={() => void copyPassword()} className="solo-btn solo-btn-orange px-4 py-2 text-xs">
+          {vi ? "Sao chép mật khẩu" : "Copy password"}
+        </button>
+        <button type="button" onClick={onDismiss} className="solo-btn solo-btn-slate px-4 py-2 text-xs">
+          {vi ? "Đóng" : "Dismiss"}
+        </button>
+      </div>
+    </div>
+  );
+}

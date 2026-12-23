@@ -13,13 +13,13 @@ The Worker mounts the private game at `/api/solo`. The game state and commands a
 - For [Resend](https://resend.com/docs/api-reference/emails/send-email), set `RESEND_API_KEY` and `SOLO_MAIL_FROM` to a verified sender.
   Disable email link tracking. When the key is empty in development, treat terminal links like passwords.
   A link allows a single GET decision without login. Mail scanners that fetch links can act on the request.
-  Keep query strings out of access logs. Issued passwords travel in email and appear in the response once.
+  Keep query strings out of access logs. The approval link displays only the outcome. Admin actions can issue a password for manual delivery.
   Delivery failure leaves the request available in the panel or the issued account available for reset.
 - Use `/solo/admin` for approvals and `/solo` for access requests, login and gameplay. Master mode appears only for the admin.
 
 ## API
 
-All POST requests take JSON. Pass `Authorization: Bearer <token>` after login. Tokens are HMAC signed, expire after 24 hours and are revoked on ban or password reset.
+All POST requests take JSON. Pass `Authorization: Bearer <token>` after login. New sessions use signed JWTs that expire after 24 hours. Bans and password resets revoke existing sessions.
 
 | Method | Path | Body or result |
 | --- | --- | --- |

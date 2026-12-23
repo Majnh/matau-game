@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { HTTPException } from "hono/http-exception";
 import type { Context } from "hono";
+import { sign, verify } from "hono/jwt";
 import { z } from "zod";
 
 export interface Secrets {
@@ -18,6 +19,8 @@ export function fail(status:400|401|403|404|409|429|503,message:string):never {
 }
 export const name=z.string().trim().toLowerCase().regex(/^[a-z0-9_]{3,32}$/);
 export const identity=z.object({username:name,email:z.string().trim().email().max(254).toLowerCase()});
+const sessionIssuer="matau-solo";
+const sessionClaims=z.object({sub:z.string().uuid(),ver:z.number().int().positive(),exp:z.number().int().positive()});
 export function config(e:Env):Config{
   const admin=identity.safeParse({username:e.SOLO_ADMIN_USERNAME,email:e.SOLO_ADMIN_EMAIL});
   if(!admin.success||admin.data.email!==e.SOLO_APPROVER_EMAIL||
@@ -71,15 +74,27 @@ export async function login(c:Ctx){
   const digest=await hash(input.password,u?.password_hash.split(".")[0]);
   if(!u||!same(digest,u.password_hash)||u.status!=="ACTIVE")fail(401,"Invalid login");
   await e.DB.prepare("DELETE FROM solo_attempts WHERE id=?").bind(slot).run();
-  const expiresAt=Date.now()+86400000;
-  const body=[u.id,u.version,expiresAt,random()].join(".");
-  return c.json({token:body+"."+await mac(e,"session/"+body),expiresAt,role:u.role,username:u.username});
+  const exp=Math.floor(Date.now()/1000)+86400;
+  const token=await sign({iss:sessionIssuer,sub:u.id,ver:u.version,exp,jti:random()},e.SOLO_JWT_SECRET,"HS256");
+  return c.json({token,expiresAt:exp*1000,role:u.role,username:u.username});
+}
+async function readSession(e:Config,token:string){
+  const parts=token.split(".");
+  if(parts.length===3){
+    try{
+      const {sub,ver}=sessionClaims.parse(await verify(token,e.SOLO_JWT_SECRET,{alg:"HS256",iss:sessionIssuer}));
+      return {id:sub,version:ver};
+    }catch{fail(401,"Sign in");}
+  }
+  // Sessions issued before JWT adoption retain their original expiration.
+  const [id,version,expiry,nonce,sig]=parts;
+  if(parts.length!==5||!id||!version||!expiry||!nonce||!sig||!(Number(expiry)>Date.now())||
+    !same(sig,await mac(e,"session/"+[id,version,expiry,nonce].join("."))))fail(401,"Sign in");
+  return {id,version};
 }
 export async function session(c:Ctx){
-  const e=c.var.config,token=c.req.header("Authorization")?.match(/^Bearer ([\w.-]{1,256})$/)?.[1]||"";
-  const [id,version,expiry,nonce,sig,...rest]=token.split(".");
-  if(!id||!version||!expiry||!nonce||!sig||rest.length||!(Number(expiry)>Date.now())||
-     !same(sig,await mac(e,"session/"+[id,version,expiry,nonce].join("."))))fail(401,"Sign in");
+  const e=c.var.config,token=c.req.header("Authorization")?.match(/^Bearer ([\w.-]{1,512})$/)?.[1]||"";
+  const {id,version}=await readSession(e,token);
   const user=await e.DB.prepare("SELECT id,username,email,role,status,version FROM solo_users WHERE id=? AND version=? AND status='ACTIVE'")
     .bind(id,version).first<User>();
   if(!user)fail(401,"Session revoked");

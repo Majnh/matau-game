@@ -1,8 +1,9 @@
 import { useEffect, useState, type FormEvent } from "react";
 import type { AdminQueue } from "../contracts/solo";
-import { soloFetchAdminQueue, soloManageAdmin, type SoloSession } from "./api/soloClient";
+import { SoloApiError, soloFetchAdminQueue, soloManageAdmin, type SoloSession } from "./api/soloClient";
 import { balatroSfx } from "./audio/balatroSfx";
 import type { SoloLocale } from "./i18n/solo-i18n";
+import { IssuedPassword } from "./IssuedPassword";
 
 interface SoloAdminPanelProps {
   session: SoloSession;
@@ -16,7 +17,6 @@ export function SoloAdminPanel({ session, lang, onSignOut }: SoloAdminPanelProps
   const [newUsername, setNewUsername] = useState("");
   const [newEmail, setNewEmail] = useState("");
   const [issuedCreds, setIssuedCreds] = useState<{ username: string; password: string } | null>(null);
-  const [copied, setCopied] = useState(false);
   const [msg, setMsg] = useState("");
   const vi = lang === "vi";
   const isAdmin = session.role === "ADMIN";
@@ -61,11 +61,11 @@ export function SoloAdminPanel({ session, lang, onSignOut }: SoloAdminPanelProps
     balatroSfx.playButtonThock();
     setBusy(true);
     setMsg("");
+    setIssuedCreds(null);
     try {
       const res = await soloManageAdmin(session.token, { action, id });
       if (res.password && res.username) {
         setIssuedCreds({ username: res.username, password: res.password });
-        setCopied(false);
       }
       await reload();
     } catch {
@@ -81,6 +81,7 @@ export function SoloAdminPanel({ session, lang, onSignOut }: SoloAdminPanelProps
     balatroSfx.playButtonThock();
     setBusy(true);
     setMsg("");
+    setIssuedCreds(null);
     try {
       const res = await soloManageAdmin(session.token, {
         action: "create",
@@ -89,13 +90,22 @@ export function SoloAdminPanel({ session, lang, onSignOut }: SoloAdminPanelProps
       });
       if (res.password && res.username) {
         setIssuedCreds({ username: res.username, password: res.password });
-        setCopied(false);
       }
       setNewUsername("");
       setNewEmail("");
       await reload();
-    } catch {
-      setMsg(vi ? "Trùng username/email hoặc dữ liệu không hợp lệ." : "Username or email already exists.");
+    } catch (error) {
+      if (error instanceof SoloApiError && error.message === "Admin account already exists") {
+        setMsg(vi ? "Tài khoản quản trị đã có sẵn. Hãy dùng tài khoản quản trị hiện tại." : "Use the existing administrator account.");
+      } else if (error instanceof SoloApiError && error.status === 409) {
+        const usernameTaken = error.message === "Username already exists";
+        setMsg(vi
+          ? `${usernameTaken ? "Tên đăng nhập" : "Email"} đã được dùng. Nếu đây là người chơi cũ, dùng «Đặt lại MK» trong danh sách.`
+          : `${usernameTaken ? "Username" : "Email"} is already in use. For an existing player, use Reset PW in the list.`);
+        await reload();
+      } else {
+        setMsg(vi ? "Không tạo được tài khoản. Hãy kiểm tra dữ liệu và thử lại." : "Could not create account. Check the details and try again.");
+      }
     } finally {
       setBusy(false);
     }
@@ -135,26 +145,10 @@ export function SoloAdminPanel({ session, lang, onSignOut }: SoloAdminPanelProps
         </div>
 
         {issuedCreds && (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-[#FFD600] bg-amber-950/60 p-3.5">
-            <div>
-              <div className="text-xs font-bold text-amber-200">
-                {vi ? `Mật khẩu tạm cấp cho "${issuedCreds.username}":` : `Temporary password for "${issuedCreds.username}":`}
-              </div>
-              <code className="mt-1 inline-block rounded bg-black/70 px-3 py-1 font-mono text-base font-black text-[#FFD600]">
-                {issuedCreds.password}
-              </code>
-            </div>
-            <button
-              type="button"
-              onClick={() => void navigator.clipboard.writeText(issuedCreds.password).then(() => setCopied(true))}
-              className="solo-btn solo-btn-orange px-4 py-2 text-xs"
-            >
-              {copied ? (vi ? "✓ ĐÃ COPY" : "✓ COPIED") : vi ? "COPY MẬT KHẨU" : "COPY PASSWORD"}
-            </button>
-          </div>
+          <IssuedPassword {...issuedCreds} lang={lang} onDismiss={() => setIssuedCreds(null)} />
         )}
 
-        {msg && <p className="mt-3 text-xs font-bold text-[#FE5F55]">{msg}</p>}
+        {msg && <p role="alert" className="mt-3 text-xs font-bold text-[#FE5F55]">{msg}</p>}
 
         <form onSubmit={handleQuickCreate} className="solo-inset mt-5 grid gap-2.5 p-4 sm:grid-cols-[1fr_1fr_auto]">
           <input
