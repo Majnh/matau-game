@@ -21,6 +21,10 @@ coverage/
 *.db-wal
 
 # Local references, captured previews, and generated reports
+/.agents/
+/AGENTS.md
+/skills-lock.json
+/docs/game-briefs/
 /docs/references/
 /docs/previews/
 /docs/audits/
@@ -28,7 +32,6 @@ coverage/
 /docs/REMAKE_5_CARD_GAMES_PLAN.md
 /docs/SOLO_BALATRO_CLONE_PROMPT.md
 /docs/VERIFIED_CHECKLIST.md
-/docs/game-briefs/solo-balatro-GAME.md
 /frontend/public/solo-assets/
 
 *.log

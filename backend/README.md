@@ -43,8 +43,7 @@ Hai lần liên tiếp bot nắm quyền đến hết ván. Sau `SETTLEMENT`, ho
 
 Sao chép sáu tệp `src/games/_template/` vào đúng họ game, đổi slug, khai báo
 luật, cấu hình, view và bot. Thêm plugin vào `createGameRegistry([...])`
-trong `src/core/game-registry.ts`. Registry phát hành có [Lật Mặt](../docs/game-briefs/lat-mat.md),
-[Xếp Số](../docs/game-briefs/xep-so.md) và [Bàn Tiệc Combo](../docs/game-briefs/ban-tiec-combo.md).
+trong `src/core/game-registry.ts`. Registry phát hành có Lật Mặt, Xếp Số và Bàn Tiệc Combo.
 Dùng kiểu trong `src/contracts/games.ts` làm dữ liệu `action`, kèm `turn` từ view mới nhất.
 Mỗi ván cộng điểm phiên bằng số ghế trừ thứ hạng cộng một, đồng hạng cùng điểm.
 Mỗi sĩ số hỗ trợ cần một preset. `turnSeconds` là thời gian lượt, mặc định 30 giây.
