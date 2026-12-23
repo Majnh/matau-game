@@ -1,0 +1,157 @@
+import { ENV } from "../../config/env";
+import type {
+  AdminQueue,
+  SoloCatalog,
+  SoloCommand,
+  SoloSnapshot,
+} from "../../contracts/solo";
+
+export interface SoloSession {
+  token: string;
+  username: string;
+  role: "ADMIN" | "PLAYER";
+  expiresAt: number;
+}
+
+export interface AdminActionResponse {
+  ok?: boolean;
+  status?: "APPROVED" | "REJECTED";
+  username?: string;
+  password?: string;
+  mailed?: boolean;
+}
+
+const SESSION_KEY = "matau_solo_session_v1";
+
+export function loadSoloSession(): SoloSession | null {
+  try {
+    const raw = localStorage.getItem(SESSION_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as SoloSession;
+    if (!parsed.token || !parsed.username || parsed.expiresAt <= Date.now()) {
+      localStorage.removeItem(SESSION_KEY);
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+export function saveSoloSession(session: SoloSession | null): void {
+  try {
+    if (!session) localStorage.removeItem(SESSION_KEY);
+    else localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+  } catch {
+    // Ignore private-mode storage error
+  }
+}
+
+export class SoloApiError extends Error {
+  status: number;
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
+}
+
+async function requestJson<T>(
+  path: string,
+  options: { method?: "GET" | "POST"; body?: unknown; token?: string } = {}
+): Promise<T> {
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+  };
+  if (options.token) {
+    headers.Authorization = `Bearer ${options.token}`;
+  }
+  const res = await fetch(`${ENV.API_URL}/api/solo/${path}`, {
+    method: options.method ?? (options.body !== undefined ? "POST" : "GET"),
+    headers,
+    body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+  });
+
+  if (!res.ok) {
+    let msg = "Request failed";
+    try {
+      const data = (await res.json()) as { error?: string };
+      if (data?.error) msg = data.error;
+    } catch {
+      // keep fallback
+    }
+    throw new SoloApiError(res.status, msg);
+  }
+  return (await res.json()) as T;
+}
+
+export async function soloLogin(username: string, password: string): Promise<SoloSession> {
+  const res = await requestJson<{
+    token: string;
+    expiresAt: number;
+    role: "ADMIN" | "PLAYER";
+    username: string;
+  }>("login", {
+    method: "POST",
+    body: { username: username.trim().toLowerCase(), password },
+  });
+  const session: SoloSession = {
+    token: res.token,
+    username: res.username,
+    role: res.role,
+    expiresAt: res.expiresAt,
+  };
+  saveSoloSession(session);
+  return session;
+}
+
+export async function soloRequestAccess(input: {
+  username: string;
+  email: string;
+  note: string;
+}): Promise<{ status: string }> {
+  return requestJson("request-access", {
+    method: "POST",
+    body: {
+      username: input.username.trim().toLowerCase(),
+      email: input.email.trim().toLowerCase(),
+      note: input.note.trim(),
+    },
+  });
+}
+
+export async function soloFetchCatalog(token: string): Promise<SoloCatalog> {
+  return requestJson<SoloCatalog>("catalog", { token });
+}
+
+export async function soloFetchSave(token: string): Promise<SoloSnapshot> {
+  return requestJson<SoloSnapshot>("save", { token });
+}
+
+export async function soloSendAction(
+  token: string,
+  revision: number,
+  command: SoloCommand
+): Promise<SoloSnapshot> {
+  return requestJson<SoloSnapshot>("action", {
+    method: "POST",
+    token,
+    body: { revision, command },
+  });
+}
+
+export async function soloFetchAdminQueue(token: string): Promise<AdminQueue> {
+  return requestJson<AdminQueue>("admin", { token });
+}
+
+export async function soloManageAdmin(
+  token: string,
+  payload:
+    | { action: "create"; username: string; email: string }
+    | { action: "approve" | "reject" | "ban" | "unban" | "reset"; id: string }
+): Promise<AdminActionResponse> {
+  return requestJson<AdminActionResponse>("admin", {
+    method: "POST",
+    token,
+    body: payload,
+  });
+}

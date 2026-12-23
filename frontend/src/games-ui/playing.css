@@ -1,0 +1,81 @@
+.mt-portrait{display:block;width:75%;aspect-ratio:1;background:url('/art/portraits.webp') 0 0/300% 200%;
+ border:1px solid #ac7b31;border-radius:50% 50% 10% 10%;box-shadow:0 2px 0 #7f522e;pointer-events:none}
+.mt-card:has(.mt-portrait)>b{z-index:1;background:#fffbe8;border-radius:3px;padding:1px}
+.mt-card:has(.mt-portrait)>strong{background:#fffbe8;border-radius:3px;padding:1px;bottom:6%}
+.mt-card:has(.mt-pip) b,.mt-card:has(.mt-portrait) b{left:6%;top:5%}
+.mt-pip{font:900 2.2em/1 var(--font-display)}
+.mt-card:has(.mt-pip)>strong{font-size:1.25em}
+.mt-card-example{margin:10px auto;text-align:center;color:#ffe58b}
+.mt-card-example>div{display:flex;align-items:center;justify-content:center;gap:4px;margin:12px auto}
+.mt-card-example span{display:grid;place-items:center;width:clamp(30px,10vw,58px);aspect-ratio:.72;
+ background:#fffbea;color:#111930;font:bold clamp(13px,3vw,19px) var(--font-display);border-radius:5px;box-shadow:0 3px #afa09a}
+.mt-card-example .red{color:#dc244b}
+.mt-trick{width:84%;display:grid;justify-items:center;gap:8px;font-size:clamp(12px,2.8cqw,19px);color:#ffe396;line-height:1.15}
+.mt-trick>div.mt-board-cards{display:flex;justify-content:center;align-items:center;flex-wrap:nowrap;gap:6px;width:100%;padding-top:6px}
+.mt-trick .mt-card.tiny{width:clamp(46px,10.5cqw,74px);border-width:2px;border-radius:8px;font-size:clamp(12px,2.4cqw,19px)}
+.mt-trick.community .mt-card.tiny{width:clamp(50px,11.2cqw,80px);font-size:clamp(13px,2.6cqw,20px)}
+.mt-trick .mt-pip{font-size:1.38em}
+.mt-trick .mt-card strong{display:block;font-size:.85em;bottom:2px}
+.mt-trick .mt-card b{display:block;left:7%;top:6%;font-size:.82em}
+.mt-trick .mt-card:has(.mt-portrait)>strong{background:#fff6cc;bottom:1px;font-size:.75em}
+.mt-trick .mt-card:has(.mt-pip)>strong{font-size:.82em}
+.mt-trick .mt-card:has(.mt-pip) .mt-pip{translate:0 -10%}
+.mt-trick small,.mt-trick b,.mt-deck-title{overflow-wrap:anywhere}
+.mt-trick small,.mt-trick>b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* Winning 5-card combo lift (3 board cards + 2 hole cards glow & rise together!) */
+.mt-card.win-lift{
+  transform:translateY(-13px) scale(1.07)!important;
+  border-color:#ffd600!important;
+  box-shadow:0 0 0 3px #ffd600,0 0 22px #ffae00,0 14px 18px rgba(0,0,0,.75)!important;
+  z-index:8;
+}
+
+/* Total Pot & Side-Pots Rack right above the 5 community cards */
+.mt-pot-rack{display:flex;flex-direction:column;align-items:center;gap:4px;z-index:6}
+.mt-showdown-banner{background:linear-gradient(90deg,#7c2d12,#b45309,#7c2d12);border:2px solid #ffd600;color:#fffbeb;
+ padding:3px 12px;border-radius:999px;font:900 clamp(11px,1.7cqw,14px) var(--font-display);box-shadow:0 0 18px #f59e0b99}
+.mt-pot-pills{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px}
+.mt-pot-main{background:#09142eeb;border:2px solid #ffd600;color:#ffe580;border-radius:999px;padding:3px 12px;
+ font:800 clamp(11px,1.65cqw,14px) var(--font-display);box-shadow:0 4px 10px rgba(0,0,0,.55)}
+.mt-pot-main strong{color:#fff;font-family:var(--font-mono)}
+.mt-pot-side{background:#12224beb;border:1.5px solid #38bdf8;color:#bae6fd;border-radius:999px;padding:2px 9px;
+ font:700 clamp(10px,1.4cqw,12px) var(--font-display)}
+.mt-pot-side strong{color:#fff;font-family:var(--font-mono)}
+.mt-pot-side em{font-style:normal;opacity:.8;margin-left:3px;font-size:.9em}
+
+/* On-Table Revealed Showdown Hole Cards positioned right on the felt in front of each player's seat */
+.mt-seat-showdown{position:absolute;transform:translate(-50%,-50%);z-index:9;display:flex;flex-direction:column;
+ align-items:center;gap:3px;pointer-events:none}
+.mt-seat-cards{display:flex;gap:3px}
+.mt-seat-cards .mt-card.tiny{width:clamp(36px,6.4cqw,52px);border-width:1.5px;border-radius:6px;font-size:clamp(10px,1.6cqw,14px);
+ box-shadow:0 5px 12px rgba(0,0,0,.72)}
+.mt-seat-cards .mt-card.tiny b{display:block;font-size:.82em;left:6%;top:5%}
+.mt-seat-cards .mt-card.tiny strong{display:none}
+.mt-seat-rank{background:#0b132ceb;border:1.5px solid #7dd3fc;color:#e0f2fe;border-radius:6px;padding:1px 7px;
+ font:800 clamp(9px,1.25cqw,11px) var(--font-display);white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,.65)}
+.mt-seat-showdown.winner .mt-seat-rank{background:#422006f2;border-color:#ffd600;color:#fef08a;box-shadow:0 0 12px #f59e0b}
+
+.mt-studio .mt-turn-flash.mt-short{animation-duration:.68s}
+.mt-actions input[type=range]{width:min(30vw,220px);accent-color:#ffdd5c}
+.mt-studio:has(.mt-trick) .mt-fan .mt-card:disabled{opacity:.7}
+.mt-key.green{background:linear-gradient(#4ade80,#16a34a);border-color:#bbf7d0;box-shadow:0 5px #14532d,0 7px #08162e,0 10px 14px #0007}
+
+@container(max-width:650px){
+  .mt-trick{width:92%;gap:4px}
+  .mt-trick>div.mt-board-cards{gap:3px}
+  .mt-trick .mt-card.tiny,.mt-trick.community .mt-card.tiny{width:clamp(40px,12.5cqw,56px)}
+  .mt-seat-cards .mt-card.tiny{width:clamp(28px,8.2cqw,38px)}
+}
+.mt-room[data-playing] .mt-studio:has(.mt-trick) .mt-fan:not(:has(>div:nth-child(4))){--w:min(22cqw,15dvh,110px);display:flex}
+.mt-room[data-playing] .mt-studio:has(.mt-trick) .mt-fan .mt-card{opacity:1}
+.mt-room[data-playing] .mt-trick .mt-card.tiny:only-child{width:min(16cqw,21cqh,76px);font-size:clamp(13px,4cqw,21px)}
+.mt-trick .mt-card.tiny.back{box-shadow:inset 0 0 0 2px var(--shade),0 2px 0 #1a1022}
+.mt-trick .mt-card.tiny.back b{display:block;font-size:.85em;position:static}
+.mt-trick.dealer .back:first-child{transform:rotate(-8deg)}.mt-trick.dealer .back+.back{transform:rotate(8deg)}
+.mt-room[data-playing] .mt-trick.dealer .mt-card.tiny{width:min(15cqw,19cqh,70px)}
+.mt-deal .mt-card:has(.mt-portrait) strong{display:none}
+.mt-deal .mt-card:has(.mt-portrait) b{font-size:9px}
+.mt-room[data-lobby] .mt-deal .mt-portrait{width:92%;border-radius:6px}
+.mt-room[data-lobby] .mt-fan .mt-card:has(.mt-portrait) strong{bottom:4%;font-size:clamp(9px,1.25cqw,12px)}
+.mt-room[data-lobby] .mt-fan .mt-card:has(.mt-portrait) .mt-portrait{translate:0 -8%}

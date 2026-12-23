@@ -1,0 +1,87 @@
+import { timingSafeEqual } from "node:crypto";
+import { HTTPException } from "hono/http-exception";
+import type { Context } from "hono";
+import { z } from "zod";
+
+export interface Secrets {
+  SOLO_ADMIN_USERNAME:string; SOLO_ADMIN_EMAIL:string; SOLO_ADMIN_PASSWORD:string;
+  SOLO_APPROVER_EMAIL:string; SOLO_JWT_SECRET:string; RESEND_API_KEY?:string;
+  PUBLIC_API_URL:string; SOLO_MAIL_FROM?:string;
+}
+declare global { interface Env extends Partial<Secrets> {} }
+export type Config=Pick<Env,"DB"|"ENVIRONMENT">&Secrets;
+export type User={id:string;username:string;email:string;version:number;role:"ADMIN"|"PLAYER";status:"ACTIVE"|"BANNED"};
+export type Scope={Bindings:Env;Variables:{config:Config;user:User;input:unknown}};
+export type Ctx=Context<Scope>;
+export function fail(status:400|401|403|404|409|429|503,message:string):never {
+  throw new HTTPException(status,{message});
+}
+export const name=z.string().trim().toLowerCase().regex(/^[a-z0-9_]{3,32}$/);
+export const identity=z.object({username:name,email:z.string().trim().email().max(254).toLowerCase()});
+export function config(e:Env):Config{
+  const admin=identity.safeParse({username:e.SOLO_ADMIN_USERNAME,email:e.SOLO_ADMIN_EMAIL});
+  if(!admin.success||admin.data.email!==e.SOLO_APPROVER_EMAIL||
+    !e.SOLO_ADMIN_PASSWORD||!e.SOLO_JWT_SECRET||e.SOLO_JWT_SECRET.length<32||!e.PUBLIC_API_URL||
+    (e.ENVIRONMENT!=="development" && (!e.PUBLIC_API_URL.startsWith("https://")||e.SOLO_ADMIN_PASSWORD.length<12)))
+    fail(503,"Solo configuration required");
+  return {DB:e.DB,ENVIRONMENT:e.ENVIRONMENT,SOLO_ADMIN_USERNAME:admin.data.username,
+    SOLO_ADMIN_EMAIL:admin.data.email,SOLO_ADMIN_PASSWORD:e.SOLO_ADMIN_PASSWORD,
+    SOLO_JWT_SECRET:e.SOLO_JWT_SECRET,SOLO_APPROVER_EMAIL:e.SOLO_APPROVER_EMAIL,
+    PUBLIC_API_URL:new URL(e.PUBLIC_API_URL).origin,RESEND_API_KEY:e.RESEND_API_KEY,SOLO_MAIL_FROM:e.SOLO_MAIL_FROM};
+}
+const bytes=(s:string)=>new TextEncoder().encode(s);
+const encode=(b:ArrayBuffer)=>btoa(String.fromCharCode(...new Uint8Array(b))).replaceAll("+","-").replaceAll("/","_").replace(/=+$/,"");
+export const random=()=>encode(crypto.getRandomValues(new Uint8Array(18)).buffer);
+export async function mac(e:Config,value:string){
+  const key=await crypto.subtle.importKey("raw",bytes(e.SOLO_JWT_SECRET),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
+  return encode(await crypto.subtle.sign("HMAC",key,bytes(value)));
+}
+export function same(a:string,b:string){
+  const x=bytes(a),y=bytes(b);
+  return x.length===y.length && timingSafeEqual(x,y);
+}
+export async function hash(password:string,salt=random()){
+  const key=await crypto.subtle.importKey("raw",bytes(password),"PBKDF2",false,["deriveBits"]);
+  const out=await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",iterations:100000,salt:bytes(salt)},key,256);
+  return salt+"."+encode(out);
+}
+export async function bootstrap(e:Config){
+  const admin=await e.DB.prepare("SELECT username,email FROM solo_users WHERE role='ADMIN'").first<User>();
+  if(!admin)await e.DB.prepare("INSERT OR IGNORE INTO solo_users(id,username,email,password_hash,role,created_at) VALUES(?,?,?,?,'ADMIN',?)")
+    .bind(crypto.randomUUID(),e.SOLO_ADMIN_USERNAME,e.SOLO_ADMIN_EMAIL,await hash(e.SOLO_ADMIN_PASSWORD),Date.now()).run();
+  else if(admin.username!==e.SOLO_ADMIN_USERNAME||admin.email!==e.SOLO_ADMIN_EMAIL)fail(503,"Admin mismatch");
+}
+export async function reserve(c:Ctx,kind:string,limit:number){
+  const e=c.var.config,ip=c.req.header("CF-Connecting-IP")||(e.ENVIRONMENT==="development"?"local":"");
+  if(!ip)fail(403,"Missing address");
+  const key=await mac(e,kind+"/"+ip),id=random(),now=Date.now();
+  const result=await e.DB.batch([
+    e.DB.prepare("DELETE FROM solo_attempts WHERE ts<=?").bind(now-300000),
+    e.DB.prepare("INSERT INTO solo_attempts SELECT ?,?,? WHERE (SELECT count(*) FROM solo_attempts WHERE bucket=?)<?")
+      .bind(id,key,now,key,limit)
+  ]);
+  if(!result[1]?.meta.changes)fail(429,"Try again later");
+  return id;
+}
+export async function login(c:Ctx){
+  const e=c.var.config;
+  const input=z.object({username:name,password:z.string().min(1).max(256)}).parse(c.var.input);
+  const slot=await reserve(c,"login",5);
+  const u=await e.DB.prepare("SELECT * FROM solo_users WHERE username=?").bind(input.username).first<User&{password_hash:string}>();
+  const digest=await hash(input.password,u?.password_hash.split(".")[0]);
+  if(!u||!same(digest,u.password_hash)||u.status!=="ACTIVE")fail(401,"Invalid login");
+  await e.DB.prepare("DELETE FROM solo_attempts WHERE id=?").bind(slot).run();
+  const expiresAt=Date.now()+86400000;
+  const body=[u.id,u.version,expiresAt,random()].join(".");
+  return c.json({token:body+"."+await mac(e,"session/"+body),expiresAt,role:u.role,username:u.username});
+}
+export async function session(c:Ctx){
+  const e=c.var.config,token=c.req.header("Authorization")?.match(/^Bearer ([\w.-]{1,256})$/)?.[1]||"";
+  const [id,version,expiry,nonce,sig,...rest]=token.split(".");
+  if(!id||!version||!expiry||!nonce||!sig||rest.length||!(Number(expiry)>Date.now())||
+     !same(sig,await mac(e,"session/"+[id,version,expiry,nonce].join("."))))fail(401,"Sign in");
+  const user=await e.DB.prepare("SELECT id,username,email,role,status,version FROM solo_users WHERE id=? AND version=? AND status='ACTIVE'")
+    .bind(id,version).first<User>();
+  if(!user)fail(401,"Session revoked");
+  return user;
+}

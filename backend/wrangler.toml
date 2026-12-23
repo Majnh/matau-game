@@ -1,0 +1,28 @@
+name = "matau-game-backend"
+main = "src/index.ts"
+compatibility_date = "2025-02-14"
+
+compatibility_flags = ["nodejs_compat"]
+
+[observability]
+enabled = true
+[observability.traces]
+enabled = true
+
+[vars]
+ENVIRONMENT = "production"
+ALLOWED_ORIGINS = "https://mataugame.pages.dev"
+
+[[durable_objects.bindings]]
+name = "MATAU_ROOM"
+class_name = "MaTauRoomServer"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["MaTauRoomServer"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "matau-game-db"
+database_id = "fc6db1d6-7c80-48db-9bd1-bc1c2dc2033e"
+migrations_dir = "migrations"

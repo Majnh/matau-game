@@ -1,0 +1,133 @@
+import { useState } from "react";
+import type { SoloCatalog, SoloCommand, SoloSnapshot } from "../contracts/solo";
+import { balatroSfx } from "./audio/balatroSfx";
+import type { SoloLocale } from "./i18n/solo-i18n";
+import { RunSetupModal } from "./modals/RunSetupModal";
+import { BalatroLogoHeader } from "./SoloGateParts";
+import { useSoloStore } from "./store/soloStore";
+
+export interface TableProps {
+  snapshot: SoloSnapshot;
+  catalog: SoloCatalog;
+  lang: SoloLocale;
+  busy: boolean;
+  onDispatch: (a: SoloCommand) => Promise<boolean>;
+  onOpenOptions: () => void;
+  onOpenGuide: () => void;
+  onOpenCollection: () => void;
+}
+
+interface SoloMenuProps extends TableProps {
+  isAdmin: boolean;
+  username: string;
+  onChangeLang: (lang: SoloLocale) => void;
+  onResumeRun: () => void;
+}
+
+export function SoloMenu({
+  snapshot,
+  catalog,
+  lang,
+  isAdmin,
+  username,
+  busy,
+  onDispatch,
+  onChangeLang,
+  onResumeRun,
+  onOpenOptions,
+  onOpenCollection,
+}: SoloMenuProps) {
+  const signOut = useSoloStore((s) => s.signOut);
+  const [playModalOpen, setPlayModalOpen] = useState(false);
+  const hasSavedRun = Boolean(snapshot.run && snapshot.run.phase !== "GAME_OVER");
+  const vi = lang === "vi";
+
+  return (
+    <main className="relative flex min-h-screen flex-col items-center justify-between px-4 py-6 text-white">
+      <div className="my-auto flex flex-col items-center">
+        <BalatroLogoHeader />
+        {hasSavedRun && !playModalOpen && (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={async () => {
+              balatroSfx.playButtonThock();
+              if (snapshot.run?.phase === "VICTORY" || await onDispatch({ type: "resumeRun" })) onResumeRun();
+            }}
+            className="solo-btn solo-btn-green mt-1 px-7 py-2 text-lg shadow-xl"
+          >
+            ▶ {vi ? `TIẾP TỤC RUN (ANTE ${snapshot.run!.ante}/8)` : `CONTINUE RUN (ANTE ${snapshot.run!.ante}/8)`}
+          </button>
+        )}
+      </div>
+
+      {/* Authentic Balatro Bottom Menu Dock (Ref 07) */}
+      <nav className="flex w-full max-w-5xl flex-wrap items-end justify-between gap-3">
+        <div className="solo-panel flex items-center gap-2.5 px-3.5 py-2">
+          <div>
+            <div className="text-[11px] uppercase text-slate-300">Profile</div>
+            <div className="text-base font-bold text-[#f3b958]">{username}</div>
+          </div>
+          <button type="button" onClick={signOut} className="solo-btn solo-btn-slate px-2.5 py-1 text-xs">
+            {vi ? "Đổi" : "Out"}
+          </button>
+          {isAdmin && (
+            <a href="/admin" className="solo-btn solo-btn-gold px-2.5 py-1 text-xs no-underline">
+              ADMIN
+            </a>
+          )}
+        </div>
+
+        <div className="solo-panel flex flex-wrap items-center justify-center gap-2.5 px-4 py-2.5">
+          <button
+            type="button"
+            onClick={() => { balatroSfx.playButtonThock(); setPlayModalOpen(true); }}
+            className="solo-btn solo-btn-blue min-w-32 px-7 py-2.5 text-xl sm:text-2xl"
+          >
+            PLAY
+          </button>
+          <button
+            type="button"
+            onClick={() => { balatroSfx.playButtonThock(); onOpenOptions(); }}
+            className="solo-btn solo-btn-orange px-4 py-2.5 text-base"
+          >
+            OPTIONS
+          </button>
+          <a href="/" className="solo-btn solo-btn-red px-4 py-2.5 text-base no-underline">
+            QUIT
+          </a>
+          <button
+            type="button"
+            onClick={() => { balatroSfx.playButtonThock(); onOpenCollection(); }}
+            className="solo-btn solo-btn-green px-4 py-2.5 text-base"
+          >
+            COLLECTION ({snapshot.profile.discoveryPercent}%)
+          </button>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => {
+            balatroSfx.playButtonThock();
+            onChangeLang(lang === "vi" ? "en" : "vi");
+          }}
+          className="solo-panel solo-btn solo-btn-slate px-3.5 py-2.5 text-sm"
+        >
+          🌐 {lang === "vi" ? "Tiếng Việt" : "English"}
+        </button>
+      </nav>
+
+      <RunSetupModal
+        open={playModalOpen}
+        onClose={() => setPlayModalOpen(false)}
+        snapshot={snapshot}
+        catalog={catalog}
+        lang={lang}
+        isAdmin={isAdmin}
+        busy={busy}
+        onDispatch={onDispatch}
+        onResumeRun={onResumeRun}
+      />
+    </main>
+  );
+}

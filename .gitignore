@@ -1,0 +1,36 @@
+node_modules/
+dist/
+.wrangler/
+.cache/
+coverage/
+*.tsbuildinfo
+
+# Local credentials and deployment overrides
+.dev.vars*
+!.dev.vars.example
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.sqlite*
+*.db
+*.db-shm
+*.db-wal
+
+# Local references, captured previews, and generated reports
+/docs/references/
+/docs/previews/
+/docs/audits/
+/docs/MATAU_GAME_MASTER_PLAN.md
+/docs/REMAKE_5_CARD_GAMES_PLAN.md
+/docs/SOLO_BALATRO_CLONE_PROMPT.md
+/docs/VERIFIED_CHECKLIST.md
+/docs/game-briefs/solo-balatro-GAME.md
+/frontend/public/solo-assets/
+
+*.log
+.DS_Store
+Thumbs.db

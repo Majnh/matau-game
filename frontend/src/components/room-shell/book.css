@@ -1,0 +1,12 @@
+.point-book{background:#091331eb;border:1px solid #627cb6;border-radius:12px;padding:10px 13px;font-size:13px;
+ color:#eef1ff;margin-bottom:8px;overflow-wrap:anywhere}
+.book-line{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
+.point-book select,.point-book button{background:#263e72;border-radius:8px;padding:7px 11px;font-weight:bold;cursor:pointer}
+.point-book button{background:#ffde75;color:#201528;margin-top:6px;min-height:36px}
+.point-book summary{cursor:pointer;font-weight:800;padding:7px 0;color:#ffdb76}
+.point-book details{margin-top:5px;border-top:1px solid #394362}
+.point-book .book-account summary{color:#efefff}
+.book-account strong{float:right;color:#5ff7c6}
+.book-account strong.negative{color:#ff8298}
+.point-book p{font-size:12px;color:#afc7fd;margin:5px 0}
+.book-check{font:700 16px var(--font-mono);color:#91ffe1;text-align:right}

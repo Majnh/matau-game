@@ -1,0 +1,136 @@
+import type { Pack } from "../../contracts/solo";
+import { VOUCHER_DESCRIPTIONS, pickText, type SoloLocale } from "../i18n/solo-i18n";
+import { CardActionTabs, CardTooltip, type AttachedTabAction } from "./CardTooltip";
+import { useHoverTilt } from "./useHoverTilt";
+
+const PACK_COLORS: Record<Pack["packType"], { bg: string; border: string; title: string }> = {
+  arcana: { bg: "from-[#7e46a8] via-[#512878] to-[#2e144a]", border: "#d4a5ff", title: "Arcana Pack" },
+  celestial: { bg: "from-[#206b9e] via-[#134266] to-[#0a233b]", border: "#8be0ff", title: "Celestial Pack" },
+  standard: { bg: "from-[#b84440] via-[#7d2624] to-[#4a1312]", border: "#ffb3ad", title: "Standard Pack" },
+  buffoon: { bg: "from-[#d48422] via-[#9c5511] to-[#572b05]", border: "#ffe08a", title: "Buffoon Pack" },
+  spectral: { bg: "from-[#2e76fd] via-[#1b46a8] to-[#0d235c]", border: "#99d5ff", title: "Spectral Pack" },
+};
+
+export function BalatroPackOrVoucherCard({
+  kind,
+  pack,
+  voucher,
+  lang,
+  selected = false,
+  notDiscovered = false,
+  actions,
+  onClick,
+}: {
+  kind: "pack" | "voucher";
+  pack?: Pack;
+  voucher?: { key: string; cost: number };
+  lang: SoloLocale;
+  selected?: boolean;
+  notDiscovered?: boolean;
+  actions?: AttachedTabAction[];
+  onClick?: () => void;
+}) {
+  const { hovered, onMouseMove, onMouseLeave, buildTiltStyle } = useHoverTilt();
+
+  if (kind === "voucher" && voucher) {
+    const desc = VOUCHER_DESCRIPTIONS[voucher.key]
+      ? pickText(VOUCHER_DESCRIPTIONS[voucher.key]!, lang)
+      : voucher.key;
+    return (
+      <div
+        role="button"
+        tabIndex={0}
+        onClick={onClick}
+        onMouseMove={onMouseMove}
+        onMouseLeave={onMouseLeave}
+        style={buildTiltStyle(selected ? -8 : 0)}
+        className={`solo-idle-float relative h-[108px] w-[80px] lg:h-[132px] lg:w-[98px] cursor-pointer select-none ${
+          hovered ? "z-[70]" : selected ? "z-30" : "z-10"
+        }`}
+      >
+        <div className="absolute -top-6 left-1/2 -translate-x-1/2 rounded border border-[#f3b958] bg-[#182022] px-2 py-0.2 text-xs font-bold text-[#f3b958]">
+          ${voucher.cost}
+        </div>
+        <div
+          className={`flex h-full w-full flex-col items-center justify-between rounded-[6px] border-2 border-[#f3b958] bg-gradient-to-b from-[#cb724c] via-[#9e4c2b] to-[#632a13] p-1.5 text-center shadow-[3px_8px_12px_rgba(0,0,0,0.65)] ${
+            selected ? "ring-2 ring-[#f3b958]" : ""
+          }`}
+        >
+          <span className="w-full border-b border-amber-200/30 pb-0.5 text-[9px] font-bold tracking-widest text-amber-200">
+            VOUCHER
+          </span>
+          <span className="text-2xl text-[#ffe399] drop-shadow">🎟</span>
+          <span className="line-clamp-2 text-[11px] leading-tight font-bold text-white">
+            {voucher.key}
+          </span>
+        </div>
+        {hovered && (
+          <CardTooltip lang={lang}
+            title={voucher.key}
+            body={desc}
+            placement="top"
+            notDiscovered={notDiscovered}
+            badgeText="Voucher"
+            badgeColor="#cb724c"
+          />
+        )}
+        {actions && <CardActionTabs actions={actions} side="bottom" />}
+      </div>
+    );
+  }
+
+  if (!pack) return null;
+  const meta = PACK_COLORS[pack.packType];
+  const totalCards =
+    (pack.size === "normal" ? 3 : 5) -
+    Number(pack.packType === "buffoon" || pack.packType === "spectral");
+  const pickCount = pack.size === "mega" ? 2 : 1;
+  const fullTitle = `${pack.size === "normal" ? "" : pack.size.toUpperCase() + " "}${meta.title}`.trim();
+  const body =
+    lang === "vi"
+      ? `Chọn ${pickCount} trong tối đa ${totalCards} thẻ ${meta.title.replace(" Pack", "")}`
+      : `Choose ${pickCount} of up to ${totalCards} ${meta.title.replace(" Pack", "")} cards`;
+
+  return (
+    <div
+      role="button"
+      tabIndex={0}
+      onClick={onClick}
+      onMouseMove={onMouseMove}
+      onMouseLeave={onMouseLeave}
+      style={buildTiltStyle(selected ? -8 : 0)}
+      className={`solo-idle-float relative h-[110px] w-[82px] lg:h-[134px] lg:w-[100px] cursor-pointer select-none ${
+        hovered ? "z-[70]" : selected ? "z-30" : "z-10"
+      }`}
+    >
+      <div className="absolute -top-6 left-1/2 -translate-x-1/2 rounded border border-[#f3b958] bg-[#182022] px-2 py-0.2 text-xs font-bold text-[#f3b958]">
+        ${pack.cost}
+      </div>
+      <div
+        style={{ borderColor: meta.border }}
+        className={`flex h-full w-full flex-col items-center justify-between rounded-[6px] border-2 bg-gradient-to-b ${meta.bg} p-1.5 text-center shadow-[3px_8px_12px_rgba(0,0,0,0.65)] ${
+          selected ? "ring-2 ring-[#f3b958]" : ""
+        }`}
+      >
+        <div className="h-1.5 w-full border-y border-white/30 bg-white/15" />
+        <div className="text-[10px] font-bold uppercase tracking-wider text-amber-200">
+          {pack.size !== "normal" ? pack.size : "BOOSTER"}
+        </div>
+        <div className="text-xs leading-tight font-bold uppercase text-white drop-shadow">
+          {meta.title}
+        </div>
+        <div className="h-1.5 w-full border-y border-white/30 bg-white/15" />
+      </div>
+      {hovered && (
+        <CardTooltip lang={lang}
+          title={fullTitle}
+          body={body}
+          placement="top"
+          badgeText="Booster"
+          badgeColor="#646eb7"
+        />
+      )}
+      {actions && <CardActionTabs actions={actions} side="bottom" />}
+    </div>
+  );
+}

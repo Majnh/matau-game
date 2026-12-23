@@ -1,0 +1,119 @@
+@import "tailwindcss";
+
+:root {
+  --matau-vortex-blue: #2563eb;
+  --matau-holo-purple: #9333ea;
+  --matau-arcade-red: #ff4747;
+  --matau-flame-orange: #ff9900;
+  --matau-electric-cyan: #00c2ff;
+  --matau-gold: #ffd600;
+  --matau-card-ivory: #f5f2e8;
+
+  /* Live morphing game theme tokens (450ms cross-fade) */
+  --table-primary: #2563eb;
+  --table-secondary: #9333ea;
+  --table-glow: #00c2ff;
+  --card-back-accent: #ffd600;
+
+  --font-display: "Chakra Petch", "Be Vietnam Pro", system-ui, sans-serif;
+  --font-sans: "Be Vietnam Pro", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+@media (pointer: fine) {
+  html {
+    overscroll-behavior: none;
+  }
+}
+
+body {
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Smooth 450ms cross-fade for live room game morphing */
+.theme-morph {
+  transition:
+    background-color 450ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 450ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 450ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 450ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Polychrome iridescent rainbow sheen */
+.polychrome-foil {
+  background: linear-gradient(
+    125deg,
+    rgba(255, 71, 71, 0) 10%,
+    rgba(255, 153, 0, 0.28) 26%,
+    rgba(255, 214, 0, 0.34) 38%,
+    rgba(0, 194, 255, 0.36) 52%,
+    rgba(147, 51, 234, 0.34) 66%,
+    rgba(255, 71, 71, 0.25) 78%,
+    rgba(0, 194, 255, 0) 92%
+  );
+  background-size: 240% 240%;
+  background-position: var(--foil-x, 50%) var(--foil-y, 50%);
+  mix-blend-mode: color-dodge;
+}
+
+.polychrome-border {
+  background: linear-gradient(
+    135deg,
+    #00c2ff 0%,
+    #9333ea 25%,
+    #ff4747 50%,
+    #ffd600 75%,
+    #00c2ff 100%
+  );
+}
+
+/* Surface texture patterns per GameVisualTheme.surfaceStyle */
+.surface-royal-velvet {
+  background-image:
+    radial-gradient(circle at 50% 42%, rgba(255, 214, 0, 0.14), transparent 68%),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.03) 0 2px, transparent 2px 10px);
+}
+
+.surface-cyber-vortex {
+  background-image:
+    radial-gradient(circle at 50% 50%, rgba(0, 194, 255, 0.2), transparent 65%),
+    linear-gradient(rgba(0, 194, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 194, 255, 0.07) 1px, transparent 1px);
+  background-size: 100% 100%, 24px 24px, 24px 24px;
+}
+
+.surface-stone-mine {
+  background-image:
+    radial-gradient(circle at 50% 45%, rgba(217, 119, 6, 0.22), transparent 65%),
+    repeating-radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.025) 0 3px, transparent 3px 14px);
+}
+
+.surface-feast-wood {
+  background-image:
+    radial-gradient(circle at 50% 45%, rgba(245, 158, 11, 0.2), transparent 68%),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.12) 0 3px, transparent 3px 18px);
+}
+
+.surface-arcane-felt {
+  background-image:
+    radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.12), transparent 65%),
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 8px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-morph {
+    transition-duration: 0ms;
+  }
+}

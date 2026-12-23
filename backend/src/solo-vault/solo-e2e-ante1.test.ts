@@ -1,0 +1,223 @@
+import { readFileSync } from "node:fs";
+import { build } from "esbuild";
+import { convertV4MiniflareOptions, Miniflare, Response } from "miniflare";
+import { expect, it } from "vitest";
+import type { PlayingCard as Card, SoloCatalog, SoloSnapshot } from "../contracts/solo";
+import { evaluate } from "./engine/hand-eval";
+
+function pickBestFive(hand: Card[]): number[] {
+  let bestIds = [hand[0]!.id];
+  let bestRank = 99;
+  const n = hand.length;
+  // Evaluate all 5-card subsets (or full hand if <5) to clear Ante 1 reliably
+  if (n <= 5) return hand.map((c) => c.id);
+  for (let a = 0; a < n - 4; a++) {
+    for (let b = a + 1; b < n - 3; b++) {
+      for (let c = b + 1; c < n - 2; c++) {
+        for (let d = c + 1; d < n - 1; d++) {
+          for (let e = d + 1; e < n; e++) {
+            const sub = [hand[a]!, hand[b]!, hand[c]!, hand[d]!, hand[e]!];
+            const ev = evaluate(sub);
+            if (ev.index < bestRank) {
+              bestRank = ev.index;
+              bestIds = sub.map((x) => x.id);
+            }
+          }
+        }
+      }
+    }
+  }
+  return bestIds;
+}
+
+it("verifies the configured admin login, Master Unlock stage select, full Ante 1 playthrough, F5 Auto-Save & VI/EN toggle", async () => {
+  const bundle = await build({
+    entryPoints: ["src/index.ts"],
+    external: ["cloudflare:*", "node:*"],
+    bundle: true,
+    format: "esm",
+    platform: "browser",
+    write: false,
+  });
+  const password = crypto.randomUUID();
+  const origin = "http://localhost:5173";
+  const inbox:{to:string[];html:string}[]=[];
+  const mf = new Miniflare(
+    convertV4MiniflareOptions({
+      modules: true,
+      script: bundle.outputFiles[0]!.text,
+      compatibilityDate: "2025-02-14",
+      compatibilityFlags: ["nodejs_compat"],
+      cf: false,
+      bindings: {
+        ALLOWED_ORIGINS: origin,
+        ENVIRONMENT: "development",
+        SOLO_ADMIN_EMAIL: "admin@example.org",
+        SOLO_APPROVER_EMAIL: "admin@example.org",
+        SOLO_ADMIN_USERNAME: "e2e_admin", RESEND_API_KEY:crypto.randomUUID(),
+        SOLO_ADMIN_PASSWORD: password,
+        SOLO_JWT_SECRET: "matau-e2e-test-jwt-secret-minimum-32-characters",
+        PUBLIC_API_URL: "http://localhost:8787",
+      },
+      durableObjects: { MATAU_ROOM: { className: "MaTauRoomServer", useSQLite: true } },
+      d1Databases: ["DB"],
+      outboundService:async req=>{
+        if(req.url!=="https://api.resend.com/emails")return new Response(null,{status:403});
+        inbox.push(await req.json() as typeof inbox[number]);
+        return Response.json({id:"test"});
+      },
+    })
+  );
+
+  const api = async <T>(path: string, body?: unknown, token = ""): Promise<T> => {
+    const res = await mf.dispatchFetch(`http://localhost:8787/api/solo/${path}`, {
+      method: body !== undefined ? "POST" : "GET",
+      headers: {
+        Origin: origin,
+        "Content-Type": "application/json",
+        Authorization: token ? `Bearer ${token}` : "",
+      },
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+    expect(res.status, `API ${path} failed`).toBeLessThan(300);
+    return (await res.json()) as T;
+  };
+
+  try {
+    const db = await mf.getD1Database("DB");
+    const sql = readFileSync("migrations/0002_solo.sql", "utf8")
+      .replace(/\s+/g, " ")
+      .trim()
+      .replace(/; (?=CREATE )/g, ";\n");
+    await db.exec(sql);
+
+    await api("request-access",{username:"solo_test",email:"player@example.org"});
+    expect(inbox[0]?.to).toEqual(["admin@example.org"]);
+    const link=inbox[0]!.html.match(/href="([^"]+action=approve)"/)![1]!.replaceAll("&amp;","&");
+    expect((await mf.dispatchFetch(link)).status).toBe(200);
+    expect(inbox[1]?.to).toEqual(["player@example.org"]);
+    expect((await mf.dispatchFetch(link)).status).toBe(409);
+
+    // 1. Log in as the configured admin
+    const auth = await api<{ token: string; role: string; username: string }>("login", {
+      username: "e2e_admin",
+      password,
+    });
+    expect(auth.username).toBe("e2e_admin");
+    expect(auth.role).toBe("ADMIN");
+
+    const catalog = await api<SoloCatalog>("catalog", undefined, auth.token);
+    expect(catalog.decks).toHaveLength(15);
+    expect(catalog.stakes).toHaveLength(8);
+    expect(catalog.jokers).toHaveLength(150);
+    expect(catalog.challenges).toHaveLength(20);
+    expect(catalog.jokers.every(j=>j.rarity)).toBe(true);
+    expect(catalog.jokers.at(-1)?.rarity).toBe(4);
+
+    let snap = await api<SoloSnapshot>("save", undefined, auth.token);
+
+    // 2. Verify VI <-> EN toggle & tutorialSkipped save
+    snap = await api<SoloSnapshot>(
+      "action",
+      { revision: snap.revision, command: { type: "profile", language: "en", tutorialSkipped: true } },
+      auth.token
+    );
+    expect(snap.profile.language).toBe("en");
+    expect(snap.profile.tutorialSkipped).toBe(true);
+
+    snap = await api<SoloSnapshot>(
+      "action",
+      { revision: snap.revision, command: { type: "profile", language: "vi" } },
+      auth.token
+    );
+    expect(snap.profile.language).toBe("vi");
+
+    // 3. Verify Admin Master Unlock + Free Ante Stage Selector (Deck 13 Plasma, Gold Stake 7, Ante 4)
+    snap = await api<SoloSnapshot>(
+      "action",
+      { revision: snap.revision, command: { type: "startRun", deckKey: "plasma", stakeKey: "gold", master: true, ante: 4 } },
+      auth.token
+    );
+    expect(snap.run?.ante).toBe(4);
+    expect(snap.run?.deckKey).toBe("plasma");
+    expect(snap.run?.stakeKey).toBe("gold");
+
+    // 4. Start full Ante 1 run on unlocked Deck 0 & play Small Blind -> Big Blind -> Boss Blind -> Ante 2
+    snap = await api<SoloSnapshot>(
+      "action",
+      { revision: snap.revision, command: { type: "startRun", seed: "ANTE1_FULL_CHECK" } },
+      auth.token
+    );
+    expect(snap.run?.ante).toBe(1);
+
+    for (let leg = 0; leg < 3; leg++) {
+      expect(snap.run?.phase).toBe("BLIND_SELECT");
+      expect(snap.run?.blindSlot).toBe(["SMALL","BIG","BOSS"][leg]);
+
+      snap = await api<SoloSnapshot>(
+        "action",
+        { revision: snap.revision, command: { type: "selectBlind" } },
+        auth.token
+      );
+      expect(snap.run?.phase).toBe("PLAYING_ROUND");
+
+      // Simulate F5 browser reload mid-round & verify exact Auto-Save state matches
+      const reloaded = await api<SoloSnapshot>("save", undefined, auth.token);
+      expect(reloaded).toEqual(snap);
+
+      while (snap.run?.phase === "PLAYING_ROUND") {
+        const ids = pickBestFive(snap.run.hand);
+        snap = await api<SoloSnapshot>(
+          "action",
+          { revision: snap.revision, command: { type: "playHand", ids } },
+          auth.token
+        );
+      }
+
+      expect(snap.run?.phase).toBe("CASH_OUT");
+      snap = await api<SoloSnapshot>(
+        "action",
+        { revision: snap.revision, command: { type: "cashOut" } },
+        auth.token
+      );
+      expect(snap.run?.phase).toBe("SHOP");
+
+      // Buy affordable Joker in Shop if available
+      const affordable = snap.run!.shopCards.find(
+        (o) => "order" in o && o.cost <= snap.run!.money
+      );
+      if (affordable) {
+        snap = await api<SoloSnapshot>(
+          "action",
+          { revision: snap.revision, command: { type: "buyShopItem", id: affordable.id } },
+          auth.token
+        );
+      }
+
+      snap = await api<SoloSnapshot>(
+        "action",
+        { revision: snap.revision, command: { type: "leaveShop" } },
+        auth.token
+      );
+    }
+
+    // Completed full Ante 1 -> advanced to Ante 2!
+    expect(snap.run?.ante).toBe(2);
+    expect(snap.run?.blindSlot).toBe("SMALL");
+
+    const trial = await api<SoloSnapshot>("action", {
+      revision: snap.revision, command: {type:"startRun", master:true, challengeId:19}
+    }, auth.token);
+    expect(trial.run).toMatchObject({stakeKey:"white",jokerSlotLimit:0,jokers:[],challengeId:19});
+    expect(await api<SoloSnapshot>("save",undefined,auth.token)).toEqual(trial);
+    const fragile=await api<SoloSnapshot>("action",{
+      revision:trial.revision,command:{type:"startRun",master:true,challengeId:13}
+    },auth.token);
+    expect(fragile.run?.jokers.map(j=>[j.order,j.eternal,j.edition])).toEqual([[126,true,"negative"],[126,true,"negative"]]);
+    expect(fragile.run?.fullDeck.filter(c=>c.enhancement==="glass")).toHaveLength(52);
+    expect(await api<SoloSnapshot>("save",undefined,auth.token)).toEqual(fragile);
+    expect(snap.run?.phase).toBe("BLIND_SELECT");
+  } finally {
+    await mf.dispose();
+  }
+},30000);

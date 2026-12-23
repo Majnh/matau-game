@@ -1,0 +1,255 @@
+import { useState } from "react";
+import type {
+  BlindSlot,
+  SoloCatalog,
+  SoloCommand,
+  SoloRunView,
+} from "../../contracts/solo";
+import { balatroSfx } from "../audio/balatroSfx";
+import { CardTooltip } from "../cards/CardTooltip";
+import { chipSliceStyle } from "../cards/sprites";
+import { formatBalatroScore } from "../engine/handPreview";
+import {
+  BOSS_DESCRIPTIONS,
+  TAG_DESCRIPTIONS,
+  pickText,
+  type SoloLocale,
+} from "../i18n/solo-i18n";
+
+interface BlindSelectColumnsProps {
+  run: SoloRunView;
+  catalog: SoloCatalog;
+  lang: SoloLocale;
+  busy: boolean;
+  onDispatch: (cmd: SoloCommand) => Promise<boolean>;
+}
+
+export function BlindSelectColumns({
+  run,
+  catalog,
+  lang,
+  busy,
+  onDispatch,
+}: BlindSelectColumnsProps) {
+  const [hoverTagSlot, setHoverTagSlot] = useState<BlindSlot | null>(null);
+  const vi = lang === "vi";
+  const boss = catalog.bosses.find((b) => b.key === run.bossKey)!;
+  const stake = catalog.stakes.find((s) => s.key === run.stakeKey)!;
+  const baseTarget =
+    run.ante < 1
+      ? 100
+      : run.ante <= 8
+      ? stake.targets[run.ante - 1]!
+      : Number(run.blindTarget) / (run.blindSlot === "BOSS" ? boss.factor : run.blindSlot === "BIG" ? 1.5 : 1);
+  const plasmaMult = run.deckKey === "plasma" ? 2 : 1;
+
+  const canRerollBoss =
+    run.vouchers.includes("Retcon") ||
+    (run.vouchers.includes("Director's Cut") && run.money >= 10);
+
+  const columns: {
+    slot: BlindSlot;
+    title: string;
+    color: string;
+    target: number | string;
+    reward: string;
+    tag?: string;
+    desc?: string;
+  }[] = [
+    {
+      slot: "SMALL",
+      title: "Small Blind",
+      color: "#3a55ab",
+      target:
+        run.blindSlot === "SMALL"
+          ? run.blindTarget
+          : Math.floor(baseTarget * 1 * plasmaMult),
+      reward: run.stakeKey === "white" ? "$$$" : "—",
+      tag: run.upcomingTags[0],
+    },
+    {
+      slot: "BIG",
+      title: "Big Blind",
+      color: "#e0a23a",
+      target:
+        run.blindSlot === "BIG"
+          ? run.blindTarget
+          : Math.floor(baseTarget * 1.5 * plasmaMult),
+      reward: "$$$$",
+      tag: run.upcomingTags[1],
+    },
+    {
+      slot: "BOSS",
+      title: boss?.name ?? "Boss Blind",
+      color: boss?.color ?? "#8a59a5",
+      target:
+        run.blindSlot === "BOSS"
+          ? run.blindTarget
+          : Math.floor(baseTarget * (boss?.factor ?? 2) * plasmaMult),
+      reward: "$".repeat(run.ante % 8 === 0 ? 8 : 5),
+      desc:
+        boss && BOSS_DESCRIPTIONS[boss.key]
+          ? pickText(BOSS_DESCRIPTIONS[boss.key]!, lang)
+          : "",
+    },
+  ];
+
+  return (
+    <div className="mx-auto grid w-full max-w-3xl grid-cols-1 sm:grid-cols-3 items-end gap-3.5 px-2 py-2">
+      {columns.map((col) => {
+        const status = run.blindStatuses[col.slot];
+        const isCurrent = status === "CURRENT";
+        const isSkipped = status === "SKIPPED";
+        const isDefeated = status === "DEFEATED";
+
+        return (
+          <div
+            key={col.slot}
+            style={{
+              borderColor: isCurrent ? col.color : "#455458",
+            }}
+            className={`relative flex flex-col items-center justify-between rounded-2xl border-3 bg-[#1e2729]/95 p-3.5 text-center shadow-[0_10px_22px_rgba(0,0,0,0.62)] transition-transform ${
+              isCurrent ? "sm:-translate-y-4 ring-2 ring-white/25" : "opacity-82"
+            }`}
+          >
+            {/* Diagonal SKIPPED Stamp (Ref 12 & Ref 13) */}
+            {isSkipped && (
+              <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center rounded-2xl bg-black/40">
+                <span className="-rotate-18 rounded-lg border-3 border-white bg-[#FE5F55]/95 px-4 py-1 text-2xl font-black tracking-widest text-white shadow-xl">
+                  SKIPPED
+                </span>
+              </div>
+            )}
+
+            {/* Top Action Pill: Select | Upcoming | Defeated */}
+            <div className="w-full">
+              {isCurrent ? (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => {
+                    balatroSfx.playButtonThock();
+                    void onDispatch({ type: "selectBlind" });
+                  }}
+                  className="solo-btn solo-btn-orange w-full py-2 text-lg"
+                >
+                  Select
+                </button>
+              ) : (
+                <div className="solo-inset w-full py-1.5 text-sm font-bold text-slate-400">
+                  {isDefeated ? (vi ? "Đã hạ" : "Defeated") : isSkipped ? (vi ? "Đã bỏ qua" : "Skipped") : (vi ? "Sắp tới" : "Upcoming")}
+                </div>
+              )}
+
+              {/* Blind Header Pill */}
+              <div
+                style={{ backgroundColor: col.color }}
+                className="mt-2.5 rounded-xl px-3 py-1.5 text-lg font-bold text-white shadow"
+              >
+                {col.title}
+                {col.slot === "BOSS" && (
+                  <div className="text-[11px] font-normal text-white/85">Boss Blind</div>
+                )}
+              </div>
+            </div>
+
+            {/* Medallion Token */}
+            <div
+              style={{ backgroundColor: col.color }}
+              className="my-3 flex h-16 w-16 items-center justify-center rounded-full border-4 border-white/30 text-xs leading-tight font-black uppercase text-white shadow-inner"
+            >
+              {col.slot === "BOSS" ? "☠" : col.slot}
+            </div>
+
+            {col.desc && (
+              <p className="mb-2 min-h-[32px] text-xs leading-snug text-slate-200">
+                {col.desc}
+              </p>
+            )}
+
+            {/* Score Target Box */}
+            <div className="solo-inset w-full p-2.5">
+              <div className="text-xs text-slate-300">
+                {vi ? "Điểm tối thiểu" : "Score at least"}
+              </div>
+              <div className="mt-0.5 flex items-center justify-center gap-1.5 text-2xl font-bold text-[#FE5F55]">
+                <span
+                  className="inline-block h-5 w-5 rounded-full"
+                  style={chipSliceStyle(run.stakeKey)}
+                />
+                <span>{formatBalatroScore(col.target)}</span>
+              </div>
+              <div className="mt-0.5 text-xs text-slate-300">
+                {vi ? "Thưởng:" : "Reward:"} <span className="font-bold text-[#f3b958]">{col.reward}</span>
+              </div>
+            </div>
+
+            {/* Bottom Skip Blind + Tag Icon OR Boss "Up the Ante" */}
+            {col.slot !== "BOSS" ? (
+              <div className="mt-2.5 w-full">
+                <div className="mb-1.5 text-xs font-bold text-slate-300">{vi ? "hoặc" : "or"}</div>
+                <div
+                  className="relative flex items-center gap-2"
+                  onMouseEnter={() => setHoverTagSlot(col.slot)}
+                  onMouseLeave={() => setHoverTagSlot(null)}
+                >
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border-2 border-white/40 bg-[#f0f4f5] text-xs font-black text-[#1d272b] shadow">
+                    🏷
+                  </div>
+                  <button
+                    type="button"
+                    disabled={!isCurrent || busy}
+                    onClick={() => {
+                      balatroSfx.playButtonThock();
+                      void onDispatch({ type: "skipBlind" });
+                    }}
+                    className="solo-btn solo-btn-red flex-1 py-2 text-sm"
+                  >
+                    Skip Blind
+                  </button>
+
+                  {hoverTagSlot === col.slot && col.tag && (
+                    <CardTooltip
+                      lang={lang}
+                      title={`${col.tag} Tag`}
+                      body={
+                        TAG_DESCRIPTIONS[col.tag]
+                          ? pickText(TAG_DESCRIPTIONS[col.tag]!, lang)
+                          : col.tag
+                      }
+                      placement="top"
+                      badgeText="Tag"
+                      badgeColor="#4BC292"
+                    />
+                  )}
+                </div>
+              </div>
+            ) : (
+              <div className="mt-2.5 w-full space-y-1.5">
+                <div className="text-sm font-bold text-[#f3b958]">
+                  {vi ? "Tăng Bậc Ante" : "Up the Ante"}
+                </div>
+                <div className="text-[11px] leading-tight text-slate-300">
+                  {vi ? "Tăng mốc điểm & làm mới Blinds" : "Raise all Blinds · Refresh Blinds"}
+                </div>
+                {canRerollBoss && (
+                  <button
+                    type="button"
+                    disabled={busy || run.money < 10}
+                    onClick={() => {
+                      balatroSfx.playButtonThock();
+                      void onDispatch({ type: "rerollBoss" });
+                    }}
+                    className="solo-btn solo-btn-red mt-1 w-full py-1.5 text-xs"
+                  >
+                    {vi ? "Đổi Boss ($10)" : "Reroll Boss ($10)"}
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
