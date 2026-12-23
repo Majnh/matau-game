@@ -39,7 +39,11 @@ function ensureTurnstileScript(): Promise<boolean> {
     script.defer = true;
     script.dataset.matauTurnstile = "1";
     script.onload = () => resolve(Boolean(window.turnstile));
-    script.onerror = () => resolve(false);
+    script.onerror = () => {
+      script.remove();
+      scriptPromise = null;
+      resolve(false);
+    };
     document.head.appendChild(script);
   });
 
@@ -50,64 +54,49 @@ function ensureTurnstileScript(): Promise<boolean> {
  * Acquires a fresh single-use Cloudflare Turnstile token (`action: "join_room"`)
  * for authenticating WebSocket room handshakes (`Sec-WebSocket-Protocol: matau, ts.<token>`).
  */
-export async function acquireTurnstileJoinToken(timeoutMs = 2800): Promise<string> {
-  const ready = await Promise.race([
-    ensureTurnstileScript(),
-    new Promise<boolean>((r) => setTimeout(() => r(false), timeoutMs)),
-  ]);
+export const TURNSTILE_JOIN_TIMEOUT_MS = 20_000;
 
-  if (!ready || !window.turnstile) {
-    return ENV.IS_DEV ? "dev-local-turnstile-token" : "";
-  }
-
+export function acquireTurnstileJoinToken(signal: AbortSignal): Promise<string> {
+  if (signal.aborted) return Promise.resolve("");
   return new Promise<string>((resolve) => {
-    const host = document.createElement("div");
-    host.style.position = "fixed";
-    host.style.left = "-9999px";
-    host.style.bottom = "0";
-    host.setAttribute("aria-hidden", "true");
-    document.body.appendChild(host);
-
+    let host: HTMLDivElement | undefined;
     let settled = false;
     let widgetId = "";
 
     const cleanup = (token: string) => {
       if (settled) return;
       settled = true;
+      clearTimeout(timer);
+      signal.removeEventListener("abort", cancel);
       try {
         if (widgetId && window.turnstile) window.turnstile.remove(widgetId);
       } catch {
         // Ignore widget removal race
       }
-      host.remove();
-      resolve(token || (ENV.IS_DEV ? "dev-local-turnstile-token" : ""));
+      host?.remove();
+      resolve(token || (ENV.IS_DEV && !signal.aborted ? "dev-local-turnstile-token" : ""));
     };
+    const cancel = () => cleanup("");
+    const timer = window.setTimeout(cancel, TURNSTILE_JOIN_TIMEOUT_MS);
+    signal.addEventListener("abort", cancel, { once: true });
 
-    const timer = setTimeout(() => cleanup(""), timeoutMs);
-
-    try {
+    void ensureTurnstileScript().then((ready) => {
+      if (settled) return;
       const ts = window.turnstile;
-      if (!ts) {
-        clearTimeout(timer);
-        cleanup("");
+      if (!ready || !ts) {
+        cancel();
         return;
       }
+      host = document.createElement("div");
+      host.className = "fixed right-2 bottom-2 z-[100]";
+      document.body.appendChild(host);
       widgetId = ts.render(host, {
         sitekey: ENV.TURNSTILE_SITE_KEY,
         action: "join_room",
         appearance: "interaction-only",
-        callback: (token) => {
-          clearTimeout(timer);
-          cleanup(token);
-        },
-        "error-callback": () => {
-          clearTimeout(timer);
-          cleanup("");
-        },
+        callback: cleanup,
+        "error-callback": cancel,
       });
-    } catch {
-      clearTimeout(timer);
-      cleanup("");
-    }
+    }).catch(cancel);
   });
 }

@@ -3,7 +3,7 @@ import ReconnectingWebSocket from "partysocket/ws";
 import { ENV } from "../../config/env";
 import type { GameManifest, RoomCommand, RoomEvent, RoomProfile, RoomPublicState } from "../../contracts";
 
-import { acquireTurnstileJoinToken } from "../anti-grief-ui/turnstile-client";
+import { acquireTurnstileJoinToken, TURNSTILE_JOIN_TIMEOUT_MS } from "../anti-grief-ui/turnstile-client";
 import { LocalSandboxBus } from "./sandbox-engine";
 import { computeSettingsForManifest } from "./sandbox-settlement";
 
@@ -95,6 +95,8 @@ export function useRoomSession({
       return;
     }
 
+    const verification = new AbortController();
+    const connectionTimeout = 6000;
     let fallbackTimer: ReturnType<typeof setTimeout> | null = setTimeout(() => {
       setMode((cur) => {
         if (cur === "connecting") {
@@ -109,15 +111,16 @@ export function useRoomSession({
         }
         return cur;
       });
-    }, 6500);
+    }, TURNSTILE_JOIN_TIMEOUT_MS + connectionTimeout);
 
     const socket = new ReconnectingWebSocket(
       `${ENV.WS_URL}/rooms/${roomCode}`,
       async () => {
-        const token = await acquireTurnstileJoinToken(1400);
+        const token = await acquireTurnstileJoinToken(verification.signal);
+        if (!token) throw new Error("Turnstile verification did not complete");
         return ["matau", `ts.${token}`];
       },
-      { maxRetries: 4, connectionTimeout: 6000 }
+      { maxRetries: 4, connectionTimeout }
     );
     wsRef.current = socket;
 
@@ -161,6 +164,7 @@ export function useRoomSession({
     return () => {
       if (fallbackTimer) clearTimeout(fallbackTimer);
       socket.close();
+      verification.abort();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [roomCode, guestToken, forceSandbox]);
