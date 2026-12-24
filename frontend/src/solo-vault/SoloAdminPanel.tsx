@@ -4,6 +4,7 @@ import { SoloApiError, soloFetchAdminQueue, soloManageAdmin, type SoloSession } 
 import { balatroSfx } from "./audio/balatroSfx";
 import type { SoloLocale } from "./i18n/solo-i18n";
 import { IssuedPassword } from "./IssuedPassword";
+import { ChangePassword } from "./ChangePassword";
 
 interface SoloAdminPanelProps {
   session: SoloSession;
@@ -16,7 +17,7 @@ export function SoloAdminPanel({ session, lang, onSignOut }: SoloAdminPanelProps
   const [busy, setBusy] = useState(false);
   const [newUsername, setNewUsername] = useState("");
   const [newEmail, setNewEmail] = useState("");
-  const [issuedCreds, setIssuedCreds] = useState<{ username: string; password: string; mailed: boolean } | null>(null);
+  const [issuedCreds, setIssuedCreds] = useState<{ id?: string; username: string; password: string; mailed: boolean } | null>(null);
   const [msg, setMsg] = useState("");
   const vi = lang === "vi";
   const isAdmin = session.role === "ADMIN";
@@ -57,7 +58,8 @@ export function SoloAdminPanel({ session, lang, onSignOut }: SoloAdminPanelProps
     );
   }
 
-  const runAction = async (action: "approve" | "reject" | "ban" | "unban" | "reset", id: string) => {
+  const runAction = async (action: "approve" | "reject" | "ban" | "unban" | "reset" | "delete", id: string) => {
+    if (busy) return;
     balatroSfx.playButtonThock();
     setBusy(true);
     setMsg("");
@@ -65,7 +67,7 @@ export function SoloAdminPanel({ session, lang, onSignOut }: SoloAdminPanelProps
     try {
       const res = await soloManageAdmin(session.token, { action, id });
       if (res.password && res.username) {
-        setIssuedCreds({ username: res.username, password: res.password, mailed: res.mailed === true });
+        setIssuedCreds({ id: action === "reset" ? id : undefined, username: res.username, password: res.password, mailed: res.mailed === true });
       }
       await reload();
     } catch {
@@ -73,6 +75,13 @@ export function SoloAdminPanel({ session, lang, onSignOut }: SoloAdminPanelProps
     } finally {
       setBusy(false);
     }
+  };
+
+  const confirmPlayerAction = (action: "ban" | "delete", user: AdminQueue["users"][number]) => {
+    const message = action === "ban"
+      ? (vi ? `Khóa ${user.username} và đưa người chơi về sảnh chính?` : `Lock ${user.username} and return them to the main lobby?`)
+      : (vi ? `Xóa vĩnh viễn tài khoản ${user.username} và tiến độ Balatro?` : `Permanently delete ${user.username} and their Balatro progress?`);
+    if (window.confirm(message)) void runAction(action, user.id);
   };
 
   const handleQuickCreate = async (e: FormEvent) => {
@@ -138,13 +147,14 @@ export function SoloAdminPanel({ session, lang, onSignOut }: SoloAdminPanelProps
             <a href="/solo" className="solo-btn solo-btn-blue px-4 py-2 text-xs no-underline">
               ▶ {vi ? "Vào Balatro" : "Play Balatro"}
             </a>
+            <ChangePassword session={session} lang={lang} compact />
             <button type="button" onClick={onSignOut} className="solo-btn solo-btn-red px-3 py-2 text-xs">
               {vi ? "Đăng xuất" : "Sign Out"}
             </button>
           </div>
         </div>
 
-        {issuedCreds && (
+        {issuedCreds && !issuedCreds.id && (
           <IssuedPassword {...issuedCreds} lang={lang} onDismiss={() => setIssuedCreds(null)} />
         )}
 
@@ -218,19 +228,25 @@ export function SoloAdminPanel({ session, lang, onSignOut }: SoloAdminPanelProps
                     {u.status}
                   </span>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   <button type="button" disabled={busy} onClick={() => runAction("reset", u.id)} className="solo-btn solo-btn-orange px-3 py-1.5 text-xs">
                     {vi ? "Đặt lại MK" : "Reset PW"}
                   </button>
                   <button
                     type="button"
                     disabled={busy}
-                    onClick={() => runAction(u.status === "ACTIVE" ? "ban" : "unban", u.id)}
+                    onClick={() => u.status === "ACTIVE" ? confirmPlayerAction("ban", u) : void runAction("unban", u.id)}
                     className={`solo-btn px-3 py-1.5 text-xs ${u.status === "ACTIVE" ? "solo-btn-red" : "solo-btn-green"}`}
                   >
                     {u.status === "ACTIVE" ? (vi ? "Khóa nick" : "Lock") : vi ? "Mở khóa" : "Unlock"}
                   </button>
+                  <button type="button" disabled={busy} onClick={() => confirmPlayerAction("delete", u)} className="solo-btn solo-btn-red px-3 py-1.5 text-xs">
+                    {vi ? "Xóa nick" : "Delete"}
+                  </button>
                 </div>
+                {issuedCreds?.id === u.id && (
+                  <div className="w-full"><IssuedPassword {...issuedCreds} lang={lang} onDismiss={() => setIssuedCreds(null)} /></div>
+                )}
               </div>
             ))}
           </div>

@@ -12,6 +12,7 @@ import { DiamondWipe } from "./shaders/DiamondWipe";
 import { SoloAdminPanel } from "./SoloAdminPanel";
 import { SoloGate } from "./SoloGate";
 import { SoloMenu } from "./SoloMenu";
+import { useSoloAccessCheck } from "./store/useSoloAccessCheck";
 import { useSoloStore } from "./store/soloStore";
 import "./vault.css";
 
@@ -43,6 +44,7 @@ export default function SoloVaultApp() {
   const [collectionOpen, setCollectionOpen] = useState(false);
   const [jimboOpen, setJimboOpen] = useState(false);
   const [newRunModalOpen, setNewRunModalOpen] = useState(false);
+  useSoloAccessCheck(session, isAdminRoute);
 
   useEffect(() => {
     if (session && !isAdminRoute) {

@@ -87,7 +87,7 @@ export function SoloMenu({
             onClick={() => { balatroSfx.playButtonThock(); setPlayModalOpen(true); }}
             className="solo-btn solo-btn-blue min-w-32 px-7 py-2.5 text-xl sm:text-2xl"
           >
-            PLAY
+            {vi ? "VÁN MỚI" : "NEW RUN"}
           </button>
           <button
             type="button"
@@ -122,6 +122,7 @@ export function SoloMenu({
 
       <RunSetupModal
         open={playModalOpen}
+        defaultTab="new"
         onClose={() => setPlayModalOpen(false)}
         snapshot={snapshot}
         catalog={catalog}

@@ -4,6 +4,7 @@ import {bodyLimit} from "hono/body-limit";
 import {ZodError} from "zod";
 import {bootstrap,changePassword,config,fail,login,session,type Scope} from "./auth/security";
 import {dashboard,emailDecision,manage,requestAccess} from "./auth/access";
+import {forgotPassword,resetPassword} from "./auth/reset";
 import {catalog} from "./engine/state";
 import {save} from "./saves";
 
@@ -28,6 +29,8 @@ solo.use("*",bodyLimit({maxSize:8192}),async(c,next)=>{
 });
 solo.post("/login",login);
 solo.post("/request-access",requestAccess);
+solo.post("/forgot-password",forgotPassword);
+solo.post("/reset-password",resetPassword);
 solo.get("/email-decision",emailDecision);
 solo.use("*",async(c,next)=>{
   const user=await session(c);c.set("user",user);
@@ -37,6 +40,7 @@ solo.use("*",async(c,next)=>{
 solo.use("/admin",async(c,next)=>{if(c.var.user.role!=="ADMIN")fail(403,"Admin only");await next();});
 solo.get("/admin",dashboard);
 solo.post("/admin",manage);
+solo.get("/session",c=>c.json({ok:true}));
 solo.get("/catalog",c=>c.json(catalog));
 solo.post("/change-password",changePassword);
 solo.get("/save",save);

@@ -55,9 +55,17 @@ export class SoloApiError extends Error {
   }
 }
 
+export function returnToLobbyIfBlocked(error: unknown): boolean {
+  if (!(error instanceof SoloApiError) || error.status !== 403) return false;
+  if (error.message === "Balatro account deleted") saveSoloSession(null);
+  else if (error.message !== "Balatro account locked") return false;
+  window.location.replace("/");
+  return true;
+}
+
 async function requestJson<T>(
   path: string,
-  options: { method?: "GET" | "POST"; body?: unknown; token?: string } = {}
+  options: { method?: "GET" | "POST"; body?: unknown; token?: string; signal?: AbortSignal } = {}
 ): Promise<T> {
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
@@ -69,6 +77,7 @@ async function requestJson<T>(
     method: options.method ?? (options.body !== undefined ? "POST" : "GET"),
     headers,
     body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+    signal: options.signal,
   });
 
   if (!res.ok) {
@@ -100,8 +109,19 @@ export async function soloLogin(username: string, password: string): Promise<Sol
     role: res.role,
     expiresAt: res.expiresAt,
   };
-  saveSoloSession(session);
   return session;
+}
+
+export function soloRequestPasswordReset(email: string): Promise<{ ok: boolean }> {
+  return requestJson("forgot-password", { body: { email } });
+}
+
+export function soloResetPassword(code: string, newPassword: string): Promise<{ ok: boolean }> {
+  return requestJson("reset-password", { body: { code, newPassword } });
+}
+
+export function soloCheckSession(token: string, signal: AbortSignal): Promise<{ ok: boolean }> {
+  return requestJson("session", { token, signal });
 }
 
 export async function soloRequestAccess(input: {
@@ -151,7 +171,7 @@ export async function soloManageAdmin(
   token: string,
   payload:
     | { action: "create"; username: string; email: string }
-    | { action: "approve" | "reject" | "ban" | "unban" | "reset"; id: string }
+    | { action: "approve" | "reject" | "ban" | "unban" | "reset" | "delete"; id: string }
 ): Promise<AdminActionResponse> {
   return requestJson<AdminActionResponse>("admin", {
     method: "POST",

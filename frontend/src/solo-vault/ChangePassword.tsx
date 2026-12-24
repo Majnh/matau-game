@@ -1,9 +1,9 @@
 import { useId, useRef, useState, type FormEvent } from "react";
-import { SoloApiError, soloChangePassword, type SoloSession } from "./api/soloClient";
+import { returnToLobbyIfBlocked, SoloApiError, soloChangePassword, type SoloSession } from "./api/soloClient";
 import type { SoloLocale } from "./i18n/solo-i18n";
 import { useSoloStore } from "./store/soloStore";
+import { ADMIN_PASSWORD_MIN_LENGTH, PLAYER_PASSWORD_MIN_LENGTH } from "./passwordRules";
 
-const MIN_LENGTH = 6;
 const fields = [
   { key: "current", vi: "Mật khẩu hiện tại", en: "Current password", autocomplete: "current-password" },
   { key: "next", vi: "Mật khẩu mới", en: "New password", autocomplete: "new-password" },
@@ -21,9 +21,10 @@ export function ChangePassword({ session, lang, compact = false }: {
   const gameBusy = useSoloStore((s) => s.busy);
   const vi = lang === "vi";
   const title = vi ? "Đổi mật khẩu" : "Change password";
+  const minLength = session.role === "ADMIN" ? ADMIN_PASSWORD_MIN_LENGTH : PLAYER_PASSWORD_MIN_LENGTH;
   const minimumLengthMessage = vi
-    ? `Mật khẩu mới cần ít nhất ${MIN_LENGTH} ký tự.`
-    : `The new password must be at least ${MIN_LENGTH} characters.`;
+    ? `Mật khẩu mới cần ít nhất ${minLength} ký tự.`
+    : `The new password must be at least ${minLength} characters.`;
 
   function closeDialog() {
     const element = dialog.current;
@@ -39,7 +40,7 @@ export function ChangePassword({ session, lang, compact = false }: {
     const current = String(data.get("current") ?? "");
     const next = String(data.get("next") ?? "");
     setError("");
-    if (next.trim().length < MIN_LENGTH) {
+    if (next.trim().length < minLength) {
       setError(minimumLengthMessage);
       return;
     }
@@ -59,6 +60,7 @@ export function ChangePassword({ session, lang, compact = false }: {
       setChanged(true);
       closeDialog();
     } catch (err) {
+      if (useSoloStore.getState().session?.token !== session.token || returnToLobbyIfBlocked(err)) return;
       if (err instanceof SoloApiError && err.message === "Incorrect current password") {
         setError(vi ? "Mật khẩu hiện tại chưa đúng." : "The current password is incorrect.");
       } else if (err instanceof SoloApiError && err.status === 429) {
@@ -96,7 +98,7 @@ export function ChangePassword({ session, lang, compact = false }: {
             <label key={field.key} className="grid gap-1 text-sm">
               <span>{vi ? field.vi : field.en}</span>
               <input type="password" name={field.key} autoComplete={field.autocomplete} required
-                minLength={field.key === "current" ? undefined : MIN_LENGTH} maxLength={256}
+                minLength={field.key === "current" ? undefined : minLength} maxLength={256}
                 className="rounded-lg border border-slate-600 bg-[#0E151B] px-3 py-2 text-white" />
             </label>
           ))}

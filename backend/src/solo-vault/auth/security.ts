@@ -7,7 +7,7 @@ import { z } from "zod";
 export interface Secrets {
   SOLO_ADMIN_USERNAME:string; SOLO_ADMIN_EMAIL:string; SOLO_ADMIN_PASSWORD:string;
   SOLO_APPROVER_EMAIL:string; SOLO_JWT_SECRET:string; RESEND_API_KEY?:string;
-  PUBLIC_API_URL:string; SOLO_MAIL_FROM?:string;
+  PUBLIC_API_URL:string; SOLO_MAIL_FROM?:string; SOLO_MAIL_REPLY_TO?:string;
 }
 declare global { interface Env extends Partial<Secrets> {} }
 export type Config=Pick<Env,"DB"|"ENVIRONMENT">&Secrets;
@@ -21,7 +21,8 @@ export const name=z.string().trim().toLowerCase().regex(/^[a-z0-9_]{3,32}$/);
 export const identity=z.object({username:name,email:z.string().trim().email().max(254).toLowerCase()});
 const sessionIssuer="matau-solo";
 const sessionClaims=z.object({sub:z.string().uuid(),ver:z.number().int().positive(),exp:z.number().int().positive()});
-const playerPasswordMinLength=6;
+export const playerPassword=z.string().max(256).refine(value=>value.trim().length>=6);
+const adminPassword=z.string().max(256).refine(value=>value.trim().length>=12);
 export function config(e:Env):Config{
   const admin=identity.safeParse({username:e.SOLO_ADMIN_USERNAME,email:e.SOLO_ADMIN_EMAIL});
   if(!admin.success||admin.data.email!==e.SOLO_APPROVER_EMAIL||
@@ -31,7 +32,8 @@ export function config(e:Env):Config{
   return {DB:e.DB,ENVIRONMENT:e.ENVIRONMENT,SOLO_ADMIN_USERNAME:admin.data.username,
     SOLO_ADMIN_EMAIL:admin.data.email,SOLO_ADMIN_PASSWORD:e.SOLO_ADMIN_PASSWORD,
     SOLO_JWT_SECRET:e.SOLO_JWT_SECRET,SOLO_APPROVER_EMAIL:e.SOLO_APPROVER_EMAIL,
-    PUBLIC_API_URL:new URL(e.PUBLIC_API_URL).origin,RESEND_API_KEY:e.RESEND_API_KEY,SOLO_MAIL_FROM:e.SOLO_MAIL_FROM};
+    PUBLIC_API_URL:new URL(e.PUBLIC_API_URL).origin,RESEND_API_KEY:e.RESEND_API_KEY,
+    SOLO_MAIL_FROM:e.SOLO_MAIL_FROM,SOLO_MAIL_REPLY_TO:e.SOLO_MAIL_REPLY_TO?.trim()||undefined};
 }
 const bytes=(s:string)=>new TextEncoder().encode(s);
 const encode=(b:ArrayBuffer)=>btoa(String.fromCharCode(...new Uint8Array(b))).replaceAll("+","-").replaceAll("/","_").replace(/=+$/,"");
@@ -73,7 +75,8 @@ export async function login(c:Ctx){
   const slot=await reserve(c,"login",5);
   const u=await e.DB.prepare("SELECT * FROM solo_users WHERE username=?").bind(input.username).first<User&{password_hash:string}>();
   const digest=await hash(input.password,u?.password_hash.split(".")[0]);
-  if(!u||!same(digest,u.password_hash)||u.status!=="ACTIVE")fail(401,"Invalid login");
+  if(!u||!same(digest,u.password_hash))fail(401,"Invalid login");
+  if(u.status==="BANNED")fail(403,"Balatro account locked");
   await e.DB.prepare("DELETE FROM solo_attempts WHERE id=?").bind(slot).run();
   return issueSession(c,u);
 }
@@ -84,10 +87,9 @@ async function issueSession(c:Ctx,u:User){
 }
 export async function changePassword(c:Ctx){
   const user=c.var.user,db=c.var.config.DB;
-  if(user.role!=="PLAYER")fail(403,"Player only");
   const {currentPassword,newPassword}=z.object({
     currentPassword:z.string().min(1).max(256),
-    newPassword:z.string().max(256).refine(value=>value.trim().length>=playerPasswordMinLength),
+    newPassword:user.role==="ADMIN"?adminPassword:playerPassword,
   }).strict().parse(c.var.input);
   if(currentPassword===newPassword)fail(400,"Password unchanged");
   const slot=await reserve(c,"change-password/"+user.id,5);
@@ -120,8 +122,10 @@ async function readSession(e:Config,token:string){
 export async function session(c:Ctx){
   const e=c.var.config,token=c.req.header("Authorization")?.match(/^Bearer ([\w.-]{1,512})$/)?.[1]||"";
   const {id,version}=await readSession(e,token);
-  const user=await e.DB.prepare("SELECT id,username,email,role,status,version FROM solo_users WHERE id=? AND version=? AND status='ACTIVE'")
-    .bind(id,version).first<User>();
-  if(!user)fail(401,"Session revoked");
+  const user=await e.DB.prepare("SELECT id,username,email,role,status,version FROM solo_users WHERE id=?")
+    .bind(id).first<User>();
+  if(!user)fail(403,"Balatro account deleted");
+  if(user.status==="BANNED")fail(403,"Balatro account locked");
+  if(user.version!==Number(version))fail(401,"Session revoked");
   return user;
 }

@@ -7,6 +7,7 @@ import type {
 } from "../../contracts/solo";
 import {
   loadSoloSession,
+  returnToLobbyIfBlocked,
   saveSoloSession,
   SoloApiError,
   soloFetchCatalog,
@@ -123,6 +124,7 @@ export const useSoloStore = create<SoloVaultState>((set, get) => ({
       session: null,
       snapshot: null,
       catalog: null,
+      busy: false,
       screen: "MENU",
       error: "",
       lastPlayedCards: [],
@@ -163,12 +165,12 @@ export const useSoloStore = create<SoloVaultState>((set, get) => ({
         soloFetchSave(session.token),
         soloFetchCatalog(session.token),
       ]);
-      const hasActiveRun = Boolean(snapshot.run && snapshot.run.phase !== "GAME_OVER");
-      set({ snapshot, catalog, busy: false, screen: hasActiveRun ? "GAME" : "MENU" });
+      if (get().session?.token !== session.token) return;
+      set({ snapshot, catalog, busy: false, screen: "MENU" });
     } catch (err) {
+      if (get().session?.token !== session.token || returnToLobbyIfBlocked(err)) return;
       if (err instanceof SoloApiError && err.status === 401) {
-        saveSoloSession(null);
-        set({ session: null, snapshot: null, busy: false });
+        get().signOut();
         return;
       }
       set({
@@ -203,6 +205,7 @@ export const useSoloStore = create<SoloVaultState>((set, get) => ({
           throw firstErr;
         }
       }
+      if (get().session?.token !== session.token) return false;
       if (command.type === "playHand") balatroSfx.playCardSnap(true);
       if (command.type === "openPack" || command.type === "skipBlind") {
         if (next.run?.phase === "PACK_OPEN") balatroSfx.playPackRip();
@@ -221,10 +224,10 @@ export const useSoloStore = create<SoloVaultState>((set, get) => ({
       }));
       return true;
     } catch (err) {
+      if (get().session?.token !== session.token || returnToLobbyIfBlocked(err)) return false;
       balatroSfx.playErrorBuzz();
       if (err instanceof SoloApiError && err.status === 401) {
-        saveSoloSession(null);
-        set({ session: null, snapshot: null, busy: false });
+        get().signOut();
         return false;
       }
       if (err instanceof SoloApiError && err.status === 409) {

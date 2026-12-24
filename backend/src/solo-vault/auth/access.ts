@@ -2,13 +2,13 @@ import { z } from "zod";
 import { fail,hash,identity,mac,random,reserve,same,type Config,type Ctx } from "./security";
 
 const esc=(s:string)=>s.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
-async function send(e:Config,to:string,subject:string,html:string){
+export async function send(e:Config,to:string,subject:string,html:string){
   if(!e.RESEND_API_KEY)return false;
   try{
     const reply=await fetch("https://api.resend.com/emails",{
       method:"POST",redirect:"manual",signal:AbortSignal.timeout(8000),
       headers:{Authorization:"Bearer "+e.RESEND_API_KEY,"Content-Type":"application/json"},
-      body:JSON.stringify({from:e.SOLO_MAIL_FROM||"MaTau <onboarding@resend.dev>",to:[to],subject,html})
+      body:JSON.stringify({from:e.SOLO_MAIL_FROM||"MaTau <onboarding@resend.dev>",reply_to:e.SOLO_MAIL_REPLY_TO,to:[to],subject,html})
     });
     await reply.body?.cancel();
     return reply.ok;
@@ -92,9 +92,14 @@ export async function dashboard(c:Ctx){
 export async function manage(c:Ctx){
   const e=c.var.config;
   const cmd=z.union([identity.extend({action:z.literal("create")}),z.object({
-    id:z.string().uuid(),action:z.enum(["approve","reject","ban","unban","reset"])
+    id:z.string().uuid(),action:z.enum(["approve","reject","ban","unban","reset","delete"])
   })]).parse(c.var.input);
   if(cmd.action==="approve"||cmd.action==="reject")return c.json(await decide(e,cmd.id,cmd.action));
+  if(cmd.action==="delete"){
+    const result=await e.DB.prepare("DELETE FROM solo_users WHERE id=? AND role='PLAYER'").bind(cmd.id).run();
+    if(!result.meta.changes)fail(404,"Player missing");
+    return c.json({ok:true});
+  }
   if(cmd.action==="ban"||cmd.action==="unban"){
     const result=await e.DB.prepare("UPDATE solo_users SET version=version+1,status=? WHERE id=? AND role='PLAYER'")
       .bind(cmd.action==="ban"?"BANNED":"ACTIVE",cmd.id).run();

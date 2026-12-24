@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { SoloApiError, soloLogin, soloRequestAccess } from "./api/soloClient";
+import { returnToLobbyIfBlocked, SoloApiError, soloLogin, soloRequestAccess } from "./api/soloClient";
 import { balatroSfx } from "./audio/balatroSfx";
 import type { SoloLocale } from "./i18n/solo-i18n";
 import {
@@ -8,6 +8,7 @@ import {
   GateShowcasePanel,
 } from "./SoloGateParts";
 import { useSoloStore } from "./store/soloStore";
+import { ForgotPassword } from "./ForgotPassword";
 
 interface SoloGateProps {
   lang: SoloLocale;
@@ -24,7 +25,7 @@ export function SoloGate({
 }: SoloGateProps) {
   const setSession = useSoloStore((s) => s.setSession);
   const triggerWipe = useSoloStore((s) => s.triggerWipe);
-  const [tab, setTab] = useState<"login" | "request" | "showcase">("login");
+  const [tab, setTab] = useState<"login" | "request" | "showcase" | "forgot">("login");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [email, setEmail] = useState("");
@@ -51,6 +52,7 @@ export function SoloGate({
       triggerWipe();
       setSession(sess);
     } catch (err) {
+      if (returnToLobbyIfBlocked(err)) return;
       balatroSfx.playErrorBuzz();
       const msg =
         err instanceof SoloApiError && err.status === 429
@@ -102,7 +104,7 @@ export function SoloGate({
               setStatusMsg(null);
             }}
             className={`rounded-t-xl border-2 border-b-0 px-5 py-2 text-sm sm:text-base font-bold tracking-wider uppercase cursor-pointer ${
-              tab === "login"
+              tab === "login" || tab === "forgot"
                 ? "border-[#f3b958] bg-[#0b63a8] text-white"
                 : "border-[#3c4b57] bg-[#18222b] text-slate-300 hover:text-white"
             }`}
@@ -135,6 +137,11 @@ export function SoloGate({
 
           {tab === "showcase" ? (
             <GateShowcasePanel lang={lang} onBack={() => setTab("login")} />
+          ) : tab === "forgot" ? (
+            <ForgotPassword lang={lang} onBack={(reset) => {
+              setTab("login");
+              if (reset) setStatusMsg({ ok: true, text: vi ? "Đã đặt lại mật khẩu. Hãy đăng nhập bằng mật khẩu mới." : "Password reset. Sign in with your new password." });
+            }} />
           ) : tab === "login" ? (
             <form onSubmit={handleLogin} className="space-y-4 pt-2">
               <div>
@@ -167,6 +174,12 @@ export function SoloGate({
                   className="solo-inset mt-1.5 w-full px-3.5 py-2.5 text-base font-bold text-white outline-none focus:border-[#009dff]"
                 />
               </div>
+              {!adminOnly && (
+                <button type="button" disabled={busy} className="text-sm font-bold text-sky-300 underline"
+                  onClick={() => { setPassword(""); setStatusMsg(null); setTab("forgot"); }}>
+                  {vi ? "Quên mật khẩu?" : "Forgot password?"}
+                </button>
+              )}
               <div className="pt-1 text-center">
                 <button
                   type="submit"
