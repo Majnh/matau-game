@@ -2,7 +2,7 @@ import {Hono} from "hono";
 import {HTTPException} from "hono/http-exception";
 import {bodyLimit} from "hono/body-limit";
 import {ZodError} from "zod";
-import {bootstrap,config,fail,login,session,type Scope} from "./auth/security";
+import {bootstrap,changePassword,config,fail,login,session,type Scope} from "./auth/security";
 import {dashboard,emailDecision,manage,requestAccess} from "./auth/access";
 import {catalog} from "./engine/state";
 import {save} from "./saves";
@@ -38,5 +38,6 @@ solo.use("/admin",async(c,next)=>{if(c.var.user.role!=="ADMIN")fail(403,"Admin o
 solo.get("/admin",dashboard);
 solo.post("/admin",manage);
 solo.get("/catalog",c=>c.json(catalog));
+solo.post("/change-password",changePassword);
 solo.get("/save",save);
 solo.post("/action",save);

@@ -165,7 +165,7 @@ export function LobbyScreen({ catalog, backendOnline, profile, onChangeProfile, 
             <div className="space-y-1.5">
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="font-display text-2xl sm:text-3xl font-black tracking-tight text-[#FFE699]">
-                  {ENV.SOLO_SPRITES ? "Balatro Solo Vault" : "MaTau Solo"}
+                  Balatro
                 </h2>
                 <span className="rounded-md border border-cyan-400/50 bg-cyan-950/70 px-2 py-0.5 text-[11px] font-extrabold text-cyan-200">
                   1P ROGUELIKE · CLOUD SAVE
@@ -180,7 +180,7 @@ export function LobbyScreen({ catalog, backendOnline, profile, onChangeProfile, 
             <div className="arc-vip-actions">
               <a href="/balatro" className="arc-vip-play">
                 <KeyRound size={17} />
-                {vi ? "CHƠI SOLO" : "PLAY SOLO"}
+                {vi ? "CHƠI BALATRO" : "PLAY BALATRO"}
               </a>
               <a href="/admin" className="arc-vip-admin">
                 <ShieldCheck size={14} />

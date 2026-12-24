@@ -1,4 +1,5 @@
 import { balatroSfx } from "./audio/balatroSfx";
+import { ChangePassword } from "./ChangePassword";
 import type { SoloLocale } from "./i18n/solo-i18n";
 import { useSoloStore } from "./store/soloStore";
 
@@ -41,7 +42,7 @@ export function OptionsModal({
       onClick={onClose}
     >
       <div
-        className="solo-panel w-full max-w-md p-5 text-white"
+        className="solo-panel max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto p-5 text-white"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b-2 border-[#455458] pb-3">
@@ -160,6 +161,8 @@ export function OptionsModal({
           </div>
         </div>
 
+        {session?.role === "PLAYER" && <div className="mt-3"><ChangePassword session={session} lang={lang} /></div>}
+
         {(onOpenNewRun || onQuickRestart) && (
           <div className="mt-4 grid grid-cols-2 gap-2 border-t-2 border-[#455458] pt-3.5">
             {onOpenNewRun && (
@@ -234,6 +237,9 @@ export function OptionsModal({
         >
           {vi ? "Đóng / Back" : "Back"}
         </button>
+        <a href="https://managore.itch.io/m6x11" target="_blank" rel="noreferrer" className="mt-2 block text-center text-xs text-slate-300 underline">
+          m6x11plus · Daniel Linssen
+        </a>
       </div>
     </div>
   );

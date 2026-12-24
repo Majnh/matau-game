@@ -123,6 +123,10 @@ export async function soloFetchCatalog(token: string): Promise<SoloCatalog> {
   return requestJson<SoloCatalog>("catalog", { token });
 }
 
+export function soloChangePassword(token: string, currentPassword: string, newPassword: string): Promise<SoloSession> {
+  return requestJson("change-password", { token, body: { currentPassword, newPassword } });
+}
+
 export async function soloFetchSave(token: string): Promise<SoloSnapshot> {
   return requestJson<SoloSnapshot>("save", { token });
 }

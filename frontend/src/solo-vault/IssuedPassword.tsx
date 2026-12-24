@@ -1,9 +1,10 @@
 import { useState } from "react";
 import type { SoloLocale } from "./i18n/solo-i18n";
 
-export function IssuedPassword({ username, password, lang, onDismiss }: {
+export function IssuedPassword({ username, password, mailed, lang, onDismiss }: {
   username: string;
   password: string;
+  mailed: boolean;
   lang: SoloLocale;
   onDismiss: () => void;
 }) {
@@ -23,6 +24,9 @@ export function IssuedPassword({ username, password, lang, onDismiss }: {
     <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-[#FFD600] bg-amber-950/60 p-3.5">
       <div className="text-xs font-bold text-amber-200">
         <p>{vi ? `Đã cấp mật khẩu cho ${username}.` : `Password issued for ${username}.`}</p>
+        <p>{mailed
+          ? (vi ? "Đã gửi email tới người chơi." : "Email sent to the player.")
+          : (vi ? "Chưa gửi được email. Hãy sao chép để gửi cho người chơi." : "Email could not be sent. Copy the password to share it with the player.")}</p>
         <p role="status">{result}</p>
       </div>
       <div className="flex gap-2">

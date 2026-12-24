@@ -89,8 +89,19 @@ it("runs single-use email decisions, accounts and isolated CAS saves in workerd 
     await manage("unban");
     expect((await call("save",undefined,user)).status).toBe(401);
     const reset=await (await manage("reset")).json() as {password:string};
-    expect(await login("wave",reset.password)).toBeTruthy();
-    await Promise.all(Array.from({length:4},()=>call("login",{username:"wave",password:granted})));
+    const resetSession=await login("wave",reset.password);
+    const newPassword="glowing card on velvet";
+    expect((await call("change-password",{currentPassword:password,newPassword},root)).status).toBe(403);
+    expect((await call("change-password",{currentPassword:"incorrect",newPassword},resetSession)).status).toBe(400);
+    expect((await call("change-password",{currentPassword:reset.password,newPassword:"too short"},resetSession)).status).toBe(400);
+    const changed=await call("change-password",{currentPassword:reset.password,newPassword},resetSession);
+    expect(changed.status).toBe(200);
+    const {token:changedSession}=await changed.json() as {token:string};
+    expect((await call("save",undefined,resetSession)).status).toBe(401);
+    expect(await (await call("save",undefined,changedSession)).json()).toMatchObject({revision:2,run:{phase:"PLAYING_ROUND",ante:1}});
+    expect((await call("login",{username:"wave",password:reset.password})).status).toBe(401);
+    expect(await login("wave",newPassword)).toBeTruthy();
+    await Promise.all(Array.from({length:3},()=>call("login",{username:"wave",password:granted})));
     expect((await call("login",{username:"solo_admin",password})).status).toBe(429);
   }finally{await mf.dispose();}
 },30000);

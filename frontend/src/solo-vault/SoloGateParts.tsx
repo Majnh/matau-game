@@ -11,7 +11,7 @@ export function BalatroLogoHeader({ compact = false }: { compact?: boolean }) {
   if (!ENV.SOLO_SPRITES) {
     return (
       <h1 className={`text-center font-display font-black tracking-tight text-amber-200 ${compact ? "mb-3 text-3xl" : "mb-5 text-5xl"}`}>
-        MaTau Solo
+        Balatro
       </h1>
     );
   }

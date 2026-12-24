@@ -16,7 +16,7 @@ export function SoloAdminPanel({ session, lang, onSignOut }: SoloAdminPanelProps
   const [busy, setBusy] = useState(false);
   const [newUsername, setNewUsername] = useState("");
   const [newEmail, setNewEmail] = useState("");
-  const [issuedCreds, setIssuedCreds] = useState<{ username: string; password: string } | null>(null);
+  const [issuedCreds, setIssuedCreds] = useState<{ username: string; password: string; mailed: boolean } | null>(null);
   const [msg, setMsg] = useState("");
   const vi = lang === "vi";
   const isAdmin = session.role === "ADMIN";
@@ -65,7 +65,7 @@ export function SoloAdminPanel({ session, lang, onSignOut }: SoloAdminPanelProps
     try {
       const res = await soloManageAdmin(session.token, { action, id });
       if (res.password && res.username) {
-        setIssuedCreds({ username: res.username, password: res.password });
+        setIssuedCreds({ username: res.username, password: res.password, mailed: res.mailed === true });
       }
       await reload();
     } catch {
@@ -89,7 +89,7 @@ export function SoloAdminPanel({ session, lang, onSignOut }: SoloAdminPanelProps
         email: newEmail.trim().toLowerCase(),
       });
       if (res.password && res.username) {
-        setIssuedCreds({ username: res.username, password: res.password });
+        setIssuedCreds({ username: res.username, password: res.password, mailed: res.mailed === true });
       }
       setNewUsername("");
       setNewEmail("");
@@ -120,12 +120,12 @@ export function SoloAdminPanel({ session, lang, onSignOut }: SoloAdminPanelProps
               ADMIN · {session.username}
             </span>
             <h1 className="mt-1 font-display text-2xl font-black text-white">
-              {vi ? "QUẢN TRỊ CẤP QUYỀN GAME CAO CẤP" : "VIP GAMES ACCESS ADMIN"}
+              {vi ? "Quản trị Balatro" : "Balatro Admin"}
             </h1>
             <p className="mt-0.5 text-xs text-slate-300">
               {vi
-                ? "Cổng cấp quyền tài khoản chung cho toàn bộ khu vực Game Cao Cấp (Balatro & các tựa VIP trên MaTau Game)"
-                : "Central account & access management across all Premium VIP games on MaTau Game"}
+                ? "Duyệt yêu cầu và quản lý tài khoản Balatro."
+                : "Review access requests and manage Balatro accounts."}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">

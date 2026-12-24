@@ -34,7 +34,7 @@ export async function requestAccess(c:Ctx){
     const yes=await link("approve"),no=await link("reject");
     if(!e.RESEND_API_KEY&&e.ENVIRONMENT==="development")
       console.info("[MATAU][ROOM:system][GAME:solo] local",yes,no);
-    else if(!await send(e,e.SOLO_APPROVER_EMAIL,"MaTau · "+username,
+    else if(!await send(e,e.SOLO_APPROVER_EMAIL,"Balatro · "+username,
       '<h2>'+username+' · '+esc(email)+'</h2><p>'+esc(note)+'</p><p>48h</p>'+
       '<p><a style="background:#136846;color:white;padding:12px" href="'+esc(yes)+'">✅ ĐỒNG Ý & CẤP MẬT KHẨU / Approve</a></p><br>'+
       '<p><a style="background:#982443;color:white;padding:12px" href="'+esc(no)+'">❌ TỪ CHỐI / Reject</a></p>'))
@@ -44,8 +44,10 @@ export async function requestAccess(c:Ctx){
 }
 type Account={username:string;email:string};
 async function credentials(e:Config,u:Account,password:string){
-  const mailed=await send(e,u.email,"MaTau · Solo",
-    "<h2>MaTau Solo</h2><p>"+u.username+"</p><p>Mật khẩu / Password</p><code>"+password+"</code>");
+  const mailed=await send(e,u.email,"MaTau · Balatro",
+    "<h2>Balatro</h2><p>Tên đăng nhập / Username: "+u.username+
+    "</p><p>Mật khẩu tạm / Temporary password</p><code>"+password+"</code>"+
+    "<p>Sau khi đăng nhập, vào Cài đặt → Đổi mật khẩu. / After signing in, go to Settings → Change password.</p>");
   return {username:u.username,password,mailed};
 }
 async function decide(e:Config,id:string,action:"approve"|"reject",nonce?:string){
@@ -77,7 +79,7 @@ export async function emailDecision(c:Ctx){
       "Đã duyệt. Đặt lại mật khẩu trong trang Admin để cấp cho người chơi. / Approved. Reset the password in Admin to share it with the player.")+"</p>";
   return c.html('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">'+
     '<style>body{margin:12vh auto;text-align:center;background:#10162b;color:white;font:18px system-ui}code{color:#ffda75}</style>'+
-    '<h1>MaTau Solo</h1>'+msg);
+    '<h1>Balatro</h1>'+msg);
 }
 export async function dashboard(c:Ctx){
   const db=c.env.DB;

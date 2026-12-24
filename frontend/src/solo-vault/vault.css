@@ -2,7 +2,7 @@
 
 @font-face {
   font-family: "m6x11Plus";
-  src: url("/solo-assets/m6x11plus.ttf") format("truetype");
+  src: url("/games/balatro/fonts/m6x11plus.ttf") format("truetype");
   font-weight: 400 900;
   font-style: normal;
   font-display: swap;
@@ -17,7 +17,7 @@
 }
 
 /* Full Vietnamese glyph harmony: Chakra Petch + Be Vietnam Pro prevents mixed-font diacritic glitches */
-.solo-vault-root[data-lang="vi"], .solo-vault-root[data-sprites="false"] {
+.solo-vault-root[data-lang="vi"] {
   --font-balatro: "Chakra Petch", "Be Vietnam Pro", system-ui, sans-serif;
   letter-spacing: 0.012em;
 }

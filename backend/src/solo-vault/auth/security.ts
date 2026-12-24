@@ -74,9 +74,33 @@ export async function login(c:Ctx){
   const digest=await hash(input.password,u?.password_hash.split(".")[0]);
   if(!u||!same(digest,u.password_hash)||u.status!=="ACTIVE")fail(401,"Invalid login");
   await e.DB.prepare("DELETE FROM solo_attempts WHERE id=?").bind(slot).run();
+  return issueSession(c,u);
+}
+async function issueSession(c:Ctx,u:User){
   const exp=Math.floor(Date.now()/1000)+86400;
-  const token=await sign({iss:sessionIssuer,sub:u.id,ver:u.version,exp,jti:random()},e.SOLO_JWT_SECRET,"HS256");
+  const token=await sign({iss:sessionIssuer,sub:u.id,ver:u.version,exp,jti:random()},c.var.config.SOLO_JWT_SECRET,"HS256");
   return c.json({token,expiresAt:exp*1000,role:u.role,username:u.username});
+}
+export async function changePassword(c:Ctx){
+  const user=c.var.user,db=c.var.config.DB;
+  if(user.role!=="PLAYER")fail(403,"Player only");
+  const {currentPassword,newPassword}=z.object({
+    currentPassword:z.string().min(1).max(256),
+    newPassword:z.string().min(15).max(256).refine(value=>value.trim().length>=15),
+  }).strict().parse(c.var.input);
+  if(currentPassword===newPassword)fail(400,"Password unchanged");
+  const slot=await reserve(c,"change-password/"+user.id,5);
+  const existing=await db.prepare("SELECT password_hash FROM solo_users WHERE id=? AND version=? AND status='ACTIVE'")
+    .bind(user.id,user.version).first<string>("password_hash");
+  if(!existing)fail(401,"Session revoked");
+  if(!same(await hash(currentPassword,existing.split(".")[0]),existing))fail(400,"Incorrect current password");
+  const [updated]=await db.batch([
+    db.prepare("UPDATE solo_users SET password_hash=?,version=version+1 WHERE id=? AND version=? AND status='ACTIVE'")
+      .bind(await hash(newPassword),user.id,user.version),
+    db.prepare("DELETE FROM solo_attempts WHERE id=? AND changes()=1").bind(slot),
+  ]);
+  if(!updated?.meta.changes)fail(401,"Session revoked");
+  return issueSession(c,{...user,version:user.version+1});
 }
 async function readSession(e:Config,token:string){
   const parts=token.split(".");

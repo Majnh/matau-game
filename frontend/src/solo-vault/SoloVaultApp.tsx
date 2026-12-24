@@ -48,7 +48,7 @@ export default function SoloVaultApp() {
     if (session && !isAdminRoute) {
       void hydrateAuthenticated();
     }
-  }, [session?.token]);
+  }, [session?.username]);
 
   // Keep pre-login language choice on brand-new accounts (revision 0)
   useEffect(() => {
