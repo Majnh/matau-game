@@ -3,12 +3,12 @@ import type { Edition, Enhancement, PlayingCard } from "../../contracts/solo";
 import { ENV } from "../../config/env";
 
 /**
- * Exact 71x95px (and 29x29px chips) pixel grid coordinates for `/solo-assets/*.png`
- * Verified 1:1 against docs/references/balatro-calculator-mit/main.js & visual inspection.
+ * 71x95px card and 29x29px chip coordinates for the Balatro sprite sheets.
  */
 
 export const CARD_W = 71;
 export const CARD_H = 95;
+export const BALATRO_SPRITE_PATH = "/games/balatro/sprites";
 
 // Enhancers.png is 7 cols x 5 rows (497x475)
 export const ENHANCEMENT_POS: Record<Enhancement | "base", [number, number]> = {
@@ -97,7 +97,7 @@ export function jokerSliceStyle(pos: [number, number]): CSSProperties {
     const hue = (pos[0] * 29 + pos[1] * 41) % 360;
     return { background: `linear-gradient(150deg, hsl(${hue} 43% 32%), #172137)` };
   }
-  return sheetSliceStyle("/solo-assets/Jokers.png", 10, 16, pos[0], pos[1]);
+  return sheetSliceStyle(`${BALATRO_SPRITE_PATH}/Jokers.png`, 10, 16, pos[0], pos[1]);
 }
 
 export function enhancerSliceStyle(pos: [number, number]): CSSProperties {
@@ -113,19 +113,22 @@ export function enhancerSliceStyle(pos: [number, number]): CSSProperties {
     if (face) return { background: `linear-gradient(155deg, #fff9ea, hsl(${hue} 48% 85%))` };
     return { background: `repeating-linear-gradient(45deg, hsl(${hue} 48% 28%) 0 5px, hsl(${hue} 46% 19%) 5px 10px)` };
   }
-  return sheetSliceStyle("/solo-assets/Enhancers.png", 7, 5, pos[0], pos[1]);
+  return sheetSliceStyle(`${BALATRO_SPRITE_PATH}/Enhancers.png`, 7, 5, pos[0], pos[1]);
+}
+
+export function deckSheetUrl(highContrast: boolean): string {
+  return `${BALATRO_SPRITE_PATH}/${highContrast ? "8BitDeck_opt2.png" : "8BitDeck.png"}`;
 }
 
 export function deckFaceSliceStyle(rank: number, suit: number, highContrast: boolean): CSSProperties {
-  const url = highContrast ? "/solo-assets/8BitDeck_opt2.png" : "/solo-assets/8BitDeck.png";
   const col = Math.max(0, Math.min(12, rank - 2));
   const row = Math.max(0, Math.min(3, suit));
-  return sheetSliceStyle(url, 13, 4, col, row);
+  return sheetSliceStyle(deckSheetUrl(highContrast), 13, 4, col, row);
 }
 
 export function editionSliceStyle(col: number): CSSProperties {
   if (!ENV.SOLO_SPRITES) return {};
-  return sheetSliceStyle("/solo-assets/Editions.png", 5, 1, col, 0);
+  return sheetSliceStyle(`${BALATRO_SPRITE_PATH}/Editions.png`, 5, 1, col, 0);
 }
 
 export function chipSliceStyle(stakeKey: string): CSSProperties {
@@ -134,5 +137,5 @@ export function chipSliceStyle(stakeKey: string): CSSProperties {
     const hue = (pos[0] * 46 + pos[1] * 53) % 360;
     return { borderRadius: "50%", background: `radial-gradient(circle, hsl(${hue} 55% 33%) 0 53%, #fff2d4 55% 61%, hsl(${hue} 57% 49%) 63%)` };
   }
-  return sheetSliceStyle("/solo-assets/chips.png", 5, 2, pos[0], pos[1]);
+  return sheetSliceStyle(`${BALATRO_SPRITE_PATH}/chips.png`, 5, 2, pos[0], pos[1]);
 }

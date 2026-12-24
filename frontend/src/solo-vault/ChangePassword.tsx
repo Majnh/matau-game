@@ -3,7 +3,7 @@ import { SoloApiError, soloChangePassword, type SoloSession } from "./api/soloCl
 import type { SoloLocale } from "./i18n/solo-i18n";
 import { useSoloStore } from "./store/soloStore";
 
-const MIN_LENGTH = 15;
+const MIN_LENGTH = 6;
 const fields = [
   { key: "current", vi: "Mật khẩu hiện tại", en: "Current password", autocomplete: "current-password" },
   { key: "next", vi: "Mật khẩu mới", en: "New password", autocomplete: "new-password" },
@@ -21,6 +21,9 @@ export function ChangePassword({ session, lang, compact = false }: {
   const gameBusy = useSoloStore((s) => s.busy);
   const vi = lang === "vi";
   const title = vi ? "Đổi mật khẩu" : "Change password";
+  const minimumLengthMessage = vi
+    ? `Mật khẩu mới cần ít nhất ${MIN_LENGTH} ký tự.`
+    : `The new password must be at least ${MIN_LENGTH} characters.`;
 
   function closeDialog() {
     const element = dialog.current;
@@ -37,7 +40,7 @@ export function ChangePassword({ session, lang, compact = false }: {
     const next = String(data.get("next") ?? "");
     setError("");
     if (next.trim().length < MIN_LENGTH) {
-      setError(vi ? "Mật khẩu mới cần ít nhất 15 ký tự." : "Use at least 15 characters.");
+      setError(minimumLengthMessage);
       return;
     }
     if (next !== data.get("confirm")) {
@@ -87,7 +90,7 @@ export function ChangePassword({ session, lang, compact = false }: {
         <form onSubmit={submit} className="grid gap-2.5">
           <h3 id={titleId} className="text-lg font-bold text-amber-200">{title}</h3>
           <p className="text-xs text-slate-300">
-            {vi ? "Dùng cụm từ dễ nhớ, ít nhất 15 ký tự." : "Use a memorable phrase of at least 15 characters."}
+            {minimumLengthMessage}
           </p>
           {fields.map((field) => (
             <label key={field.key} className="grid gap-1 text-sm">

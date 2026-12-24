@@ -21,6 +21,7 @@ export const name=z.string().trim().toLowerCase().regex(/^[a-z0-9_]{3,32}$/);
 export const identity=z.object({username:name,email:z.string().trim().email().max(254).toLowerCase()});
 const sessionIssuer="matau-solo";
 const sessionClaims=z.object({sub:z.string().uuid(),ver:z.number().int().positive(),exp:z.number().int().positive()});
+const playerPasswordMinLength=6;
 export function config(e:Env):Config{
   const admin=identity.safeParse({username:e.SOLO_ADMIN_USERNAME,email:e.SOLO_ADMIN_EMAIL});
   if(!admin.success||admin.data.email!==e.SOLO_APPROVER_EMAIL||
@@ -86,7 +87,7 @@ export async function changePassword(c:Ctx){
   if(user.role!=="PLAYER")fail(403,"Player only");
   const {currentPassword,newPassword}=z.object({
     currentPassword:z.string().min(1).max(256),
-    newPassword:z.string().min(15).max(256).refine(value=>value.trim().length>=15),
+    newPassword:z.string().max(256).refine(value=>value.trim().length>=playerPasswordMinLength),
   }).strict().parse(c.var.input);
   if(currentPassword===newPassword)fail(400,"Password unchanged");
   const slot=await reserve(c,"change-password/"+user.id,5);

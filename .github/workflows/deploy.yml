@@ -39,7 +39,7 @@ jobs:
       VITE_WS_URL: ${{ vars.VITE_WS_URL }}
       VITE_TURNSTILE_SITE_KEY: ${{ vars.VITE_TURNSTILE_SITE_KEY }}
       VITE_SOLO_ENABLED: ${{ vars.VITE_SOLO_ENABLED || 'false' }}
-      VITE_SOLO_SPRITES: 'false'
+      VITE_SOLO_SPRITES: 'true'
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6

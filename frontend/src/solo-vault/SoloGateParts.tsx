@@ -1,10 +1,11 @@
 import { balatroSfx } from "./audio/balatroSfx";
 import { ENV } from "../config/env";
 import { BalatroPlayingCard } from "./cards/BalatroPlayingCard";
+import { BALATRO_SPRITE_PATH } from "./cards/sprites";
 import type { SoloLocale } from "./i18n/solo-i18n";
 
 /**
- * Official Balatro Logo (`/solo-assets/Balatro-logo.png`) floating gently over the Red-Blue CRT vortex
+ * Balatro logo floating over the red-blue CRT vortex.
  * Matches docs/references/solo-balatro/01_main_menu_vault_gate.jpg & 07_yt_intro_menu_jimbo.jpg.
  */
 export function BalatroLogoHeader({ compact = false }: { compact?: boolean }) {
@@ -18,7 +19,7 @@ export function BalatroLogoHeader({ compact = false }: { compact?: boolean }) {
   return (
     <div className={`relative flex flex-col items-center justify-center select-none ${compact ? "mb-3" : "mb-5"}`}>
       <img
-        src="/solo-assets/Balatro-logo.png"
+        src={`${BALATRO_SPRITE_PATH}/Balatro-logo.png`}
         alt="BALATRO"
         className={`solo-idle-float object-contain drop-shadow-[0_12px_22px_rgba(0,0,0,0.82)] ${
           compact ? "w-64 sm:w-80" : "w-72 sm:w-[410px]"

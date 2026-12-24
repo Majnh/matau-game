@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { balatroSfx } from "../audio/balatroSfx";
 import { ENV } from "../../config/env";
 import { PlayingCardFace } from "../cards/PlayingCardFace";
+import { BALATRO_SPRITE_PATH, deckSheetUrl } from "../cards/sprites";
 
 interface DiamondWipeProps {
   triggerKey: number;
@@ -32,7 +33,7 @@ export function DiamondWipe({ triggerKey, highContrast = false }: DiamondWipePro
 
   if (stage === "idle") return null;
 
-  const deckSheet = highContrast ? "/solo-assets/8BitDeck_opt2.png" : "/solo-assets/8BitDeck.png";
+  const deckSheet = deckSheetUrl(highContrast);
   const suitRow = triggerKey % 4;
 
   return (
@@ -65,7 +66,7 @@ export function DiamondWipe({ triggerKey, highContrast = false }: DiamondWipePro
               ? "scale(1.18) rotate(360deg)"
               : "scale(0.35) rotate(540deg)",
           opacity: stage === "closing" ? 1 : 0,
-          backgroundImage: ENV.SOLO_SPRITES ? `url(${deckSheet}), url(/solo-assets/Enhancers.png)` : undefined,
+          backgroundImage: ENV.SOLO_SPRITES ? `url(${deckSheet}), url(${BALATRO_SPRITE_PATH}/Enhancers.png)` : undefined,
           backgroundPosition: ENV.SOLO_SPRITES ? `-${71 * cardCol}px -${95 * suitRow}px, -71px 0px` : undefined,
           backgroundColor: ENV.SOLO_SPRITES ? undefined : "#fff9ea",
           backgroundRepeat: "no-repeat",

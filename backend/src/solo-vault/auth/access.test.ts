@@ -90,10 +90,13 @@ it("runs single-use email decisions, accounts and isolated CAS saves in workerd 
     expect((await call("save",undefined,user)).status).toBe(401);
     const reset=await (await manage("reset")).json() as {password:string};
     const resetSession=await login("wave",reset.password);
-    const newPassword="glowing card on velvet";
+    const newPassword="v3lvet";
     expect((await call("change-password",{currentPassword:password,newPassword},root)).status).toBe(403);
-    expect((await call("change-password",{currentPassword:"incorrect",newPassword},resetSession)).status).toBe(400);
-    expect((await call("change-password",{currentPassword:reset.password,newPassword:"too short"},resetSession)).status).toBe(400);
+    expect((await call("change-password",{newPassword},resetSession)).status).toBe(400);
+    const incorrect=await call("change-password",{currentPassword:"incorrect",newPassword},resetSession);
+    expect(incorrect.status).toBe(400);
+    expect(await incorrect.json()).toEqual({error:"Incorrect current password"});
+    expect((await call("change-password",{currentPassword:reset.password,newPassword:newPassword.slice(0,5)},resetSession)).status).toBe(400);
     const changed=await call("change-password",{currentPassword:reset.password,newPassword},resetSession);
     expect(changed.status).toBe(200);
     const {token:changedSession}=await changed.json() as {token:string};
