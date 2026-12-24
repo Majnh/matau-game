@@ -154,8 +154,8 @@ it("runs single-use email decisions, accounts and isolated CAS saves in workerd 
 
     const replaceAdmin=(currentPassword:string,newPassword:string)=>
       call("change-password",{currentPassword,newPassword},root,otherIp);
-    const adminNext="new-admin-12";
-    expect((await replaceAdmin(password,adminNext.slice(0,11))).status).toBe(400);
+    const adminNext="a7dmin";
+    expect((await replaceAdmin(password,adminNext.slice(0,5))).status).toBe(400);
     const wrongAdmin=await replaceAdmin("incorrect",adminNext);
     expect(wrongAdmin.status).toBe(400);
     expect(await wrongAdmin.json()).toEqual({error:"Incorrect current password"});

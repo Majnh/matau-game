@@ -1,2 +1,1 @@
-export const PLAYER_PASSWORD_MIN_LENGTH = 6;
-export const ADMIN_PASSWORD_MIN_LENGTH = 12;
+export const PASSWORD_MIN_LENGTH = 6;

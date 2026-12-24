@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { SoloApiError, soloRequestPasswordReset, soloResetPassword } from "./api/soloClient";
 import type { SoloLocale } from "./i18n/solo-i18n";
-import { PLAYER_PASSWORD_MIN_LENGTH as MIN_LENGTH } from "./passwordRules";
+import { PASSWORD_MIN_LENGTH as MIN_LENGTH } from "./passwordRules";
 
 const fieldClass = "solo-inset w-full px-3.5 py-2 text-white outline-none focus:border-sky-400";
 

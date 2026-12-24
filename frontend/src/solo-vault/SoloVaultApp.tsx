@@ -224,9 +224,6 @@ export default function SoloVaultApp() {
         onClose={() => setOptionsOpen(false)}
         lang={lang}
         onChangeLang={handleChangeLang}
-        onReplayTutorial={
-          session && !isAdminRoute ? () => setJimboOpen(true) : undefined
-        }
         onOpenNewRun={
           session && !isAdminRoute && screen === "GAME"
             ? () => setNewRunModalOpen(true)

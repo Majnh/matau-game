@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { send } from "./access";
-import { fail, hash, identity, mac, playerPassword, random, reserve, type Config, type Ctx } from "./security";
+import { accountPassword, fail, hash, identity, mac, random, reserve, type Config, type Ctx } from "./security";
 
 const resetLifetime = 15 * 60 * 1000;
 const resendDelay = 60 * 1000;
@@ -37,7 +37,7 @@ export async function resetPassword(c: Ctx) {
   const config = c.var.config;
   const { code, newPassword } = z.object({
     code: z.string().trim().regex(/^[\w-]{24}$/),
-    newPassword: playerPassword,
+    newPassword: accountPassword,
   }).strict().parse(c.var.input);
   await reserve(c, "reset-password", 5);
   const tokenHash = await resetHash(config, code);

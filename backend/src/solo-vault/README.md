@@ -7,7 +7,7 @@ The Worker mounts the private game at `/api/solo`. The game state and commands a
 - Run `npm --prefix backend run db:migrate:local` locally. Set a real D1 database ID before deploying.
 - Use ignored `backend/.dev.vars` locally and Worker secrets in production.
   Set `SOLO_ADMIN_USERNAME` to the chosen administrator username, `SOLO_ADMIN_EMAIL` and `SOLO_APPROVER_EMAIL` to the private mailbox,
-  `SOLO_ADMIN_PASSWORD` to a strong unique initial password (12+ characters in production),
+  `SOLO_ADMIN_PASSWORD` to a strong unique initial password (at least 6 characters in production),
   `SOLO_JWT_SECRET` to a random signing key of at least 32 characters, and `PUBLIC_API_URL` to the API origin.
   The first login or access request provisions the admin. Changing the password variable does not overwrite an existing hash.
 - For [Resend](https://resend.com/docs/api-reference/emails/send-email), set `RESEND_API_KEY` and `SOLO_MAIL_FROM` to an address on a verified sending domain.
@@ -30,7 +30,7 @@ All POST requests take JSON. Pass `Authorization: Bearer <token>` after login. N
 | POST | /login | username and password |
 | POST | /forgot-password | registered email |
 | POST | /reset-password | email code and newPassword |
-| POST | /change-password | currentPassword and newPassword for the signed-in account, then a replacement session. Player passwords require 6 characters and admin passwords require 12. |
+| POST | /change-password | currentPassword and newPassword of at least 6 characters for the signed-in account, then a replacement session |
 | GET | /session | current session status |
 | GET | /admin | pending requests and player accounts |
 | POST | /admin | action create with username and email, or approve, reject, reset, ban, unban, delete with id |

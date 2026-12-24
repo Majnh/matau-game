@@ -21,13 +21,13 @@ export const name=z.string().trim().toLowerCase().regex(/^[a-z0-9_]{3,32}$/);
 export const identity=z.object({username:name,email:z.string().trim().email().max(254).toLowerCase()});
 const sessionIssuer="matau-solo";
 const sessionClaims=z.object({sub:z.string().uuid(),ver:z.number().int().positive(),exp:z.number().int().positive()});
-export const playerPassword=z.string().max(256).refine(value=>value.trim().length>=6);
-const adminPassword=z.string().max(256).refine(value=>value.trim().length>=12);
+const passwordMinLength=6;
+export const accountPassword=z.string().max(256).refine(value=>value.trim().length>=passwordMinLength);
 export function config(e:Env):Config{
   const admin=identity.safeParse({username:e.SOLO_ADMIN_USERNAME,email:e.SOLO_ADMIN_EMAIL});
   if(!admin.success||admin.data.email!==e.SOLO_APPROVER_EMAIL||
     !e.SOLO_ADMIN_PASSWORD||!e.SOLO_JWT_SECRET||e.SOLO_JWT_SECRET.length<32||!e.PUBLIC_API_URL||
-    (e.ENVIRONMENT!=="development" && (!e.PUBLIC_API_URL.startsWith("https://")||e.SOLO_ADMIN_PASSWORD.length<12)))
+    (e.ENVIRONMENT!=="development" && (!e.PUBLIC_API_URL.startsWith("https://")||e.SOLO_ADMIN_PASSWORD.trim().length<passwordMinLength)))
     fail(503,"Solo configuration required");
   return {DB:e.DB,ENVIRONMENT:e.ENVIRONMENT,SOLO_ADMIN_USERNAME:admin.data.username,
     SOLO_ADMIN_EMAIL:admin.data.email,SOLO_ADMIN_PASSWORD:e.SOLO_ADMIN_PASSWORD,
@@ -89,7 +89,7 @@ export async function changePassword(c:Ctx){
   const user=c.var.user,db=c.var.config.DB;
   const {currentPassword,newPassword}=z.object({
     currentPassword:z.string().min(1).max(256),
-    newPassword:user.role==="ADMIN"?adminPassword:playerPassword,
+    newPassword:accountPassword,
   }).strict().parse(c.var.input);
   if(currentPassword===newPassword)fail(400,"Password unchanged");
   const slot=await reserve(c,"change-password/"+user.id,5);

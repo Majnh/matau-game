@@ -8,7 +8,6 @@ interface OptionsModalProps {
   onClose: () => void;
   lang: SoloLocale;
   onChangeLang: (lang: SoloLocale) => void;
-  onReplayTutorial?: () => void;
   onOpenNewRun?: () => void;
   onQuickRestart?: () => void;
   onGoMenu?: () => void;
@@ -20,7 +19,6 @@ export function OptionsModal({
   onClose,
   lang,
   onChangeLang,
-  onReplayTutorial,
   onOpenNewRun,
   onQuickRestart,
   onGoMenu,
@@ -42,10 +40,10 @@ export function OptionsModal({
       onClick={onClose}
     >
       <div
-        className="solo-panel max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto p-5 text-white"
+        className="solo-panel flex max-h-[calc(100dvh-2rem)] w-full max-w-md flex-col p-5 text-white"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b-2 border-[#455458] pb-3">
+        <div className="flex shrink-0 items-center justify-between border-b-2 border-[#455458] pb-3">
           <h2 className="text-2xl font-bold tracking-wider text-[#ff9a00]">
             {vi ? "CÀI ĐẶT / OPTIONS" : "OPTIONS"}
           </h2>
@@ -54,7 +52,7 @@ export function OptionsModal({
           </button>
         </div>
 
-        <div className="mt-4 space-y-3">
+        <div className="mt-4 min-h-0 space-y-3 overflow-y-auto overscroll-contain">
           {/* Language VI / EN */}
           <div className="solo-inset flex items-center justify-between p-3">
             <span className="text-base font-bold text-slate-200">
@@ -161,10 +159,8 @@ export function OptionsModal({
           </div>
         </div>
 
-        {session?.role === "PLAYER" && <div className="solo-inset mt-3 p-3"><ChangePassword session={session} lang={lang} /></div>}
-
         {(onOpenNewRun || onQuickRestart) && (
-          <div className="mt-4 grid grid-cols-2 gap-2 border-t-2 border-[#455458] pt-3.5">
+          <div className="mt-4 grid shrink-0 grid-cols-2 gap-2 border-t-2 border-[#455458] pt-3.5">
             {onOpenNewRun && (
               <button type="button" onClick={() => { balatroSfx.playButtonThock(); onClose(); onOpenNewRun(); }} className="solo-btn solo-btn-blue py-2.5 text-sm">
                 ↻ {vi ? "Ván Mới (Chọn Deck)" : "New Run"}
@@ -178,7 +174,7 @@ export function OptionsModal({
           </div>
         )}
 
-        <div className="mt-3 flex flex-wrap justify-between gap-2 border-t-2 border-[#455458] pt-3.5">
+        <div className="mt-3 flex shrink-0 flex-wrap justify-between gap-2 border-t-2 border-[#455458] pt-3.5">
           {onGoMenu && (
             <button
               type="button"
@@ -192,19 +188,7 @@ export function OptionsModal({
               Main Menu
             </button>
           )}
-          {onReplayTutorial && (
-            <button
-              type="button"
-              onClick={() => {
-                balatroSfx.playButtonThock();
-                onClose();
-                onReplayTutorial();
-              }}
-              className="solo-btn solo-btn-orange px-3.5 py-2 text-sm"
-            >
-              Jimbo Guide
-            </button>
-          )}
+          {session && <ChangePassword session={session} lang={lang} />}
           {isAdmin && (
             <a
               href="/admin"
@@ -233,13 +217,10 @@ export function OptionsModal({
             balatroSfx.playButtonThock();
             onClose();
           }}
-          className="solo-btn solo-btn-orange mt-3 w-full py-2 text-base"
+          className="solo-btn solo-btn-orange mt-3 w-full shrink-0 py-2 text-base"
         >
           {vi ? "Đóng / Back" : "Back"}
         </button>
-        <a href="https://managore.itch.io/m6x11" target="_blank" rel="noreferrer" className="mt-2 block text-center text-xs text-slate-300 underline">
-          m6x11plus · Daniel Linssen
-        </a>
       </div>
     </div>
   );
