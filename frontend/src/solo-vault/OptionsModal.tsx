@@ -161,7 +161,7 @@ export function OptionsModal({
           </div>
         </div>
 
-        {session?.role === "PLAYER" && <div className="mt-3"><ChangePassword session={session} lang={lang} /></div>}
+        {session?.role === "PLAYER" && <div className="solo-inset mt-3 p-3"><ChangePassword session={session} lang={lang} /></div>}
 
         {(onOpenNewRun || onQuickRestart) && (
           <div className="mt-4 grid grid-cols-2 gap-2 border-t-2 border-[#455458] pt-3.5">

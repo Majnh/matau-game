@@ -186,7 +186,7 @@ export function LeftScoreHud({
               <span>Run</span><span>Info</span>
             </button>
             <button type="button" onClick={() => { balatroSfx.playButtonThock(); onOpenOptions(); }} className="solo-btn solo-btn-orange flex-1 px-2 lg:px-2.5 py-1.5 lg:py-2.5 text-xs lg:text-base">
-              Options
+              {vi ? "Cài đặt" : "Options"}
             </button>
             <button
               type="button"

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { SoloCatalog, SoloCommand, SoloSnapshot } from "../contracts/solo";
 import { balatroSfx } from "./audio/balatroSfx";
+import { ChangePassword } from "./ChangePassword";
 import type { SoloLocale } from "./i18n/solo-i18n";
 import { RunSetupModal } from "./modals/RunSetupModal";
 import { BalatroLogoHeader } from "./SoloGateParts";
@@ -38,6 +39,7 @@ export function SoloMenu({
   onOpenCollection,
 }: SoloMenuProps) {
   const signOut = useSoloStore((s) => s.signOut);
+  const session = useSoloStore((s) => s.session);
   const [playModalOpen, setPlayModalOpen] = useState(false);
   const hasSavedRun = Boolean(snapshot.run && snapshot.run.phase !== "GAME_OVER");
   const vi = lang === "vi";
@@ -63,13 +65,14 @@ export function SoloMenu({
 
       {/* Authentic Balatro Bottom Menu Dock (Ref 07) */}
       <nav className="flex w-full max-w-5xl flex-wrap items-end justify-between gap-3">
-        <div className="solo-panel flex items-center gap-2.5 px-3.5 py-2">
+        <div className="solo-panel flex flex-wrap items-center gap-2.5 px-3.5 py-2">
           <div>
-            <div className="text-[11px] uppercase text-slate-300">Profile</div>
+            <div className="text-[11px] uppercase text-slate-300">{vi ? "Tài khoản" : "Account"}</div>
             <div className="text-base font-bold text-[#f3b958]">{username}</div>
           </div>
+          {session?.role === "PLAYER" && <ChangePassword session={session} lang={lang} compact />}
           <button type="button" onClick={signOut} className="solo-btn solo-btn-slate px-2.5 py-1 text-xs">
-            {vi ? "Đổi" : "Out"}
+            {vi ? "Đăng xuất" : "Sign out"}
           </button>
           {isAdmin && (
             <a href="/admin" className="solo-btn solo-btn-gold px-2.5 py-1 text-xs no-underline">
@@ -91,7 +94,7 @@ export function SoloMenu({
             onClick={() => { balatroSfx.playButtonThock(); onOpenOptions(); }}
             className="solo-btn solo-btn-orange px-4 py-2.5 text-base"
           >
-            OPTIONS
+            {vi ? "CÀI ĐẶT" : "OPTIONS"}
           </button>
           <a href="/" className="solo-btn solo-btn-red px-4 py-2.5 text-base no-underline">
             QUIT
