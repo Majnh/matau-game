@@ -99,7 +99,7 @@ export function DeckPeekModal({ open, onClose, run, lang }: DeckPeekModalProps) 
         </div>
 
         {/* Main Body: Left Deck & Stats + Rank Column + 4 Horizontal Fanned Suit Rows */}
-        <div className="my-3 grid flex-1 grid-cols-1 lg:grid-cols-[164px_38px_1fr] gap-3 overflow-y-auto">
+        <div className="my-3 grid flex-1 grid-cols-1 sm:grid-cols-[152px_1fr] lg:grid-cols-[164px_38px_1fr] gap-3 overflow-y-auto">
           {/* Left Column: Deck Info + Base Cards & Suits Breakdown */}
           <div className="flex flex-col gap-2.5">
             <div className="solo-inset p-2.5 text-center">

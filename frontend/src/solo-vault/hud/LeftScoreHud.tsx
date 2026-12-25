@@ -97,13 +97,13 @@ export function LeftScoreHud({
           </div>
         ) : isChooseBlindHeader ? (
           <div className="solo-inset solo-hud-stage flex min-h-[44px] lg:flex-[1.35] lg:min-h-[164px] items-center justify-center px-3 py-1.5 lg:py-5 text-center">
-            <div className="solo-hud-stage-title lg:whitespace-pre-line text-lg lg:text-[28px] leading-tight font-bold text-white drop-shadow">
+            <div className="solo-hud-stage-title sm:whitespace-pre-line text-lg lg:text-[28px] leading-tight font-bold text-white drop-shadow">
               {vi ? "Chọn Blind\nkế tiếp" : "Choose your\nnext Blind"}
             </div>
           </div>
         ) : (
           <div className="solo-hud-stage flex lg:flex-[1.35] lg:min-h-[164px] flex-col justify-between rounded-xl border-2 border-white/25 bg-[#1d2628] p-1.5 lg:p-3 shadow-lg">
-            <div className="flex lg:block items-center justify-between gap-2">
+            <div className="solo-hud-blind-head flex lg:block items-center justify-between gap-2">
               <div style={{ backgroundColor: activeBlindColor }} className="solo-hud-stage-title rounded-lg px-2.5 py-0.5 lg:py-2 text-center text-base lg:text-2xl font-bold text-white shadow">
                 {run.blindSlot === "BOSS" ? boss?.name ?? "Boss Blind" : run.blindSlot === "BIG" ? "Big Blind" : "Small Blind"}
               </div>
@@ -113,8 +113,8 @@ export function LeftScoreHud({
                 </div>
               )}
             </div>
-            <div className="mt-1 lg:mt-2 flex flex-1 items-center gap-2 rounded-lg bg-[#12181a] px-2 py-1 lg:p-3">
-              <div style={{ backgroundColor: activeBlindColor }} className="flex h-7 w-7 lg:h-13 lg:w-13 shrink-0 items-center justify-center rounded-full border-2 lg:border-3 border-white/35 text-[8px] lg:text-xs leading-none font-black uppercase text-white shadow-inner">
+            <div className="solo-hud-blind-target-box mt-1 lg:mt-2 flex flex-1 items-center gap-2 rounded-lg bg-[#12181a] px-2 py-1 lg:p-3">
+              <div style={{ backgroundColor: activeBlindColor }} className="solo-hud-blind-medal flex h-7 w-7 lg:h-13 lg:w-13 shrink-0 items-center justify-center rounded-full border-2 lg:border-3 border-white/35 text-[8px] lg:text-xs leading-none font-black uppercase text-white shadow-inner">
                 {run.blindSlot === "BOSS" ? "BOSS" : run.blindSlot}
               </div>
               <div className="solo-hud-target-row min-w-0 flex-1 flex lg:block items-center justify-between gap-1 text-center">

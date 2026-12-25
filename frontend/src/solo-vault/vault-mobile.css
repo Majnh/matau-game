@@ -1,5 +1,5 @@
 /* Balatro Mobile Landscape Mode (phones rotated horizontally: height <= 540px & landscape) */
-/* Keeps desktop (>= 1024px) untouched while locking mobile landscape into a rock-solid 100dvh board */
+/* Keeps desktop (>= 1024px) untouched while locking mobile landscape into a balanced, symmetric 100dvh board */
 
 .solo-vault-root {
   touch-action: manipulation;
@@ -7,163 +7,182 @@
 }
 
 @media (orientation: landscape) and (max-height: 540px) {
-  /* Kill iOS Safari rubber-band scroll/bounce completely while on the game table */
   html.solo-table-locked,
   html.solo-table-locked body {
-    position: fixed !important;
-    inset: 0 !important;
-    width: 100% !important;
-    height: 100dvh !important;
-    overflow: hidden !important;
-    overscroll-behavior: none !important;
+    position: fixed !important; inset: 0 !important;
+    width: 100% !important; height: 100dvh !important;
+    overflow: hidden !important; overscroll-behavior: none !important;
     touch-action: none;
   }
-
   .solo-vault-root { overscroll-behavior: none; }
-  /* Keep modals smoothly scrollable inside their own panels */
   [role="dialog"] .overflow-y-auto,
-  .solo-cashout-scroll {
-    touch-action: pan-y !important;
-    overscroll-behavior: contain;
-  }
+  .solo-cashout-scroll { touch-action: pan-y !important; overscroll-behavior: contain; }
 
-  /* Flush edge-to-edge 100dvh table (no giant 59px dead green strips on iPhone 15 Pro Max!) */
+  /* Flush edge-to-edge 100dvh table */
   .solo-table-shell {
     flex-direction: row !important;
     height: 100dvh; min-height: 100dvh !important; max-height: 100dvh;
-    overflow: hidden !important;
-    padding: 0 !important;
+    overflow: hidden !important; padding: 0 !important;
   }
 
-  /* Left Score HUD — flush left with minimal Dynamic Island inner padding & balanced Balatro proportions */
+  /* Left Score HUD — proportional 4-block Balatro column with ZERO empty grey voids & balanced side padding */
   .solo-hud-shell {
-    width: clamp(166px, 21.5vw, 196px) !important;
-    height: 100%;
-    padding: 5px 6px 5px max(6px, min(env(safe-area-inset-left, 0px), 24px)) !important;
+    width: clamp(186px, 22vw, 214px) !important; height: 100%;
+    padding: 8px 10px 8px max(10px, min(env(safe-area-inset-left, 0px), 14px)) !important;
     border-bottom: 0 !important; border-right: 3px solid #455458 !important;
-    justify-content: center !important; overflow: hidden;
+    justify-content: stretch !important; overflow: hidden;
   }
-  .solo-hud-stack { height: 100%; flex: 1 1 0%; justify-content: space-between; gap: 4px !important; }
-  .solo-hud-stage { flex: 0 0 auto !important; min-height: 0 !important; padding: 5px 6px !important; }
-  .solo-hud-stage-title { font-size: 13px !important; line-height: 1.15 !important; padding: 2px 6px !important; }
+  .solo-hud-stack { height: 100%; flex: 1 1 0%; justify-content: stretch !important; gap: 6px !important; }
+  .solo-hud-score-wrap { display: contents !important; }
+
+  /* 1) Top Stage Box (~29% height: Choose Blind / SHOP / Active Blind) */
+  .solo-hud-stage { flex: 1.32 1 0% !important; min-height: 0 !important; padding: 4px 6px !important; overflow: hidden; }
+  .solo-hud-stage-title { white-space: pre-line; font-size: 13.5px !important; line-height: 1.15 !important; padding: 2px 6px !important; }
+  .solo-inset.solo-hud-stage .solo-hud-stage-title { font-size: 15.5px !important; line-height: 1.2 !important; }
+  .solo-shop-sign .solo-hud-stage-title { font-size: 26px !important; line-height: 1 !important; }
   .solo-hud-stage-sub {
-    font-size: 9.5px !important; line-height: 1.12 !important;
+    font-size: 9.5px !important; line-height: 1.12 !important; margin-top: 0 !important; text-align: center !important;
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
   }
-  .solo-hud-target-row { flex-direction: column !important; align-items: center !important; gap: 1px !important; }
-  .solo-hud-score-wrap { display: flex !important; flex-direction: column !important; gap: 4px !important; flex: 0 0 auto !important; }
-  .solo-hud-round { flex-direction: row !important; justify-content: space-between !important; padding: 3px 8px !important; }
-  .solo-hud-handbox { padding: 5px 6px 6px !important; }
-  .solo-hud-hand-name { margin-bottom: 3px !important; min-height: 15px !important; font-size: 13px !important; }
-  .solo-hud-chips, .solo-hud-mult { padding: 5px 7px !important; font-size: 17px !important; }
+  .solo-hud-blind-head { display: flex !important; flex-direction: column !important; align-items: stretch !important; gap: 1.5px !important; flex: 0 0 auto; }
+  .solo-hud-blind-target-box { margin-top: 2px !important; padding: 2px 6px !important; min-height: 0 !important; overflow: hidden; }
+  .solo-hud-blind-medal { width: 28px !important; height: 28px !important; font-size: 7.5px !important; }
+  .solo-hud-target-row { flex-direction: column !important; align-items: center !important; gap: 0 !important; line-height: 1.05 !important; }
 
-  /* Compact, proportional bottom HUD matrix (no stretched empty boxes!) */
-  .solo-hud-bottom {
-    display: grid !important; grid-template-columns: 56px 1fr !important;
-    flex: 0 1 146px; max-height: 154px; min-height: 112px; gap: 4px !important;
+  /* 2) Round Score Box (~11% height) */
+  .solo-hud-round {
+    flex: 0.48 1 0% !important; min-height: 0 !important;
+    flex-direction: row !important; justify-content: space-between !important; padding: 4px 10px !important;
   }
-  .solo-hud-actions { flex-direction: column !important; justify-content: space-between; gap: 4px !important; }
-  .solo-hud-actions button { padding: 3px 3px !important; font-size: 10.5px !important; line-height: 1.05 !important; flex: 1 1 0%; }
-  .solo-hud-stats { display: flex !important; flex-direction: column !important; justify-content: space-between !important; gap: 4px !important; }
-  .solo-hud-stat-row { display: grid !important; grid-template-columns: 1fr 1fr !important; flex: 1 1 0%; gap: 4px !important; }
-  .solo-hud-stat-label { font-size: 9px !important; line-height: 1 !important; }
+
+  /* 3) Hand Preview & [Chips] X [Mult] Box (~23% height) */
+  .solo-hud-handbox { flex: 1.04 1 0% !important; min-height: 0 !important; padding: 6px 8px !important; }
+  .solo-hud-hand-name { margin-bottom: 4px !important; min-height: 16px !important; font-size: 13.5px !important; }
+  .solo-hud-chips, .solo-hud-mult { padding: 7px 8px !important; font-size: 19px !important; }
+
+  /* 4) Bottom 2-Column Action & Stats Matrix (~37% height) */
+  .solo-hud-bottom {
+    display: grid !important; grid-template-columns: 62px 1fr !important;
+    flex: 1.62 1 0% !important; min-height: 0 !important; max-height: none !important; gap: 5px !important;
+  }
+  .solo-hud-actions { flex-direction: column !important; justify-content: stretch; gap: 5px !important; }
+  .solo-hud-actions button { padding: 3px 4px !important; font-size: 11px !important; line-height: 1.08 !important; flex: 1 1 0%; }
+  .solo-hud-stats { display: flex !important; flex-direction: column !important; justify-content: stretch !important; gap: 5px !important; }
+  .solo-hud-stat-row { display: grid !important; grid-template-columns: 1fr 1fr !important; flex: 1 1 0%; min-height: 0; gap: 5px !important; }
+  .solo-hud-stat-label { font-size: 9.5px !important; line-height: 1.05 !important; }
   .solo-hud-stat-val { font-size: 17px !important; line-height: 1.05 !important; }
-  .solo-hud-money { flex: 0.95 1 0%; padding: 2px 4px !important; }
+  .solo-hud-money { flex: 0.92 1 0%; min-height: 0; padding: 2px 4px !important; }
   .solo-hud-money-val { font-size: 20px !important; }
 
-  /* Right Main Board — minimal right safe-area cap so board feels spacious */
+  /* Right Main Board — 1:1 symmetric top/bottom (8px) & left/deck gaps (12px) */
   .solo-main-board {
-    height: 100%; min-width: 0; gap: 4px !important;
-    padding: 4px max(8px, min(env(safe-area-inset-right, 0px), 18px)) 5px 7px !important;
+    --solo-right-pad: max(12px, min(env(safe-area-inset-right, 0px), 14px));
+    height: 100%; min-width: 0; gap: 6px !important;
+    padding: 8px var(--solo-right-pad) 8px 12px !important;
     overflow: hidden;
   }
 
-  /* Top Joker & Consumable Row — dvh-scaled so it never crowds the middle stage */
+  /* Top Joker & Consumable Row — right edge flush with Deck Pile, left edge flush with Stage Arena */
   .solo-top-bar {
     display: grid !important;
-    grid-template-columns: minmax(0, 1fr) minmax(108px, 27%) !important;
-    gap: 6px !important; padding: 0 !important; max-width: none !important;
-    flex: 0 0 auto;
+    grid-template-columns: minmax(0, 1fr) clamp(118px, 17.5vw, 148px) !important;
+    gap: 10px !important; padding: 0 !important; max-width: none !important; flex: 0 0 auto;
   }
   .solo-top-bar > div { min-width: 0 !important; max-width: none !important; }
   .solo-top-tray {
-    min-height: clamp(54px, 16dvh, 70px) !important;
-    padding: 3px 5px !important; flex-wrap: nowrap !important; gap: 3px !important; overflow: visible !important;
+    min-height: clamp(54px, 15.2dvh, 66px) !important;
+    padding: 3px 6px !important; flex-wrap: nowrap !important; gap: 4px !important; overflow: visible !important;
   }
-  .solo-top-count { margin-top: 1px !important; font-size: 10px !important; line-height: 1.1 !important; }
+  .solo-top-count { margin-top: 2px !important; font-size: 10.5px !important; line-height: 1.1 !important; }
 
-  /* Height-driven (dvh) card sizing — guarantees 100% fit on iPhone 15 Pro Max & compact Androids */
+  /* Height-driven (dvh) card sizing */
   .solo-card-playing-lg { height: clamp(60px, 19.5dvh, 84px) !important; width: auto !important; aspect-ratio: 71 / 95; }
   .solo-card-playing-md { height: clamp(48px, 15.5dvh, 66px) !important; width: auto !important; aspect-ratio: 71 / 95; }
-  .solo-card-joker-lg { height: clamp(46px, 14.2dvh, 64px) !important; width: auto !important; aspect-ratio: 71 / 95; }
-  .solo-card-consumable { height: clamp(46px, 14.2dvh, 64px) !important; width: auto !important; aspect-ratio: 71 / 95; }
-  .solo-card-pack, .solo-card-voucher { height: clamp(50px, 15.8dvh, 68px) !important; width: auto !important; aspect-ratio: 71 / 95; }
+  .solo-card-joker-lg, .solo-card-consumable { height: clamp(46px, 14.2dvh, 62px) !important; width: auto !important; aspect-ratio: 71 / 95; }
+  .solo-card-pack, .solo-card-voucher { height: clamp(56px, 17dvh, 74px) !important; width: auto !important; aspect-ratio: 71 / 95; }
+  .solo-voucher-inner { padding: 3px 2px !important; }
+  .solo-voucher-head { font-size: 7.5px !important; letter-spacing: 0.04em !important; }
+  .solo-voucher-icon { font-size: 15px !important; }
+  .solo-voucher-name { font-size: 8.5px !important; line-height: 1.05 !important; }
   .solo-price-tag { top: -15px !important; font-size: 10px !important; line-height: 1.1 !important; padding: 1px 5px !important; }
 
-  /* Middle Stage — ZERO vertical scrolling/bouncing across Shop, Blinds, Pack, and Playing Round */
-  .solo-stage-section {
-    flex: 1 1 0%; min-height: 0; overflow: visible !important; justify-content: center;
-  }
-  .solo-stage-section:not([data-phase="PLAYING_ROUND"]) { padding-right: 52px !important; }
+  /* Bottom-Right Deck Pile — 50x67px tactile stack flush with Consumables Tray right edge & board bottom */
+  .solo-deck-pile { right: var(--solo-right-pad) !important; bottom: 8px !important; }
+  .solo-deck-pile-card { width: 50px !important; height: 67px !important; }
+  .solo-deck-pile-count { margin-top: 2px !important; font-size: 11px !important; line-height: 1.1 !important; }
 
-  /* Played Cards Replay */
+  /* Stage Arena & Hand Dock — exact 62px right reservation (50px Deck Pile + 12px symmetric gap!) */
+  .solo-stage-section { flex: 1 1 0%; min-height: 0; padding-right: 62px !important; overflow: visible !important; justify-content: center; }
+  .solo-hand-dock { padding-top: 0 !important; padding-right: 62px !important; flex: 0 0 auto; }
+
+  /* Played Cards Replay & Boss Banner */
+  .solo-boss-banner { margin-bottom: 2px !important; padding: 3px 10px !important; font-size: 11px !important; gap: 6px !important; }
+  .solo-boss-banner span { font-size: 11px !important; }
   .solo-played-wrap { min-height: 0 !important; gap: 2px !important; }
   .solo-played-step { font-size: 15px !important; line-height: 1.1 !important; }
   .solo-played-row { gap: 6px !important; padding: 2px 0 !important; }
   .solo-played-row .solo-card-playing-lg { height: clamp(48px, 15.5dvh, 66px) !important; width: auto !important; aspect-ratio: 71 / 95; }
 
-  /* Hand Fan & Bottom Action Dock */
-  .solo-hand-dock { padding-top: 0 !important; padding-right: 58px !important; flex: 0 0 auto; }
+  /* Hand Fan & Controls */
   .solo-hand-fan { flex-wrap: nowrap !important; gap: 0 !important; padding-top: 2px !important; width: 100%; justify-content: center; }
-  .solo-hand-controls { margin-top: 3px !important; gap: 6px !important; padding-right: 0 !important; flex-wrap: nowrap !important; width: auto !important; }
-  .solo-hand-play-btn, .solo-hand-discard-btn { min-width: 92px !important; padding: 5px 12px !important; font-size: 13px !important; }
-  .solo-hand-sort-box { padding: 2px 6px !important; }
-  .solo-deck-pile { right: 2px !important; bottom: 0 !important; }
-  .solo-deck-pile-card { width: 42px !important; height: 56px !important; }
+  .solo-hand-controls { margin-top: 3px !important; gap: 8px !important; padding-right: 0 !important; flex-wrap: nowrap !important; width: auto !important; }
+  .solo-hand-play-btn, .solo-hand-discard-btn { min-width: 96px !important; padding: 5px 14px !important; font-size: 13.5px !important; }
+  .solo-hand-sort-box { padding: 2px 8px !important; }
 
-  /* Blind Select: locked 3-column layout, 100% visible, zero scroll */
+  /* Blind Select: 3 equal symmetric columns, flush top/bottom, row-aligned targets & actions */
   .solo-blind-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    gap: 6px !important; padding: 0 !important; max-width: none !important;
-    height: 100%; max-height: 76dvh; align-items: stretch !important;
+    gap: 9px !important; padding: 0 !important; max-width: none !important;
+    width: 100%; height: 100%; align-items: stretch !important;
   }
-  .solo-blind-card { padding: 5px 7px !important; border-radius: 10px !important; transform: none !important; justify-content: space-between; }
-  .solo-blind-top-btn { padding: 3px 6px !important; font-size: 12px !important; }
-  .solo-blind-title { margin-top: 3px !important; padding: 2px 6px !important; font-size: 12px !important; line-height: 1.15 !important; border-radius: 7px !important; }
-  .solo-blind-medallion { width: 28px !important; height: 28px !important; margin: 2px 0 !important; border-width: 2px !important; font-size: 8px !important; }
-  .solo-blind-desc { margin-bottom: 2px !important; min-height: 0 !important; font-size: 9.5px !important; line-height: 1.15 !important; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .solo-blind-target { padding: 3px 5px !important; }
-  .solo-blind-target-val { font-size: 15px !important; margin-top: 0 !important; }
+  .solo-blind-card { padding: 7px 8px !important; border-radius: 12px !important; transform: none !important; translate: none !important; justify-content: space-between; }
+  .solo-blind-top-btn { height: 28px !important; padding: 0 6px !important; font-size: 12.5px !important; }
+  .solo-blind-title { margin-top: 4px !important; min-height: 36px !important; padding: 2px 6px !important; font-size: 12.5px !important; line-height: 1.15 !important; border-radius: 8px !important; }
+  .solo-blind-mid { margin: 3px 0 !important; gap: 3px !important; }
+  .solo-blind-medallion { width: 36px !important; height: 36px !important; margin: 0 !important; border-width: 2.5px !important; font-size: 8.5px !important; }
+  .solo-blind-desc { margin: 0 !important; min-height: 0 !important; font-size: 9.5px !important; line-height: 1.15 !important; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .solo-blind-target { padding: 4px 6px !important; }
+  .solo-blind-target-val { font-size: 16px !important; margin-top: 1px !important; }
   .solo-blind-or { display: none !important; }
-  .solo-blind-skip-row { margin-top: 3px !important; }
-  .solo-blind-tag-btn { width: 28px !important; height: 28px !important; font-size: 11px !important; }
-  .solo-blind-skip-btn { padding: 4px 6px !important; font-size: 11px !important; }
-  .solo-blind-ante-box { margin-top: 3px !important; }
+  .solo-blind-skip-row, .solo-blind-ante-box { margin-top: 5px !important; min-height: 30px !important; height: 30px !important; }
+  .solo-blind-tag-btn { width: 30px !important; height: 30px !important; font-size: 11px !important; }
+  .solo-blind-skip-btn { height: 30px !important; padding: 0 6px !important; font-size: 11.5px !important; }
 
-  /* Shop: 100% locked inside middle stage (flex split 50/50), zero scroll, clean price spacing */
-  .solo-shop-panel {
-    display: flex; flex-direction: column; height: 100%; max-height: 77dvh;
-    padding: 5px 7px !important; border-radius: 11px !important; gap: 5px;
-  }
-  .solo-shop-top { flex: 1 1 0%; min-height: 0; grid-template-columns: 106px 1fr !important; gap: 6px !important; }
-  .solo-shop-shelf { min-height: 0 !important; height: 100%; padding: 16px 8px 18px !important; gap: 14px !important; }
-  .solo-shop-bottom { flex: 1 1 0%; min-height: 0; margin-top: 0 !important; grid-template-columns: 120px 1fr !important; gap: 6px !important; }
-  .solo-shop-box { min-height: 0 !important; height: 100%; padding: 4px 6px 14px !important; justify-content: flex-start !important; }
-  .solo-shop-label { margin-bottom: 16px !important; font-size: 9px !important; line-height: 1 !important; }
+  /* Shop: fills exact Stage Arena with equal margins to HUD & Deck Pile */
+  .solo-shop-panel { display: flex; flex-direction: column; width: 100%; max-width: none !important; height: 100%; padding: 6px 8px !important; border-radius: 12px !important; gap: 6px; }
+  .solo-shop-top { flex: 1.06 1 0%; min-height: 0; grid-template-columns: 114px 1fr !important; gap: 7px !important; }
+  .solo-shop-shelf { min-height: 0 !important; height: 100%; padding: 16px 8px 12px !important; gap: 14px !important; }
+  .solo-shop-bottom { flex: 1 1 0%; min-height: 0; margin-top: 0 !important; grid-template-columns: 144px 1fr !important; gap: 7px !important; }
+  .solo-shop-box { min-height: 0 !important; height: 100%; padding: 5px 8px 8px !important; justify-content: space-between !important; }
+  .solo-shop-label { margin-bottom: 6px !important; font-size: 9.5px !important; line-height: 1 !important; }
 
   /* Pack & CashOut */
-  .solo-pack-stage { height: 100%; max-height: 77dvh; gap: 3px !important; padding: 0 !important; justify-content: space-between; }
-  .solo-pack-stage .solo-hand-fan .solo-card-playing-lg { height: clamp(44px, 14dvh, 60px) !important; width: auto !important; aspect-ratio: 71 / 95; }
-  .solo-cashout { display: flex; flex-direction: column; padding: 6px 10px !important; max-height: 75dvh; }
+  .solo-pack-stage { width: 100%; height: 100%; gap: 3px !important; padding: 0 !important; justify-content: space-between; }
+  .solo-pack-stage .solo-hand-fan .solo-card-playing-lg { height: clamp(44px, 14.2dvh, 60px) !important; width: auto !important; aspect-ratio: 71 / 95; }
+  .solo-pack-hint { margin-top: 8px !important; font-size: 9.5px !important; }
+  .solo-pack-footer { padding-bottom: 0 !important; gap: 8px !important; }
+  .solo-pack-banner { padding: 3px 14px !important; }
+  .solo-pack-title { font-size: 14px !important; line-height: 1.15 !important; }
+  .solo-pack-sub { font-size: 10.5px !important; line-height: 1.1 !important; }
+  .solo-pack-skip { padding: 5px 14px !important; font-size: 13px !important; }
+  .solo-cashout { display: flex; flex-direction: column; padding: 8px 12px !important; max-height: 100%; }
   .solo-cashout-scroll { min-height: 0; overflow-y: auto; }
+
+  /* Main Menu Landscape fit — single symmetric bottom dock row */
+  .solo-menu-shell {
+    height: 100dvh; min-height: 100dvh !important;
+    padding: 8px max(12px, min(env(safe-area-inset-right, 0px), 20px)) 10px max(12px, min(env(safe-area-inset-left, 0px), 20px)) !important;
+  }
+  .solo-menu-shell img { max-height: 35dvh; width: auto !important; }
+  .solo-menu-shell nav { flex-wrap: nowrap !important; align-items: stretch !important; gap: 8px !important; }
+  .solo-menu-shell nav > .solo-panel { padding: 6px 10px !important; gap: 6px !important; flex-wrap: nowrap !important; }
+  .solo-menu-shell nav button, .solo-menu-shell nav a { padding: 6px 11px !important; font-size: 13px !important; min-width: 0 !important; white-space: nowrap; }
 
   /* Compact Portal Tooltip on Mobile Landscape */
   .solo-tooltip-wrap { max-width: 196px !important; min-width: 132px !important; }
   .solo-tooltip-box { padding: 3px 4px 4px !important; }
   .solo-tooltip-title { font-size: 12px !important; padding-bottom: 2px !important; }
   .solo-tooltip-desc { font-size: 11px !important; padding: 3px 6px !important; line-height: 1.2 !important; }
-
-  .solo-menu-shell { padding: 8px max(12px, min(env(safe-area-inset-right, 0px), 24px)) 8px max(12px, min(env(safe-area-inset-left, 0px), 24px)) !important; }
   .solo-endrun-jimbo { display: none !important; }
 }
 

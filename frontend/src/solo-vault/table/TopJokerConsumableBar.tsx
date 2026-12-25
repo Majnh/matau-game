@@ -67,9 +67,9 @@ export function TopJokerConsumableBar({
 
   return (
     <>
-      <div className="solo-top-bar mx-auto grid w-full max-w-6xl grid-cols-[1fr_112px] sm:flex sm:flex-wrap items-start justify-between gap-2 sm:gap-4 px-0.5 sm:px-2">
-        <div className="min-w-0 sm:flex-[2.4] sm:min-w-[300px]">
-          <div className="solo-tray solo-top-tray flex min-h-[68px] sm:min-h-[136px] lg:min-h-[166px] flex-wrap items-center justify-center gap-1.5 sm:gap-3 px-2 py-1.5 sm:px-4 sm:py-2.5">
+      <div className="solo-top-bar mx-auto grid w-full max-w-6xl grid-cols-[1fr_112px] sm:flex sm:flex-wrap items-stretch justify-between gap-2 sm:gap-4 px-0.5 sm:px-0">
+        <div className="flex min-w-0 flex-col sm:flex-[2.4] sm:min-w-[300px]">
+          <div className="solo-tray solo-top-tray flex flex-1 min-h-[68px] sm:min-h-[136px] lg:min-h-[166px] flex-wrap items-center justify-center gap-1.5 sm:gap-3 px-2 py-1.5 sm:px-4 sm:py-2.5">
             {run.jokers.map((j, idx) => {
               const key = `top-j-${j.id}`;
               const isSel = activeKey === key;
@@ -120,8 +120,8 @@ export function TopJokerConsumableBar({
           </div>
         </div>
 
-        <div className="min-w-0 sm:flex-1 sm:min-w-[210px] sm:max-w-[300px]">
-          <div className="solo-tray solo-top-tray flex min-h-[68px] sm:min-h-[136px] lg:min-h-[166px] flex-wrap items-center justify-center gap-1.5 sm:gap-3 px-2 py-1.5 sm:px-3 sm:py-2.5">
+        <div className="flex min-w-0 flex-col sm:flex-1 sm:min-w-[210px] sm:max-w-[300px]">
+          <div className="solo-tray solo-top-tray flex flex-1 min-h-[68px] sm:min-h-[136px] lg:min-h-[166px] flex-wrap items-center justify-center gap-1.5 sm:gap-3 px-2 py-1.5 sm:px-3 sm:py-2.5">
             {run.consumables.map((c, idx) => {
               const key = `top-c-${c.id}`;
               const isSel = activeKey === key;

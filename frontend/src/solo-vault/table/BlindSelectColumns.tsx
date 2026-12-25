@@ -87,7 +87,7 @@ export function BlindSelectColumns({
   ];
 
   return (
-    <div className="solo-blind-grid mx-auto grid w-full max-w-3xl grid-cols-1 sm:grid-cols-3 items-end gap-3.5 px-2 py-2">
+    <div className="solo-blind-grid mx-auto grid w-full max-w-3xl grid-cols-1 sm:grid-cols-3 items-stretch gap-3.5 px-1 py-1">
       {columns.map((col) => {
         const status = run.blindStatuses[col.slot];
         const isCurrent = status === "CURRENT";
@@ -100,8 +100,8 @@ export function BlindSelectColumns({
             style={{
               borderColor: isCurrent ? col.color : "#455458",
             }}
-            className={`solo-blind-card relative flex flex-col items-center justify-between rounded-2xl border-3 bg-[#1e2729]/95 p-3.5 text-center shadow-[0_10px_22px_rgba(0,0,0,0.62)] transition-transform ${
-              isCurrent ? "sm:-translate-y-4 ring-2 ring-white/25" : "opacity-82"
+            className={`solo-blind-card relative flex flex-col items-center justify-between rounded-2xl border-3 bg-[#1e2729]/95 p-3.5 text-center shadow-[0_10px_22px_rgba(0,0,0,0.62)] ${
+              isCurrent ? "ring-2 ring-white/30" : "opacity-86"
             }`}
           >
             {/* Diagonal SKIPPED Stamp (Ref 12 & Ref 13) */}
@@ -113,8 +113,8 @@ export function BlindSelectColumns({
               </div>
             )}
 
-            {/* Top Action Pill: Select | Upcoming | Defeated */}
-            <div className="w-full">
+            {/* Top Action Pill + Uniform-Height Blind Header Banner */}
+            <div className="w-full shrink-0">
               {isCurrent ? (
                 <button
                   type="button"
@@ -123,44 +123,45 @@ export function BlindSelectColumns({
                     balatroSfx.playButtonThock();
                     void onDispatch({ type: "selectBlind" });
                   }}
-                  className="solo-btn solo-btn-orange solo-blind-top-btn w-full py-2 text-lg"
+                  className="solo-btn solo-btn-orange solo-blind-top-btn flex h-10 w-full items-center justify-center text-lg"
                 >
                   Select
                 </button>
               ) : (
-                <div className="solo-inset solo-blind-top-btn w-full py-1.5 text-sm font-bold text-slate-400">
+                <div className="solo-inset solo-blind-top-btn flex h-10 w-full items-center justify-center text-sm font-bold text-slate-400">
                   {isDefeated ? (vi ? "Đã hạ" : "Defeated") : isSkipped ? (vi ? "Đã bỏ qua" : "Skipped") : (vi ? "Sắp tới" : "Upcoming")}
                 </div>
               )}
 
-              {/* Blind Header Pill */}
               <div
                 style={{ backgroundColor: col.color }}
-                className="solo-blind-title mt-2.5 rounded-xl px-3 py-1.5 text-lg font-bold text-white shadow"
+                className="solo-blind-title mt-2 flex min-h-[48px] flex-col items-center justify-center rounded-xl px-3 py-1 text-lg leading-tight font-bold text-white shadow"
               >
-                {col.title}
+                <span>{col.title}</span>
                 {col.slot === "BOSS" && (
-                  <div className="text-[10px] font-normal text-white/85">Boss Blind</div>
+                  <span className="text-[10px] font-semibold text-white/85">Boss Blind</span>
                 )}
               </div>
             </div>
 
-            {/* Medallion Token */}
-            <div
-              style={{ backgroundColor: col.color }}
-              className="solo-blind-medallion my-3 flex h-16 w-16 items-center justify-center rounded-full border-4 border-white/30 text-xs leading-tight font-black uppercase text-white shadow-inner"
-            >
-              {col.slot === "BOSS" ? "☠" : col.slot}
+            {/* Center Medallion + Optional Boss Rule (flex-1 keeps all 3 Score Target boxes aligned!) */}
+            <div className="solo-blind-mid my-2 flex min-h-0 flex-1 flex-col items-center justify-center gap-1.5">
+              <div
+                style={{ backgroundColor: col.color }}
+                className="solo-blind-medallion flex h-15 w-15 shrink-0 items-center justify-center rounded-full border-4 border-white/30 text-xs leading-tight font-black uppercase text-white shadow-inner"
+              >
+                {col.slot === "BOSS" ? "☠" : col.slot}
+              </div>
+
+              {col.desc && (
+                <p className="solo-blind-desc px-1 text-xs leading-snug text-slate-200">
+                  {col.desc}
+                </p>
+              )}
             </div>
 
-            {col.desc && (
-              <p className="solo-blind-desc mb-2 min-h-[32px] text-xs leading-snug text-slate-200">
-                {col.desc}
-              </p>
-            )}
-
             {/* Score Target Box */}
-            <div className="solo-inset solo-blind-target w-full p-2.5">
+            <div className="solo-inset solo-blind-target w-full shrink-0 p-2.5">
               <div className="solo-hud-stat-label text-xs text-slate-300">
                 {vi ? "Điểm tối thiểu" : "Score at least"}
               </div>
@@ -176,10 +177,10 @@ export function BlindSelectColumns({
               </div>
             </div>
 
-            {/* Bottom Skip Blind + Tag Icon OR Boss "Up the Ante" */}
+            {/* Uniform-Height Bottom Skip Blind + Tag Icon OR Boss "Up the Ante" */}
             {col.slot !== "BOSS" ? (
-              <div className="solo-blind-skip-row mt-2.5 w-full">
-                <div className="solo-blind-or mb-1.5 text-xs font-bold text-slate-300">{vi ? "hoặc" : "or"}</div>
+              <div className="solo-blind-skip-row mt-2 flex min-h-[62px] w-full shrink-0 flex-col justify-end">
+                <div className="solo-blind-or mb-1 text-xs font-bold text-slate-300">{vi ? "hoặc" : "or"}</div>
                 <div
                   className="relative flex items-center gap-1.5 sm:gap-2"
                   onPointerEnter={(e) => { if (e.pointerType === "mouse") setHoverTagSlot(col.slot); }}
@@ -227,7 +228,7 @@ export function BlindSelectColumns({
                 </div>
               </div>
             ) : (
-              <div className="solo-blind-ante-box mt-2.5 w-full space-y-1">
+              <div className="solo-blind-ante-box mt-2 flex min-h-[62px] w-full shrink-0 flex-col items-center justify-center space-y-0.5">
                 <div className="text-xs sm:text-sm font-bold text-[#f3b958]">
                   {vi ? "Tăng Bậc Ante" : "Up the Ante"}
                 </div>
@@ -242,7 +243,7 @@ export function BlindSelectColumns({
                       balatroSfx.playButtonThock();
                       void onDispatch({ type: "rerollBoss" });
                     }}
-                    className="solo-btn solo-btn-red mt-1 w-full py-1.5 text-xs"
+                    className="solo-btn solo-btn-red mt-1 w-full py-1 text-xs"
                   >
                     {vi ? "Đổi Boss ($10)" : "Reroll Boss ($10)"}
                   </button>

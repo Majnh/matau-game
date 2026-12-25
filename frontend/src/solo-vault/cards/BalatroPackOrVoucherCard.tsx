@@ -57,15 +57,15 @@ export function BalatroPackOrVoucherCard({
           ${voucher.cost}
         </div>
         <div
-          className={`flex h-full w-full flex-col items-center justify-between rounded-[6px] border-2 border-[#f3b958] bg-gradient-to-b from-[#cb724c] via-[#9e4c2b] to-[#632a13] p-1.5 text-center shadow-[3px_8px_12px_rgba(0,0,0,0.65)] ${
+          className={`solo-voucher-inner flex h-full w-full flex-col items-center justify-between overflow-hidden rounded-[6px] border-2 border-[#f3b958] bg-gradient-to-b from-[#cb724c] via-[#9e4c2b] to-[#632a13] p-1.5 text-center shadow-[3px_8px_12px_rgba(0,0,0,0.65)] ${
             selected ? "ring-2 ring-[#f3b958]" : ""
           }`}
         >
-          <span className="w-full border-b border-amber-200/30 pb-0.5 text-[9px] font-bold tracking-widest text-amber-200">
+          <span className="solo-voucher-head w-full border-b border-amber-200/30 pb-0.5 text-[9px] font-bold tracking-widest text-amber-200">
             VOUCHER
           </span>
-          <span className="text-2xl text-[#ffe399] drop-shadow">🎟</span>
-          <span className="line-clamp-2 text-[11px] leading-tight font-bold text-white">
+          <span className="solo-voucher-icon text-2xl leading-none text-[#ffe399] drop-shadow">🎟</span>
+          <span className="solo-voucher-name line-clamp-2 w-full break-words text-[11px] leading-tight font-bold text-white">
             {voucher.key}
           </span>
         </div>

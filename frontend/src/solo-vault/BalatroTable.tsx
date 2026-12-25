@@ -172,7 +172,7 @@ export function BalatroTable({
           onDispatch={sendCommand}
         />
 
-        <section data-phase={stagePhase} className="solo-stage-section relative flex flex-1 flex-col justify-center">
+        <section data-phase={stagePhase} className="solo-stage-section relative flex flex-1 flex-col justify-center sm:pr-24 lg:pr-28 xl:pr-32">
           {stagePhase === "BLIND_SELECT" && (
             <BlindSelectColumns run={run} catalog={catalog} lang={lang} busy={busy} onDispatch={sendCommand} />
           )}
@@ -230,6 +230,7 @@ export function BalatroTable({
           run={run}
           lang={lang}
           busy={busy}
+          showHand={stagePhase === "PLAYING_ROUND"}
           selectedIds={selectedIds}
           activeStep={activeStep}
           onToggleHandCard={toggleHandCard}

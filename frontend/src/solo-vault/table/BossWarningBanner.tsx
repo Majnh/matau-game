@@ -66,7 +66,7 @@ export function BossWarningBanner({
   return (
     <div
       style={{ borderColor: boss.color }}
-      className={`mx-auto mb-2 flex max-w-2xl flex-wrap items-center justify-center gap-x-2.5 gap-y-1 rounded-xl border-2 bg-[#141a1d]/92 px-3.5 py-1.5 text-center shadow-[0_6px_18px_rgba(0,0,0,0.6)] backdrop-blur-xs ${
+      className={`solo-boss-banner mx-auto mb-2 flex max-w-2xl flex-wrap items-center justify-center gap-x-2.5 gap-y-1 rounded-xl border-2 bg-[#141a1d]/92 px-3.5 py-1.5 text-center shadow-[0_6px_18px_rgba(0,0,0,0.6)] backdrop-blur-xs ${
         liveHint ? "ring-2 ring-[#FE5F55]/65" : ""
       }`}
     >

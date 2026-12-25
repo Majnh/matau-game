@@ -107,7 +107,7 @@ export function PackOpeningOverlay({
               );
             })}
           </div>
-          <div className="mt-1 sm:mt-2 text-[10px] sm:text-xs text-white/80">
+          <div className="solo-pack-hint mt-1 sm:mt-2 text-[10px] sm:text-xs text-white/80">
             {vi
               ? `Đã chọn ${selectedHandIds.length} lá mục tiêu (kéo thả để đổi thứ tự Trái ↔ Phải cho lá Death)`
               : `${selectedHandIds.length} target card(s) selected (drag to reorder Left ↔ Right for Death)`}
@@ -201,10 +201,10 @@ export function PackOpeningOverlay({
       </div>
 
       {/* Bottom Banner: [Arcana Pack / Choose 1] + [Skip] (Ref 11, 12, 13) */}
-      <div className="flex items-center justify-center gap-3 pb-2">
-        <div className="solo-panel px-6 py-2 text-center">
-          <div className="text-xl font-bold text-white">{packTitle}</div>
-          <div className="text-sm font-bold text-slate-300">
+      <div className="solo-pack-footer flex items-center justify-center gap-3 pb-1">
+        <div className="solo-panel solo-pack-banner px-6 py-2 text-center">
+          <div className="solo-pack-title text-xl font-bold text-white">{packTitle}</div>
+          <div className="solo-pack-sub text-sm font-bold text-slate-300">
             {vi ? `Chọn ${pack.choicesLeft}` : `Choose ${pack.choicesLeft}`}
           </div>
         </div>
@@ -215,7 +215,7 @@ export function PackOpeningOverlay({
             balatroSfx.playButtonThock();
             void onDispatch({ type: "skipPack" });
           }}
-          className="solo-btn solo-btn-slate px-5 py-2.5 text-base"
+          className="solo-btn solo-btn-slate solo-pack-skip px-5 py-2.5 text-base"
         >
           Skip
         </button>
