@@ -5,6 +5,8 @@ import { balatroSfx } from "../audio/balatroSfx";
 import { chipSliceStyle, DECK_BACK_POS, enhancerSliceStyle } from "../cards/sprites";
 import { DECK_INFO, pickText, STAKE_INFO, type SoloLocale } from "../i18n/solo-i18n";
 
+const SEED_MAX_LENGTH = 64;
+
 interface RunSetupModalProps {
   open: boolean;
   onClose: () => void;
@@ -52,6 +54,8 @@ export function RunSetupModal({
   if (!open) return null;
   const vi = lang === "vi";
   const p = snapshot.profile;
+  const seedCode = seed.trim();
+  const seedTooLong = seedCode.length > SEED_MAX_LENGTH;
   const curDeck = catalog.decks[deckIdx]!;
   const curStake = catalog.stakes[stakeIdx]!;
   const deckMeta = DECK_INFO[curDeck.key] ?? DECK_INFO.red!;
@@ -90,7 +94,7 @@ export function RunSetupModal({
         type: "startRun",
         deckKey: curDeck.key,
         stakeKey: curStake.key,
-        seed: seeded && seed.trim() ? seed.trim() : undefined,
+        seed: seeded ? seedCode : undefined,
         master: isAdmin && master ? true : undefined,
         ante: isAdmin && master ? ante : undefined,
         bossKey: isAdmin && master && bossKey ? bossKey : undefined,
@@ -190,7 +194,10 @@ export function RunSetupModal({
                 <span>Seeded Run</span>
               </label>
               {seeded && (
-                <input value={seed} onChange={(e) => setSeed(e.target.value.toUpperCase())} maxLength={32} placeholder="SEED (No Unlocks)" className="solo-inset flex-1 px-2.5 py-1 text-sm font-bold text-[#f3b958] outline-none" />
+                <input value={seed} onChange={(e) => setSeed(e.target.value)} autoCapitalize="none" autoCorrect="off" spellCheck={false}
+                  aria-label={vi ? "Mã seed" : "Seed code"} aria-invalid={seedTooLong}
+                  placeholder={vi ? "Dán mã seed đầy đủ" : "Paste the full seed code"}
+                  className="solo-inset min-w-0 flex-1 px-2.5 py-1 text-sm font-bold text-[#f3b958] outline-none" />
               )}
               {isAdmin && (
                 <label className="flex items-center gap-1.5 rounded bg-amber-950/60 px-2.5 py-1 text-xs font-bold text-[#f3b958] cursor-pointer">
@@ -199,6 +206,11 @@ export function RunSetupModal({
                 </label>
               )}
             </div>
+            {seeded && seedTooLong && (
+              <p role="alert" className="text-xs text-red-200">
+                {vi ? `Mã seed tối đa ${SEED_MAX_LENGTH} ký tự.` : `Seed codes can be up to ${SEED_MAX_LENGTH} characters.`}
+              </p>
+            )}
 
             {isAdmin && master && (
               <div className="solo-inset flex flex-wrap items-center gap-2.5 p-2.5 text-xs">
@@ -216,7 +228,8 @@ export function RunSetupModal({
         )}
 
         <div className="mt-4 flex items-center justify-center gap-3">
-          <button type="button" disabled={busy || (runTab === "new" && !deckUnlocked) || (runTab === "challenges" && !challengesUnlocked)} onClick={startSelectedRun} className="solo-btn solo-btn-blue flex-1 py-2.5 text-xl">
+          <button type="button" disabled={busy || (runTab === "new" && (!deckUnlocked || (seeded && (!seedCode || seedTooLong)))) || (runTab === "challenges" && !challengesUnlocked)}
+            onClick={startSelectedRun} className="solo-btn solo-btn-blue flex-1 py-2.5 text-xl">
             {busy ? "..." : "PLAY"}
           </button>
           <button type="button" onClick={() => { balatroSfx.playButtonThock(); onClose(); }} className="solo-btn solo-btn-red px-6 py-2.5 text-base">BACK</button>

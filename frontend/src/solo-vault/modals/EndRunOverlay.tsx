@@ -40,7 +40,7 @@ export function EndRunOverlay({
   onNewRun,
   onMainMenu,
 }: EndRunOverlayProps) {
-  const [copiedSeed, setCopiedSeed] = useState(false);
+  const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "failed">("idle");
   const isWin = run.phase === "VICTORY";
   const vi = lang === "vi";
 
@@ -48,6 +48,16 @@ export function EndRunOverlay({
     if (isWin) balatroSfx.playWinFanfare();
     else balatroSfx.playLossThud();
   }, [isWin]);
+
+  const copySeed = async () => {
+    balatroSfx.playButtonThock();
+    try {
+      await navigator.clipboard.writeText(run.seed);
+      setCopyStatus("copied");
+    } catch {
+      setCopyStatus("failed");
+    }
+  };
 
   const quipList = isWin ? JIMBO_QUIPS.win : JIMBO_QUIPS.loss;
   const quip = quipList[run.round % quipList.length]!;
@@ -115,12 +125,19 @@ export function EndRunOverlay({
           </div>
         </div>
 
-        <div className="solo-inset mt-2.5 flex items-center justify-between gap-2 px-3 py-1.5 text-xs">
-          <span className="truncate text-slate-300">Seed: <strong className="text-white">{run.seed.slice(0, 10).toUpperCase()}</strong></span>
-          <button type="button" onClick={() => { balatroSfx.playButtonThock(); void navigator.clipboard.writeText(run.seed).then(() => setCopiedSeed(true)); }} className="solo-btn solo-btn-blue px-2.5 py-0.5 text-xs">
-            {copiedSeed ? (vi ? "Đã chép" : "Copied") : (vi ? "Chép" : "Copy")}
-          </button>
-        </div>
+        {run.seed && (
+          <div className="solo-inset mt-2.5 px-3 py-1.5 text-xs">
+            <div className="flex items-center justify-between gap-2">
+              <span className="min-w-0 text-slate-300">Seed <strong className="break-all select-all text-white">{run.seed}</strong></span>
+              <button type="button" onClick={copySeed} className="solo-btn solo-btn-blue shrink-0 px-2.5 py-0.5 text-xs">
+                {copyStatus === "copied" ? (vi ? "Đã chép" : "Copied") : (vi ? "Chép" : "Copy")}
+              </button>
+            </div>
+            {copyStatus === "failed" && <p role="status" className="mt-1 text-amber-200">
+              {vi ? "Chọn mã seed để sao chép thủ công." : "Select the seed code to copy it manually."}
+            </p>}
+          </div>
+        )}
 
         <div className="mt-3.5 space-y-2">
           {isWin && (
