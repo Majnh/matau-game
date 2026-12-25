@@ -46,6 +46,10 @@ export function BalatroTable({
   const [activeStep, setActiveStep] = useState<ScoreStepEvent | undefined>(undefined);
   const [shatteredIds, setShatteredIds] = useState<number[]>([]);
   useCardInspectDismiss(`${run.phase}-${run.round}-${run.activePack?.packType ?? ""}`);
+  useEffect(() => {
+    document.documentElement.classList.add("solo-table-locked");
+    return () => document.documentElement.classList.remove("solo-table-locked");
+  }, []);
 
   const selectedIds = useMemo(() => {
     const valid = run.hand.filter((c) => chosenIds.includes(c.id)).map((c) => c.id);
@@ -193,12 +197,7 @@ export function BalatroTable({
 
           {stagePhase === "PLAYING_ROUND" && (
             <div className="solo-played-wrap my-auto flex min-h-[74px] sm:min-h-[140px] flex-col items-center justify-center gap-2 sm:gap-3">
-              <BossWarningBanner
-                run={run}
-                catalog={catalog}
-                selectedCards={selectedCards}
-                lang={lang}
-              />
+              <BossWarningBanner run={run} catalog={catalog} selectedCards={selectedCards} lang={lang} />
               {activeStep && (
                 <div className="solo-played-step text-center text-2xl sm:text-3xl font-black tracking-wide text-white drop-shadow-[0_3px_0_rgba(0,0,0,0.85)]">
                   {activeStep.badgeText}
@@ -244,15 +243,7 @@ export function BalatroTable({
       <DeckPeekModal open={deckPeekOpen} onClose={() => setDeckPeekOpen(false)} run={run} lang={lang} />
 
       {(run.phase === "GAME_OVER" || run.phase === "VICTORY") && !replaying && (
-        <EndRunOverlay
-          run={run}
-          catalog={catalog}
-          lang={lang}
-          busy={busy}
-          onDispatch={sendCommand}
-          onNewRun={onOpenNewRunModal}
-          onMainMenu={onOpenNewRunMenu}
-        />
+        <EndRunOverlay run={run} catalog={catalog} lang={lang} busy={busy} onDispatch={sendCommand} onNewRun={onOpenNewRunModal} onMainMenu={onOpenNewRunMenu} />
       )}
     </div>
   );

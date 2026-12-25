@@ -91,7 +91,7 @@ export function CashOutReceipt({
       </button>
 
       {/* Dotted Receipt Lines */}
-      <div className="mt-4 min-h-[150px] space-y-2.5 px-1">
+      <div className="solo-cashout-scroll mt-3 sm:mt-4 min-h-[120px] sm:min-h-[150px] space-y-2 sm:space-y-2.5 px-1">
         {run.cashOutLines.slice(0, revealedCount).map((line, idx) => {
           const isBlindLine = line.labelKey === "SMALL" || line.labelKey === "BIG" || line.labelKey === "BOSS";
           const blindColor =

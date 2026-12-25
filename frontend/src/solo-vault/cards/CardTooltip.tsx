@@ -85,7 +85,13 @@ export function CardTooltip({
       let top = placement === "top" ? topY : botY;
 
       if (placement === "top" && topY < EDGE) {
-        if (botY + th <= vh - EDGE) {
+        if (vh <= 540 && r.left - GAP - tw >= EDGE) {
+          left = r.left - GAP - tw;
+          top = Math.max(EDGE, Math.min(vh - th - EDGE, r.top + r.height / 2 - th / 2));
+        } else if (vh <= 540 && r.right + GAP + tw <= vw - EDGE) {
+          left = r.right + GAP;
+          top = Math.max(EDGE, Math.min(vh - th - EDGE, r.top + r.height / 2 - th / 2));
+        } else if (botY + th <= vh - EDGE) {
           top = botY;
         } else if (r.right + GAP + tw <= vw - EDGE) {
           left = r.right + GAP;
