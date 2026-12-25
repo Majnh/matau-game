@@ -107,6 +107,7 @@ function move(r:Run,p:SoloProfile,a:SoloCommand){
 export function transition(prev:Run|null,profile:SoloProfile,a:SoloCommand,admin=false,seed?:string){
   const p=structuredClone(profile);
   if(a.type==="profile"){
+    if(a.prefs)p.prefs=a.prefs;
     if(a.language)p.language=a.language;
     if(a.tutorialSkipped!==undefined)p.tutorialSkipped=a.tutorialSkipped;
     return {profile:p,run:prev};

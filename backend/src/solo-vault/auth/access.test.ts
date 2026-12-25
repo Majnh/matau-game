@@ -77,7 +77,7 @@ it("runs single-use email decisions, accounts and isolated CAS saves in workerd 
     const jump={revision:0,command:{type:"start",master:true,ante:8,boss:25}};
     expect((await call("action",jump,user)).status).toBe(403);
     const writes=await Promise.all([call("action",start,user),call("action",start,user)]);
-    expect(writes.map(x=>x.status).sort()).toEqual([200,409]);
+    expect(writes.map(x=>x.status).sort()).toEqual([200,412]);
     expect((await call("action",jump,root)).status).toBe(200);
     expect((await call("action",{revision:1,command:{type:"select"}},user)).status).toBe(200);
     expect(await (await call("save",undefined,user)).json()).toMatchObject({

@@ -3,6 +3,7 @@ import type {
   PlayingCard,
   SoloCatalog,
   SoloCommand,
+  SoloPrefs,
   SoloSnapshot,
 } from "../../contracts/solo";
 import {
@@ -19,13 +20,6 @@ import { balatroSfx } from "../audio/balatroSfx";
 
 const PREFS_KEY = "matau_solo_prefs_v2";
 
-export interface SoloPrefs {
-  gameSpeed: 1 | 2 | 4;
-  volume: number;
-  crtEnabled: boolean;
-  highContrastCards: boolean;
-}
-
 export interface UnlockAlert {
   kind: "joker" | "deck";
   key: string;
@@ -40,7 +34,7 @@ function loadPrefs(): SoloPrefs {
       const p = JSON.parse(raw) as Partial<SoloPrefs>;
       return {
         gameSpeed: p.gameSpeed === 2 || p.gameSpeed === 4 ? p.gameSpeed : 1,
-        volume: typeof p.volume === "number" ? p.volume : 75,
+        volume: typeof p.volume === "number" && Number.isInteger(p.volume) && p.volume >= 0 && p.volume <= 100 ? p.volume : 75,
         crtEnabled: p.crtEnabled !== false,
         highContrastCards: Boolean(p.highContrastCards),
       };
@@ -60,6 +54,7 @@ interface SoloVaultState {
   screen: "MENU" | "GAME";
   prefs: SoloPrefs;
   wipeCount: number;
+  remoteRevision: number;
   lastPlayedCards: PlayingCard[];
   unlockAlerts: UnlockAlert[];
   setSession: (s: SoloSession | null) => void;
@@ -70,6 +65,7 @@ interface SoloVaultState {
   updatePrefs: (patch: Partial<SoloPrefs>) => void;
   clearError: () => void;
   hydrateAuthenticated: () => Promise<void>;
+  applyRemoteSave: (snapshot: SoloSnapshot) => void;
   dispatchCommand: (command: SoloCommand) => Promise<boolean>;
 }
 
@@ -110,27 +106,16 @@ export const useSoloStore = create<SoloVaultState>((set, get) => ({
   screen: "MENU",
   prefs: initialPrefs,
   wipeCount: 0,
+  remoteRevision: 0,
   lastPlayedCards: [],
   unlockAlerts: [],
 
   setSession: (s) => {
     saveSoloSession(s);
-    set({ session: s, error: "" });
+    set({ session: s, snapshot: null, catalog: null, busy: false, error: "", screen: "MENU", lastPlayedCards: [], unlockAlerts: [] });
   },
 
-  signOut: () => {
-    saveSoloSession(null);
-    set({
-      session: null,
-      snapshot: null,
-      catalog: null,
-      busy: false,
-      screen: "MENU",
-      error: "",
-      lastPlayedCards: [],
-      unlockAlerts: [],
-    });
-  },
+  signOut: () => get().setSession(null),
 
   triggerWipe: () => set((s) => ({ wipeCount: s.wipeCount + 1 })),
 
@@ -145,6 +130,10 @@ export const useSoloStore = create<SoloVaultState>((set, get) => ({
 
   updatePrefs: (patch) => {
     const next = { ...get().prefs, ...patch };
+    if (get().session && get().snapshot) {
+      void get().dispatchCommand({ type: "profile", prefs: next });
+      return;
+    }
     balatroSfx.setVolume(next.volume);
     try {
       localStorage.setItem(PREFS_KEY, JSON.stringify(next));
@@ -158,7 +147,7 @@ export const useSoloStore = create<SoloVaultState>((set, get) => ({
 
   hydrateAuthenticated: async () => {
     const session = get().session;
-    if (!session) return;
+    if (!session || get().busy) return;
     set({ busy: true, error: "" });
     try {
       const [snapshot, catalog] = await Promise.all([
@@ -180,6 +169,11 @@ export const useSoloStore = create<SoloVaultState>((set, get) => ({
     }
   },
 
+  applyRemoteSave: (snapshot) => {
+    if (snapshot.revision <= (get().snapshot?.revision ?? -1)) return;
+    set({ snapshot, remoteRevision: snapshot.revision, lastPlayedCards: [], unlockAlerts: [] });
+  },
+
   dispatchCommand: async (command) => {
     const { session, snapshot, catalog, busy } = get();
     if (!session || !snapshot || busy) return false;
@@ -193,18 +187,14 @@ export const useSoloStore = create<SoloVaultState>((set, get) => ({
 
     set({ busy: true, error: "" });
     try {
-      let next: SoloSnapshot;
-      try {
-        next = await soloSendAction(session.token, snapshot.revision, command);
-      } catch (firstErr) {
-        if (firstErr instanceof SoloApiError && firstErr.status === 409) {
-          const fresh = await soloFetchSave(session.token);
-          set({ snapshot: fresh });
-          next = await soloSendAction(session.token, fresh.revision, command);
-        } else {
-          throw firstErr;
-        }
+      if (command.type === "resumeRun") {
+        const fresh = await soloFetchSave(session.token);
+        if (get().session?.token !== session.token) return false;
+        get().applyRemoteSave(fresh);
+        set({ busy: false });
+        return Boolean(fresh.run && fresh.run.phase !== "GAME_OVER");
       }
+      const next = await soloSendAction(session.token, snapshot.revision, command);
       if (get().session?.token !== session.token) return false;
       if (command.type === "playHand") balatroSfx.playCardSnap(true);
       if (command.type === "openPack" || command.type === "skipBlind") {
@@ -230,11 +220,21 @@ export const useSoloStore = create<SoloVaultState>((set, get) => ({
         get().signOut();
         return false;
       }
-      if (err instanceof SoloApiError && err.status === 409) {
+      if (err instanceof SoloApiError && (err.status === 412 || err.status === 409)) {
         try {
-          set({ snapshot: await soloFetchSave(session.token) });
-        } catch {
-          // ignore
+          const fresh = await soloFetchSave(session.token);
+          if (get().session?.token !== session.token) return false;
+          get().applyRemoteSave(fresh);
+          set({ busy: false, error: fresh.profile.language === "vi"
+            ? "Ván đã thay đổi trên máy khác. Hãy kiểm tra lại trước khi chơi tiếp."
+            : "Your save changed on another device. Check the updated game before continuing." });
+          return false;
+        } catch (refreshError) {
+          if (get().session?.token !== session.token || returnToLobbyIfBlocked(refreshError)) return false;
+          if (refreshError instanceof SoloApiError && refreshError.status === 401) {
+            get().signOut();
+            return false;
+          }
         }
       }
       set({
@@ -245,3 +245,11 @@ export const useSoloStore = create<SoloVaultState>((set, get) => ({
     }
   },
 }));
+
+useSoloStore.subscribe((state, previous) => {
+  if (state.snapshot === previous.snapshot) return;
+  const prefs = state.snapshot?.profile.prefs ?? loadPrefs();
+  if ((Object.keys(prefs) as (keyof SoloPrefs)[]).every((key) => prefs[key] === state.prefs[key])) return;
+  balatroSfx.setVolume(prefs.volume);
+  useSoloStore.setState({ prefs });
+});

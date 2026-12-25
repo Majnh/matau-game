@@ -74,6 +74,7 @@ async function requestJson<T>(
     headers.Authorization = `Bearer ${options.token}`;
   }
   const res = await fetch(`${ENV.API_URL}/api/solo/${path}`, {
+    cache: "no-store",
     method: options.method ?? (options.body !== undefined ? "POST" : "GET"),
     headers,
     body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
@@ -149,6 +150,10 @@ export function soloChangePassword(token: string, currentPassword: string, newPa
 
 export async function soloFetchSave(token: string): Promise<SoloSnapshot> {
   return requestJson<SoloSnapshot>("save", { token });
+}
+
+export function soloFetchSaveSince(token: string, revision: number, signal: AbortSignal) {
+  return requestJson<SoloSnapshot | null>(`save?since=${revision}`, { token, signal });
 }
 
 export async function soloSendAction(

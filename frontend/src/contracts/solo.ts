@@ -6,7 +6,9 @@
 
 export type SoloUser={id:string;username:string;email:string;status:"ACTIVE"|"BANNED"};
 export type AdminQueue={users:SoloUser[];requests:{id:string;username:string;email:string;note:string;expires_at:number}[]};
+export type SoloPrefs={gameSpeed:1|2|4;volume:number;crtEnabled:boolean;highContrastCards:boolean};
 export type SoloProfile={
+  prefs?:SoloPrefs;
   progress?:Record<string,number>;blindsSeen?:string[];language:"vi"|"en";tutorialSkipped:boolean;decks:number[];wins:number[][];challenges:number[];
   discovered:string[];discoveryPercent:number;highScore:number;
 };
@@ -61,7 +63,7 @@ export type SoloRunView={
 };
 export type SoloCommand=
  | {type:"startRun";deckKey?:string;stakeKey?:string;challengeId?:number;seed?:string;master?:boolean;ante?:number;bossKey?:string}
- | {type:"profile";language?:"vi"|"en";tutorialSkipped?:boolean}
+ | {type:"profile";language?:"vi"|"en";tutorialSkipped?:boolean;prefs?:SoloPrefs}
  | {type:"resumeRun"|"selectBlind"|"skipBlind"|"rerollBoss"|"cashOut"|"buyVoucher"|"skipPack"|"rerollShop"|"leaveShop"|"continueEndless"}
  | {type:"playHand"|"discardHand"|"reorderHand"|"reorderJokers";ids:number[]}
  | {type:"sortHand";by:"rank"|"suit"}

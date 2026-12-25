@@ -116,14 +116,18 @@ it("verifies the configured admin login, Master Unlock stage select, full Ante 1
 
     let snap = await api<SoloSnapshot>("save", undefined, auth.token);
 
-    // 2. Verify VI <-> EN toggle & tutorialSkipped save
+    // A second login reads the same settings and can cheaply poll for newer saves.
+    const second = await api<{token:string}>("login", {username:"e2e_admin",password});
+    const prefs = {gameSpeed:2, volume:37, crtEnabled:false, highContrastCards:true};
     snap = await api<SoloSnapshot>(
       "action",
-      { revision: snap.revision, command: { type: "profile", language: "en", tutorialSkipped: true } },
+      { revision: snap.revision, command: { type: "profile", language: "en", tutorialSkipped: true, prefs } },
       auth.token
     );
     expect(snap.profile.language).toBe("en");
     expect(snap.profile.tutorialSkipped).toBe(true);
+    expect((await api<SoloSnapshot>("save?since=0", undefined, second.token)).profile.prefs).toEqual(prefs);
+    expect(await api("save?since="+snap.revision, undefined, second.token)).toBeNull();
 
     snap = await api<SoloSnapshot>(
       "action",

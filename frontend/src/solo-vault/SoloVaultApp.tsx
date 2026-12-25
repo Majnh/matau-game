@@ -36,7 +36,7 @@ export default function SoloVaultApp() {
   const dismissUnlock = useSoloStore((s) => s.dismissUnlock);
   const setScreen = useSoloStore((s) => s.setScreen);
   const signOut = useSoloStore((s) => s.signOut);
-  const hydrateAuthenticated = useSoloStore((s) => s.hydrateAuthenticated);
+  const remoteRevision = useSoloStore((s) => s.remoteRevision);
   const dispatchCommand = useSoloStore((s) => s.dispatchCommand);
   const clearError = useSoloStore((s) => s.clearError);
 
@@ -46,17 +46,12 @@ export default function SoloVaultApp() {
   const [newRunModalOpen, setNewRunModalOpen] = useState(false);
   useSoloAccessCheck(session, isAdminRoute);
 
-  useEffect(() => {
-    if (session && !isAdminRoute) {
-      void hydrateAuthenticated();
-    }
-  }, [session?.username]);
-
-  // Keep pre-login language choice on brand-new accounts (revision 0)
+  // Import device preferences once for accounts created before cloud settings.
   useEffect(() => {
     if (!session || isAdminRoute || !snapshot || busy) return;
-    if (snapshot.revision === 0 && snapshot.profile.language !== locale) {
-      void dispatchCommand({ type: "profile", language: locale });
+    const language = snapshot.revision === 0 ? locale : undefined;
+    if (!snapshot.profile.prefs || (language && snapshot.profile.language !== language)) {
+      void dispatchCommand({ type: "profile", language, prefs: snapshot.profile.prefs ?? prefs });
     }
   }, [session?.token, snapshot?.revision]);
 
@@ -169,6 +164,7 @@ export default function SoloVaultApp() {
         />
       ) : (
         <BalatroTable
+          key={remoteRevision}
           snapshot={snapshot}
           catalog={catalog}
           lang={lang}

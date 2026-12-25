@@ -14,7 +14,7 @@ export type Config=Pick<Env,"DB"|"ENVIRONMENT">&Secrets;
 export type User={id:string;username:string;email:string;version:number;role:"ADMIN"|"PLAYER";status:"ACTIVE"|"BANNED"};
 export type Scope={Bindings:Env;Variables:{config:Config;user:User;input:unknown}};
 export type Ctx=Context<Scope>;
-export function fail(status:400|401|403|404|409|429|503,message:string):never {
+export function fail(status:400|401|403|404|409|412|429|503,message:string):never {
   throw new HTTPException(status,{message});
 }
 export const name=z.string().trim().toLowerCase().regex(/^[a-z0-9_]{3,32}$/);

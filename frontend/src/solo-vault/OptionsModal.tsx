@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { balatroSfx } from "./audio/balatroSfx";
 import { ChangePassword } from "./ChangePassword";
 import type { SoloLocale } from "./i18n/solo-i18n";
@@ -28,6 +29,12 @@ export function OptionsModal({
   const updatePrefs = useSoloStore((s) => s.updatePrefs);
   const signOut = useSoloStore((s) => s.signOut);
   const session = useSoloStore((s) => s.session);
+  const busy = useSoloStore((s) => s.busy);
+  const [volumeDraft, setVolumeDraft] = useState<number | null>(null);
+  const commitVolume = () => {
+    if (volumeDraft !== null && volumeDraft !== prefs.volume) updatePrefs({ volume: volumeDraft });
+    setVolumeDraft(null);
+  };
 
   if (!open) return null;
   const vi = lang === "vi";
@@ -52,7 +59,7 @@ export function OptionsModal({
           </button>
         </div>
 
-        <div className="mt-4 min-h-0 space-y-3 overflow-y-auto overscroll-contain">
+        <fieldset disabled={busy} className="mt-4 min-h-0 space-y-3 overflow-y-auto overscroll-contain">
           {/* Language VI / EN */}
           <div className="solo-inset flex items-center justify-between p-3">
             <span className="text-base font-bold text-slate-200">
@@ -146,18 +153,21 @@ export function OptionsModal({
           <div className="solo-inset p-3">
             <div className="flex items-center justify-between text-base font-bold text-slate-200">
               <span>{vi ? "Âm lượng / SFX Volume" : "SFX Volume"}</span>
-              <span className="text-[#f3b958]">{prefs.volume}%</span>
+              <span className="text-[#f3b958]">{volumeDraft ?? prefs.volume}%</span>
             </div>
             <input
               type="range"
               min={0}
               max={100}
-              value={prefs.volume}
-              onChange={(e) => updatePrefs({ volume: Number(e.target.value) })}
+              value={volumeDraft ?? prefs.volume}
+              onChange={(e) => setVolumeDraft(Number(e.target.value))}
+              onPointerUp={commitVolume}
+              onKeyUp={commitVolume}
+              onBlur={commitVolume}
               className="mt-2 w-full accent-[#009dff] cursor-pointer"
             />
           </div>
-        </div>
+        </fieldset>
 
         {(onOpenNewRun || onQuickRestart) && (
           <div className="mt-4 grid shrink-0 grid-cols-2 gap-2 border-t-2 border-[#455458] pt-3.5">

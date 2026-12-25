@@ -54,7 +54,7 @@ export function SoloMenu({
             disabled={busy}
             onClick={async () => {
               balatroSfx.playButtonThock();
-              if (snapshot.run?.phase === "VICTORY" || await onDispatch({ type: "resumeRun" })) onResumeRun();
+              if (await onDispatch({ type: "resumeRun" })) onResumeRun();
             }}
             className="solo-btn solo-btn-green mt-1 px-7 py-2 text-lg shadow-xl"
           >

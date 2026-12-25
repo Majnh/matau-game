@@ -7,7 +7,9 @@ import {transition} from "./engine/run-controller";
 
 const int=z.number().int().nonnegative(),key=z.string().min(1).max(64),targetCardIds=int.array().max(5).optional();
 const schema=z.object({revision:int,command:z.union([
- z.object({type:z.literal("profile"),language:z.enum(["vi","en"]).optional(),tutorialSkipped:z.boolean().optional()}).strict(),
+ z.object({type:z.literal("profile"),language:z.enum(["vi","en"]).optional(),tutorialSkipped:z.boolean().optional(),
+   prefs:z.object({gameSpeed:z.union([z.literal(1),z.literal(2),z.literal(4)]),volume:int.max(100),
+     crtEnabled:z.boolean(),highContrastCards:z.boolean()}).strict().optional()}).strict(),
  z.object({type:z.literal("startRun"),deckKey:key.optional(),stakeKey:key.optional(),challengeId:int.max(19).optional(),
    seed:z.string().trim().min(1).max(64).optional(),ante:int.min(1).max(12).optional(),
    bossKey:key.optional(),master:z.boolean().optional()}).strict(),
@@ -36,6 +38,11 @@ export function expose(r:Run|null):SoloRunView|null{
 }
 export async function save(c:Ctx){
   const {id,role,version,username}=c.var.user,db=c.env.DB;
+  const since=c.req.method==="GET"?c.req.query("since"):undefined;
+  if(since!==undefined){
+    const revision=await db.prepare("SELECT revision FROM solo_saves WHERE user_id=?").bind(id).first<number>("revision");
+    if(revision!==null&&String(revision)===since)return c.json(null);
+  }
   const row=await db.prepare(`SELECT s.data AS run,p.data AS profile,s.revision
     FROM solo_saves s JOIN solo_profiles p USING(user_id) WHERE s.user_id=?`).bind(id)
     .first<{run:string|null;profile:string;revision:number}>();
@@ -47,7 +54,8 @@ export async function save(c:Ctx){
   if(c.req.method==="GET")return c.json({revision:row.revision,profile,run:expose(prev)});
   const input=schema.parse(c.var.input);
   const a:SoloCommand=input.command;
-  if(row.revision!==input.revision)fail(409,"Reload save");
+  // Older clients automatically replay commands on 409. A failed revision precondition must stop that write.
+  if(row.revision!==input.revision)fail(412,"Reload save");
   const admin=role==="ADMIN"&&username===c.var.config.SOLO_ADMIN_USERNAME;
   if(a.type==="startRun"&&!admin&&(a.master||a.ante!==undefined||a.bossKey!==undefined))fail(403,"Admin only");
   const next=transition(prev,profile,a,admin);
@@ -58,6 +66,6 @@ export async function save(c:Ctx){
       .bind(data,Date.now(),id,row.revision,id,version),
     db.prepare("UPDATE solo_profiles SET data=? WHERE user_id=? AND changes()=1").bind(JSON.stringify(next.profile),id)
   ]);
-  if(!updated?.meta.changes)fail(409,"Reload save");
+  if(!updated?.meta.changes)fail(412,"Reload save");
   return c.json({revision:row.revision+1,profile:next.profile,run:expose(next.run)});
 }

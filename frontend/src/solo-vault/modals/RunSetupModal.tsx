@@ -48,8 +48,7 @@ export function RunSetupModal({
   useEffect(() => {
     if (!open) return;
     if (defaultTab) setRunTab(defaultTab);
-    else if (!hasSavedRun && runTab === "continue") setRunTab("new");
-  }, [open, defaultTab, hasSavedRun]);
+  }, [open, defaultTab]);
 
   if (!open) return null;
   const vi = lang === "vi";
@@ -82,7 +81,10 @@ export function RunSetupModal({
 
   const startSelectedRun = async () => {
     balatroSfx.playButtonThock();
-    if (runTab === "continue" && hasSavedRun) { onClose(); onResumeRun(); return; }
+    if (runTab === "continue") {
+      if (hasSavedRun && await onDispatch({ type: "resumeRun" })) { onClose(); onResumeRun(); }
+      return;
+    }
     if (runTab === "challenges") {
       if (await onDispatch({ type: "startRun", challengeId: challengeIdx, master: isAdmin ? master : undefined })) {
         onClose();
@@ -228,7 +230,7 @@ export function RunSetupModal({
         )}
 
         <div className="mt-4 flex items-center justify-center gap-3">
-          <button type="button" disabled={busy || (runTab === "new" && (!deckUnlocked || (seeded && (!seedCode || seedTooLong)))) || (runTab === "challenges" && !challengesUnlocked)}
+          <button type="button" disabled={busy || (runTab === "continue" && !hasSavedRun) || (runTab === "new" && (!deckUnlocked || (seeded && (!seedCode || seedTooLong)))) || (runTab === "challenges" && !challengesUnlocked)}
             onClick={startSelectedRun} className="solo-btn solo-btn-blue flex-1 py-2.5 text-xl">
             {busy ? "..." : "PLAY"}
           </button>
