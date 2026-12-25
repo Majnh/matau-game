@@ -1,26 +1,35 @@
 import { useRef, useState, type CSSProperties, type PointerEvent } from "react";
 
-interface TouchDragState {
+interface DragState {
   id: number;
   dx: number;
   overId: number | null;
 }
 
+const DRAG_THRESHOLD_PX = 16;
+
 /**
- * Touch/pen horizontal drag-to-reorder for Balatro Mobile cards & Jokers.
- * Short taps (< 12px) pass through to normal onClick selection; drags slide the card and reorder on release.
+ * Unified Mouse + Touch pointer drag-to-reorder & instant tap detector for Balatro cards/Jokers.
+ * - Replaces native HTML5 `draggable` so rapid mouse clicks (< 16px drift) are NEVER swallowed.
+ * - Fires `onTap(id)` immediately on `pointerup` with zero click-synthesis or cooldown lag.
+ * - Dragging horizontally >= 16px glides the card and reorders cleanly on release.
  */
 export function useTouchReorder(
   group: string,
   ids: number[],
   onReorder: (nextIds: number[]) => void,
-  disabled = false
+  disabled = false,
+  onTap?: (id: number) => void
 ) {
-  const [drag, setDrag] = useState<TouchDragState | null>(null);
-  const metaRef = useRef<{ id: number; startX: number; dragging: boolean; pointerId: number } | null>(null);
-  const suppressUntilRef = useRef(0);
-
-  const shouldSuppressClick = () => Date.now() < suppressUntilRef.current;
+  const [drag, setDrag] = useState<DragState | null>(null);
+  const metaRef = useRef<{
+    id: number;
+    startX: number;
+    startY: number;
+    dragging: boolean;
+    locked: boolean;
+    pointerId: number;
+  } | null>(null);
 
   const findOverId = (clientX: number, clientY: number): number | null => {
     const els = document.elementsFromPoint(clientX, clientY);
@@ -48,20 +57,22 @@ export function useTouchReorder(
       "data-reorder-group": group,
       "data-reorder-id": String(id),
       onPointerDown: (e: PointerEvent<HTMLElement>) => {
-        if (disabled || locked || e.pointerType === "mouse") return;
-        metaRef.current = { id, startX: e.clientX, dragging: false, pointerId: e.pointerId };
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        const target = e.target as Element | null;
+        if (target?.closest("button[data-solo-action-btn]")) return;
+        metaRef.current = { id, startX: e.clientX, startY: e.clientY, dragging: false, locked, pointerId: e.pointerId };
       },
       onPointerMove: (e: PointerEvent<HTMLElement>) => {
         const m = metaRef.current;
-        if (!m || m.id !== id || m.pointerId !== e.pointerId) return;
+        if (!m || m.id !== id || m.pointerId !== e.pointerId || disabled || m.locked) return;
         const dx = e.clientX - m.startX;
-        if (!m.dragging && Math.abs(dx) >= 12) {
+        const dy = e.clientY - m.startY;
+        if (!m.dragging && Math.abs(dx) >= DRAG_THRESHOLD_PX && Math.abs(dx) > Math.abs(dy) * 0.9) {
           m.dragging = true;
           try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* ignore */ }
         }
         if (m.dragging) {
-          const overId = findOverId(e.clientX, e.clientY);
-          setDrag({ id, dx, overId });
+          setDrag({ id, dx, overId: findOverId(e.clientX, e.clientY) });
         }
       },
       onPointerUp: (e: PointerEvent<HTMLElement>) => {
@@ -69,7 +80,6 @@ export function useTouchReorder(
         if (!m || m.id !== id || m.pointerId !== e.pointerId) return;
         metaRef.current = null;
         if (m.dragging) {
-          suppressUntilRef.current = Date.now() + 260;
           const targetId = findOverId(e.clientX, e.clientY);
           setDrag(null);
           if (targetId !== null && targetId !== id) {
@@ -82,6 +92,8 @@ export function useTouchReorder(
               onReorder(next);
             }
           }
+        } else if (onTap) {
+          onTap(id);
         }
       },
       onPointerCancel: () => {
@@ -93,5 +105,5 @@ export function useTouchReorder(
     return { handlers, style, isDragging };
   };
 
-  return { bindItem, shouldSuppressClick, activeId: drag?.id ?? null };
+  return { bindItem, activeId: drag?.id ?? null };
 }

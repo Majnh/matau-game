@@ -85,7 +85,7 @@ export function BalatroPlayingCard({
   onDrop,
 }: BalatroPlayingCardProps) {
   const highContrast = useSoloStore((s) => s.prefs.highContrastCards);
-  const { elRef, hovered, onPointerEnter, onPointerMove, onPointerLeave, dismissHover, buildTiltStyle } = useHoverTilt();
+  const { elRef, hovered, onPointerEnter, onPointerMove, onPointerLeave, buildTiltStyle } = useHoverTilt(5.4, selected);
 
   const isStone = card.enhancement === "stone";
   const isNegative = card.edition === "negative";
@@ -124,7 +124,7 @@ export function BalatroPlayingCard({
       onDragOver={onDragOver}
       onDrop={onDrop}
       onClick={(e) => {
-        if (selected && showTooltipOnSelect) { dismissHover(); e.currentTarget.blur(); }
+        if (selected && showTooltipOnSelect) e.currentTarget.blur();
         onClick?.();
       }}
       onKeyDown={(e) => { if (onClick && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); onClick(); } }}
@@ -132,10 +132,10 @@ export function BalatroPlayingCard({
       onPointerMove={onPointerMove}
       onPointerLeave={onPointerLeave}
       style={{ ...buildTiltStyle(liftY, fanAngleDeg), animationDelay: `${-(card.id % 11) * 0.27}s` }}
-      className={`solo-idle-float relative select-none rounded-[6px] outline-none focus-visible:ring-2 focus-visible:ring-[#009dff] transition-transform duration-120 ease-out ${
+      className={`solo-idle-float solo-card-snap relative select-none rounded-[6px] outline-none focus-visible:ring-2 focus-visible:ring-[#009dff] ${
         SIZE_CLASSES[size]
       } ${hovered || (showTooltipOnSelect && selected) ? "z-[70]" : selected ? "z-30" : "z-10"} ${
-        selected ? "ring-2 ring-[#f3b958]" : ""
+        selected ? "solo-card-selected ring-2 ring-[#f3b958]" : ""
       } ${forced ? "ring-2 ring-[#FE5F55]" : ""} ${
         scoringHit ? "solo-score-hit z-40" : ""
       } ${shattered ? "solo-card-shatter" : ""} ${onClick ? "cursor-pointer" : ""}`}

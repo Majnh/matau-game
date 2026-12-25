@@ -106,13 +106,21 @@ export function BalatroTable({
 
   const toggleHandCard = (cardId: number) => {
     if (cardId === run.forcedCardId) return;
-    if (selectedIds.includes(cardId)) {
-      balatroSfx.playCardSnap(false);
-      setChosenIds(selectedIds.filter((id) => id !== cardId));
-    } else if (selectedIds.length < 5) {
-      balatroSfx.playCardSnap(true);
-      setChosenIds([...selectedIds, cardId]);
-    }
+    setChosenIds((prev) => {
+      const handIds = new Set(run.hand.map((c) => c.id));
+      const valid = prev.filter((id) => handIds.has(id));
+      const forced = run.forcedCardId !== undefined && handIds.has(run.forcedCardId) ? run.forcedCardId : undefined;
+      const cur = forced !== undefined && !valid.includes(forced) ? [forced, ...valid].slice(0, 5) : valid;
+      if (cur.includes(cardId)) {
+        balatroSfx.playCardSnap(false);
+        return cur.filter((id) => id !== cardId);
+      }
+      if (cur.length < 5) {
+        balatroSfx.playCardSnap(true);
+        return [...cur, cardId];
+      }
+      return cur;
+    });
   };
 
   const handStepName = run.lastScoreSteps.find((s) => s.sourceType === "hand")?.sourceId;

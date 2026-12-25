@@ -30,7 +30,7 @@ export function BalatroPackOrVoucherCard({
   actions?: AttachedTabAction[];
   onClick?: () => void;
 }) {
-  const { elRef, hovered, onPointerEnter, onPointerMove, onPointerLeave, dismissHover, buildTiltStyle } = useHoverTilt();
+  const { elRef, hovered, onPointerEnter, onPointerMove, onPointerLeave, buildTiltStyle } = useHoverTilt(5.4, selected);
 
   if (kind === "voucher" && voucher) {
     const desc = VOUCHER_DESCRIPTIONS[voucher.key]
@@ -42,16 +42,16 @@ export function BalatroPackOrVoucherCard({
         role="button"
         tabIndex={0}
         onClick={(e) => {
-          if (selected) { dismissHover(); e.currentTarget.blur(); }
+          if (selected) e.currentTarget.blur();
           onClick?.();
         }}
         onPointerEnter={onPointerEnter}
         onPointerMove={onPointerMove}
         onPointerLeave={onPointerLeave}
         style={buildTiltStyle(selected ? -8 : 0)}
-        className={`solo-idle-float solo-card-voucher relative h-[108px] w-[80px] lg:h-[132px] lg:w-[98px] cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-[#009dff] transition-transform duration-120 ease-out ${
-          hovered || selected ? "z-[70]" : "z-10"
-        }`}
+        className={`solo-idle-float solo-card-snap solo-card-voucher relative h-[108px] w-[80px] lg:h-[132px] lg:w-[98px] cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-[#009dff] ${
+          selected ? "solo-card-selected" : ""
+        } ${hovered || selected ? "z-[70]" : "z-10"}`}
       >
         <div className="absolute -top-6 left-1/2 -translate-x-1/2 rounded border border-[#f3b958] bg-[#182022] px-2 py-0.2 text-xs font-bold text-[#f3b958]">
           ${voucher.cost}
@@ -102,16 +102,16 @@ export function BalatroPackOrVoucherCard({
       role="button"
       tabIndex={0}
       onClick={(e) => {
-        if (selected) { dismissHover(); e.currentTarget.blur(); }
+        if (selected) e.currentTarget.blur();
         onClick?.();
       }}
       onPointerEnter={onPointerEnter}
       onPointerMove={onPointerMove}
       onPointerLeave={onPointerLeave}
       style={buildTiltStyle(selected ? -8 : 0)}
-      className={`solo-idle-float solo-card-pack relative h-[110px] w-[82px] lg:h-[134px] lg:w-[100px] cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-[#009dff] transition-transform duration-120 ease-out ${
-        hovered || selected ? "z-[70]" : "z-10"
-      }`}
+      className={`solo-idle-float solo-card-snap solo-card-pack relative h-[110px] w-[82px] lg:h-[134px] lg:w-[100px] cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-[#009dff] ${
+        selected ? "solo-card-selected" : ""
+      } ${hovered || selected ? "z-[70]" : "z-10"}`}
     >
       <div className="absolute -top-6 left-1/2 -translate-x-1/2 rounded border border-[#f3b958] bg-[#182022] px-2 py-0.2 text-xs font-bold text-[#f3b958]">
         ${pack.cost}

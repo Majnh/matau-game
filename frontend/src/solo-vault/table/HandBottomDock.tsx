@@ -1,4 +1,3 @@
-import { useState } from "react";
 import type { ScoreStepEvent, SoloCommand, SoloRunView } from "../../contracts/solo";
 import { balatroSfx } from "../audio/balatroSfx";
 import { BalatroPlayingCard } from "../cards/BalatroPlayingCard";
@@ -40,14 +39,14 @@ export function HandBottomDock({
   onSendCommand,
   onOpenDeckPeek,
 }: HandBottomDockProps) {
-  const [dragCardId, setDragCardId] = useState<number | null>(null);
   const { isMobileLandscape } = useMobileViewport();
   const handIds = run.hand.map((c) => c.id);
-  const touchDrag = useTouchReorder(
+  const pointerReorder = useTouchReorder(
     "hand",
     handIds,
     (ids) => void onSendCommand({ type: "reorderHand", ids }),
-    busy
+    busy,
+    onToggleHandCard
   );
   const overlapPx = isMobileLandscape
     ? run.hand.length <= 7 ? -4 : run.hand.length <= 9 ? -12 : -20
@@ -65,18 +64,22 @@ export function HandBottomDock({
               const archY = Math.abs(delta) * Math.abs(delta) * (isMobileLandscape ? 0.65 : 1.15);
               const isSel = selectedIds.includes(card.id);
               const isHeldHit = activeStep?.sourceType === "held_card" && activeStep.sourceId === card.id;
-              const dragBind = touchDrag.bindItem(card.id);
+              const dragBind = pointerReorder.bindItem(card.id);
 
               return (
                 <div
                   key={card.id}
+                  role="button"
+                  tabIndex={0}
+                  aria-pressed={isSel}
                   {...dragBind.handlers}
+                  onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onToggleHandCard(card.id); } }}
                   style={{
                     marginLeft: idx === 0 ? 0 : overlapPx,
                     touchAction: "none",
                     ...dragBind.style,
                   }}
-                  className={isSel ? "relative z-30" : "relative"}
+                  className={`cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#009dff] rounded-[6px] ${isSel ? "relative z-30" : "relative"}`}
                 >
                   <BalatroPlayingCard
                     card={card}
@@ -89,22 +92,6 @@ export function HandBottomDock({
                     fanAngleDeg={angle}
                     fanOffsetY={archY}
                     popBadge={isHeldHit && activeStep ? { text: activeStep.badgeText, color: BADGE_COLORS[activeStep.badgeKind] } : null}
-                    draggable
-                    onClick={() => { if (!touchDrag.shouldSuppressClick()) onToggleHandCard(card.id); }}
-                    onDragStart={() => setDragCardId(card.id)}
-                    onDragOver={(e) => e.preventDefault()}
-                    onDrop={() => {
-                      if (dragCardId === null || dragCardId === card.id) return;
-                      const ids = run.hand.map((c) => c.id);
-                      const from = ids.indexOf(dragCardId);
-                      const to = ids.indexOf(card.id);
-                      if (from >= 0 && to >= 0) {
-                        ids.splice(from, 1);
-                        ids.splice(to, 0, dragCardId);
-                        void onSendCommand({ type: "reorderHand", ids });
-                      }
-                      setDragCardId(null);
-                    }}
                   />
                 </div>
               );

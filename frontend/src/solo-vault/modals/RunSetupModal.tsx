@@ -64,8 +64,7 @@ export function RunSetupModal({
   const deckWins = p.wins[deckIdx] ?? [];
   const highestWonStake = deckWins.length ? Math.max(...deckWins) : -1;
   const stakeUnlocked = (sIdx: number) => master || sIdx === 0 || deckWins.includes(sIdx - 1);
-  const decksWonCount = p.wins.filter((w) => w.length > 0).length;
-  const challengesUnlocked = master || decksWonCount >= 5;
+  const challengesUnlocked = true;
 
   const cycleDeck = (dir: -1 | 1) => {
     balatroSfx.playCardSnap(true);
@@ -127,22 +126,24 @@ export function RunSetupModal({
           </div>
         ) : runTab === "challenges" ? (
           <div className="my-4">
-            {!challengesUnlocked ? (
-              <div className="solo-inset p-4 text-center text-sm text-amber-200">
-                🔒 {vi ? `Thắng bằng ít nhất 5 Deck khác nhau để mở Challenges (${decksWonCount}/5)` : `Win a run with at least 5 different decks to unlock Challenges (${decksWonCount}/5)`}
+            <div className="solo-inset p-3.5">
+              <div className="flex items-center justify-between gap-2 text-xs text-slate-300">
+                <label className="uppercase">{vi ? "Chọn Thử Thách (20 kịch bản gốc)" : "Select Challenge (1-20)"}</label>
+                <span className="font-bold text-[#f3b958]">{p.challenges.length}/20</span>
               </div>
-            ) : (
-              <div className="solo-inset p-3.5">
-                <label className="block text-xs uppercase text-slate-300">{vi ? "Chọn Thử Thách (20 kịch bản gốc)" : "Select Challenge (1-20)"}</label>
-                <select value={challengeIdx} onChange={(e) => setChallengeIdx(Number(e.target.value))} className="mt-1.5 w-full rounded border border-[#5f7377] bg-[#222c2e] p-2 text-base font-bold text-white">
-                  {catalog.challenges.map((cName, idx) => {
-                    const open = master || idx < 5 + p.challenges.length;
-                    return <option key={cName} value={idx} disabled={!open}>#{idx + 1} {cName} {p.challenges.includes(idx) ? "✓" : !open ? "🔒" : ""}</option>;
-                  })}
-                </select>
-                <p className="mt-2 text-sm">{challengeText[challengeIdx]![lang]}</p>
-              </div>
-            )}
+              <select value={challengeIdx} onChange={(e) => setChallengeIdx(Number(e.target.value))} className="mt-1.5 w-full rounded border border-[#5f7377] bg-[#222c2e] p-2 text-base font-bold text-white">
+                {catalog.challenges.map((cName, idx) => {
+                  const open = master || idx < 5 + p.challenges.length;
+                  return <option key={cName} value={idx} disabled={!open}>#{idx + 1} {cName} {p.challenges.includes(idx) ? "✓" : !open ? "🔒" : ""}</option>;
+                })}
+              </select>
+              <p className="mt-2 text-sm">{challengeText[challengeIdx]![lang]}</p>
+              {!master && (
+                <p className="mt-1.5 text-[11px] text-slate-400">
+                  {vi ? "5 thử thách đầu đã mở sẵn — hoàn thành thử thách để mở tiếp các mức sau." : "First 5 challenges are open — complete challenges to unlock the rest."}
+                </p>
+              )}
+            </div>
           </div>
         ) : (
           <div className="my-3.5 space-y-3">

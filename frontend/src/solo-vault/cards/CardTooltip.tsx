@@ -183,6 +183,7 @@ export function CardActionTabs({
         <button
           key={act.label}
           type="button"
+          data-solo-action-btn="1"
           disabled={act.disabled}
           onClick={() => {
             balatroSfx.playButtonThock();

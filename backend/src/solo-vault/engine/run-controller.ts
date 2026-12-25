@@ -20,7 +20,7 @@ export function create(a:Extract<SoloCommand,{type:"startRun"}>,p:SoloProfile,ad
   const master=admin&&!!a.master;
   legal(master||!a.master&&a.ante===undefined&&a.bossKey===undefined);
   const challenge=a.challengeId!==undefined;
-  if(challenge)legal(challenges[a.challengeId!]&&!a.seed&&(master||p.wins.filter(w=>w.length).length>=5&&a.challengeId!<5+p.challenges.length));
+  if(challenge)legal(challenges[a.challengeId!]&&!a.seed&&(master||a.challengeId!<5+p.challenges.length));
   const i=decks.findIndex(d=>d.key===(challenge?"red":a.deckKey??"red"));
   const stake=stakes.findIndex(s=>s.key===(challenge?"white":a.stakeKey??"white"));
   legal(i>=0&&stake>=0&&(master||p.decks.includes(i)&&(!stake||p.wins[i]!.includes(stake-1))));

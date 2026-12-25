@@ -1,4 +1,3 @@
-import { useState } from "react";
 import type { SoloCommand, SoloProfile, SoloRunView } from "../../contracts/solo";
 import { balatroSfx } from "../audio/balatroSfx";
 import { BalatroConsumableCard } from "../cards/BalatroConsumableCard";
@@ -46,9 +45,8 @@ export function PackOpeningOverlay({
   const activeKey = useCardInspect((s) => s.activeKey);
   const toggleInspect = useCardInspect((s) => s.toggle);
   const clearInspect = useCardInspect((s) => s.clear);
-  const [dragCardId, setDragCardId] = useState<number | null>(null);
   const { isMobileLandscape } = useMobileViewport();
-  const touchDrag = useTouchReorder("pack-hand", run.hand.map((c) => c.id), onReorderHand, busy);
+  const pointerReorder = useTouchReorder("pack-hand", run.hand.map((c) => c.id), onReorderHand, busy, onToggleHandCard);
   const overlapPx = isMobileLandscape ? (run.hand.length <= 7 ? -6 : -16) : 0;
   const pack = run.activePack!;
   const vi = lang === "vi";
@@ -83,9 +81,18 @@ export function PackOpeningOverlay({
               const angle = delta * (isMobileLandscape ? 1.2 : 2.1);
               const archY = Math.abs(delta) * Math.abs(delta) * (isMobileLandscape ? 0.6 : 1.3);
               const isSelected = selectedHandIds.includes(card.id);
-              const dragBind = touchDrag.bindItem(card.id);
+              const dragBind = pointerReorder.bindItem(card.id);
               return (
-                <div key={card.id} {...dragBind.handlers} style={{ marginLeft: idx === 0 ? 0 : overlapPx, touchAction: "none", ...dragBind.style }} className={isSelected ? "relative z-30" : "relative"}>
+                <div
+                  key={card.id}
+                  role="button"
+                  tabIndex={0}
+                  aria-pressed={isSelected}
+                  {...dragBind.handlers}
+                  onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onToggleHandCard(card.id); } }}
+                  style={{ marginLeft: idx === 0 ? 0 : overlapPx, touchAction: "none", ...dragBind.style }}
+                  className={`cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#009dff] rounded-[6px] ${isSelected ? "relative z-30" : "relative"}`}
+                >
                   <BalatroPlayingCard
                     card={card}
                     deckKey={run.deckKey}
@@ -94,22 +101,6 @@ export function PackOpeningOverlay({
                     selected={isSelected}
                     fanAngleDeg={angle}
                     fanOffsetY={archY}
-                    draggable
-                    onClick={() => { if (!touchDrag.shouldSuppressClick()) onToggleHandCard(card.id); }}
-                    onDragStart={() => setDragCardId(card.id)}
-                    onDragOver={(e) => e.preventDefault()}
-                    onDrop={() => {
-                      if (dragCardId === null || dragCardId === card.id) return;
-                      const ids = run.hand.map((c) => c.id);
-                      const from = ids.indexOf(dragCardId);
-                      const to = ids.indexOf(card.id);
-                      if (from >= 0 && to >= 0) {
-                        ids.splice(from, 1);
-                        ids.splice(to, 0, dragCardId);
-                        onReorderHand(ids);
-                      }
-                      setDragCardId(null);
-                    }}
                   />
                 </div>
               );

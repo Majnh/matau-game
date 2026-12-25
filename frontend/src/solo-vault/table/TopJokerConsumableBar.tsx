@@ -38,16 +38,21 @@ export function TopJokerConsumableBar({
   const activeKey = useCardInspect((s) => s.activeKey);
   const toggleInspect = useCardInspect((s) => s.toggle);
   const clearInspect = useCardInspect((s) => s.clear);
-  const [dragJokerId, setDragJokerId] = useState<number | null>(null);
   const [hoverTagIdx, setHoverTagIdx] = useState<number | null>(null);
   const vi = lang === "vi";
   const canInteract = ["BLIND_SELECT", "PLAYING_ROUND", "SHOP", "PACK_OPEN"].includes(run.phase);
   const { isMobileLandscape } = useMobileViewport();
-  const jokerTouch = useTouchReorder(
+  const toggleJokerTap = (jokerId: number) => {
+    const key = `top-j-${jokerId}`;
+    balatroSfx.playCardSnap(activeKey !== key);
+    toggleInspect(key);
+  };
+  const jokerPointer = useTouchReorder(
     "jokers",
     run.jokers.map((j) => j.id),
     (ids) => void onDispatch({ type: "reorderJokers", ids }),
-    busy || !canInteract
+    busy || !canInteract,
+    toggleJokerTap
   );
   const jokerOverlap = isMobileLandscape && run.jokers.length > 5 ? -14 : 0;
   const consOverlap = isMobileLandscape && run.consumables.length > 2 ? -12 : 0;
@@ -69,7 +74,7 @@ export function TopJokerConsumableBar({
               const key = `top-j-${j.id}`;
               const isSel = activeKey === key;
               const isHit = activeStep?.sourceType === "joker" && (activeStep.sourceId === j.id || activeStep.copiedByJokerId === j.id);
-              const dragBind = jokerTouch.bindItem(j.id, j.pinned);
+              const dragBind = jokerPointer.bindItem(j.id, j.pinned);
               const actions: AttachedTabAction[] = [];
               if (isSel && canInteract) {
                 if (idx > 0 && !run.jokers[idx-1]?.pinned) actions.push({ label: "◀", color: "slate", disabled: busy, onClick: () => swapJoker(idx, -1) });
@@ -87,10 +92,13 @@ export function TopJokerConsumableBar({
               return (
                 <div
                   key={j.id}
+                  role="button"
+                  tabIndex={0}
                   data-solo-inspect-keep="1"
                   {...dragBind.handlers}
+                  onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleJokerTap(j.id); } }}
                   style={{ marginLeft: idx === 0 ? 0 : jokerOverlap, touchAction: "none", ...dragBind.style }}
-                  className={isSel ? "relative z-40" : "relative"}
+                  className={`cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#009dff] rounded-[6px] ${isSel ? "relative z-40" : "relative"}`}
                 >
                   <BalatroJokerCard
                     joker={j}
@@ -102,22 +110,6 @@ export function TopJokerConsumableBar({
                     actions={actions}
                     actionSide="bottom"
                     tooltipPlacement="bottom"
-                    draggable={canInteract && !j.pinned}
-                    onClick={() => { if (!jokerTouch.shouldSuppressClick()) { balatroSfx.playCardSnap(!isSel); toggleInspect(key); } }}
-                    onDragStart={() => setDragJokerId(j.id)}
-                    onDragOver={(e) => e.preventDefault()}
-                    onDrop={() => {
-                      if (j.pinned || dragJokerId === null || dragJokerId === j.id) return;
-                      const ids = run.jokers.map((x) => x.id);
-                      const from = ids.indexOf(dragJokerId);
-                      const to = ids.indexOf(j.id);
-                      if (from >= 0 && to >= 0) {
-                        ids.splice(from, 1);
-                        ids.splice(to, 0, dragJokerId);
-                        void onDispatch({ type: "reorderJokers", ids });
-                      }
-                      setDragJokerId(null);
-                    }}
                   />
                 </div>
               );

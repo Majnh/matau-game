@@ -4,13 +4,14 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Poin
  * Smooth 60fps GPU 3D tilt physics for Balatro cards:
  * - Strictly mouse-only (`pointerType === "mouse"`) so touch taps NEVER leave stuck hover/zoom.
  * - Updates CSS custom properties directly via rAF (zero React re-renders while moving pointer!).
- * - Supports `dismissHover()` so clicking a selected card closed immediately drops tilt & tooltip.
+ * - Auto-dismisses tilt & hover whenever `selected` transitions `true -> false`.
  */
-export function useHoverTilt(constrain = 5.4) {
+export function useHoverTilt(constrain = 5.4, selected = false) {
   const [hovered, setHovered] = useState(false);
   const elRef = useRef<HTMLDivElement | null>(null);
   const rafRef = useRef(0);
   const suppressedRef = useRef(false);
+  const prevSelectedRef = useRef(selected);
 
   const resetVars = useCallback(() => {
     if (rafRef.current) {
@@ -30,6 +31,15 @@ export function useHoverTilt(constrain = 5.4) {
   useEffect(() => () => {
     if (rafRef.current) cancelAnimationFrame(rafRef.current);
   }, []);
+
+  useEffect(() => {
+    if (prevSelectedRef.current && !selected) {
+      suppressedRef.current = true;
+      resetVars();
+      setHovered(false);
+    }
+    prevSelectedRef.current = selected;
+  }, [selected, resetVars]);
 
   const onPointerEnter = (e: PointerEvent<HTMLDivElement>) => {
     if (e.pointerType !== "mouse") return;
@@ -71,17 +81,11 @@ export function useHoverTilt(constrain = 5.4) {
     setHovered(false);
   };
 
-  const dismissHover = useCallback(() => {
-    suppressedRef.current = true;
-    resetVars();
-    setHovered(false);
-  }, [resetVars]);
-
   const buildTiltStyle = (liftPx = 0, baseRotateDeg = 0): CSSProperties => ({
     transform: hovered
       ? `translate3d(0, ${liftPx - 6}px, 0) perspective(94px) rotateX(var(--tilt-rx, 0deg)) rotateY(var(--tilt-ry, 0deg)) scale(1.07)`
       : `translate3d(0, ${liftPx}px, 0) rotate(${baseRotateDeg}deg)`,
-    willChange: hovered ? "transform" : undefined,
+    willChange: hovered || selected ? "transform" : undefined,
   });
 
   return {
@@ -90,7 +94,6 @@ export function useHoverTilt(constrain = 5.4) {
     onPointerEnter,
     onPointerMove,
     onPointerLeave,
-    dismissHover,
     buildTiltStyle,
   };
 }

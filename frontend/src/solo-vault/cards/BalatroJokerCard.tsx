@@ -60,7 +60,7 @@ export function BalatroJokerCard({
   onDragOver,
   onDrop,
 }: BalatroJokerCardProps) {
-  const { elRef, hovered, onPointerEnter, onPointerMove, onPointerLeave, dismissHover, buildTiltStyle } = useHoverTilt();
+  const { elRef, hovered, onPointerEnter, onPointerMove, onPointerLeave, buildTiltStyle } = useHoverTilt(5.4, selected);
 
   const run = useSoloStore(s => s.snapshot?.run);
   const isInstance = "id" in joker;
@@ -95,7 +95,7 @@ export function BalatroJokerCard({
       onDragOver={onDragOver}
       onDrop={onDrop}
       onClick={(e) => {
-        if (selected) { dismissHover(); e.currentTarget.blur(); }
+        if (selected) e.currentTarget.blur();
         onClick?.();
       }}
       onKeyDown={(e) => {
@@ -111,9 +111,9 @@ export function BalatroJokerCard({
         ...buildTiltStyle(selected ? -8 : 0),
         animationDelay: `${-((isInstance ? joker.id : joker.order) % 9) * 0.33}s`,
       }}
-      className={`solo-idle-float relative flex items-center justify-center select-none outline-none focus-visible:ring-2 focus-visible:ring-[#009dff] transition-transform duration-120 ease-out ${
+      className={`solo-idle-float solo-card-snap relative flex items-center justify-center select-none outline-none focus-visible:ring-2 focus-visible:ring-[#009dff] ${
         SIZE_MAP[size]
-      } ${hovered || selected ? "z-[70]" : "z-10"} ${
+      } ${selected ? "solo-card-selected" : ""} ${hovered || selected ? "z-[70]" : "z-10"} ${
         scoringHit ? "solo-score-hit z-50" : ""
       } ${onClick ? "cursor-pointer" : ""}`}
     >
