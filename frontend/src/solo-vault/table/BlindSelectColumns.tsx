@@ -1,20 +1,11 @@
 import { useState } from "react";
-import type {
-  BlindSlot,
-  SoloCatalog,
-  SoloCommand,
-  SoloRunView,
-} from "../../contracts/solo";
+import type { BlindSlot, SoloCatalog, SoloCommand, SoloRunView } from "../../contracts/solo";
 import { balatroSfx } from "../audio/balatroSfx";
 import { CardTooltip } from "../cards/CardTooltip";
 import { chipSliceStyle } from "../cards/sprites";
+import { useCardInspect } from "../cards/useCardInspect";
 import { formatBalatroScore } from "../engine/handPreview";
-import {
-  BOSS_DESCRIPTIONS,
-  TAG_DESCRIPTIONS,
-  pickText,
-  type SoloLocale,
-} from "../i18n/solo-i18n";
+import { BOSS_DESCRIPTIONS, TAG_DESCRIPTIONS, pickText, type SoloLocale } from "../i18n/solo-i18n";
 
 interface BlindSelectColumnsProps {
   run: SoloRunView;
@@ -32,6 +23,8 @@ export function BlindSelectColumns({
   onDispatch,
 }: BlindSelectColumnsProps) {
   const [hoverTagSlot, setHoverTagSlot] = useState<BlindSlot | null>(null);
+  const activeKey = useCardInspect((s) => s.activeKey);
+  const toggleInspect = useCardInspect((s) => s.toggle);
   const vi = lang === "vi";
   const boss = catalog.bosses.find((b) => b.key === run.bossKey)!;
   const stake = catalog.stakes.find((s) => s.key === run.stakeKey)!;
@@ -44,8 +37,7 @@ export function BlindSelectColumns({
   const plasmaMult = run.deckKey === "plasma" ? 2 : 1;
 
   const canRerollBoss =
-    run.vouchers.includes("Retcon") ||
-    (run.vouchers.includes("Director's Cut") && run.money >= 10);
+    run.vouchers.includes("Retcon") || (run.vouchers.includes("Director's Cut") && run.money >= 10);
 
   const columns: {
     slot: BlindSlot;
@@ -95,7 +87,7 @@ export function BlindSelectColumns({
   ];
 
   return (
-    <div className="mx-auto grid w-full max-w-3xl grid-cols-1 sm:grid-cols-3 items-end gap-3.5 px-2 py-2">
+    <div className="solo-blind-grid mx-auto grid w-full max-w-3xl grid-cols-1 sm:grid-cols-3 items-end gap-3.5 px-2 py-2">
       {columns.map((col) => {
         const status = run.blindStatuses[col.slot];
         const isCurrent = status === "CURRENT";
@@ -108,7 +100,7 @@ export function BlindSelectColumns({
             style={{
               borderColor: isCurrent ? col.color : "#455458",
             }}
-            className={`relative flex flex-col items-center justify-between rounded-2xl border-3 bg-[#1e2729]/95 p-3.5 text-center shadow-[0_10px_22px_rgba(0,0,0,0.62)] transition-transform ${
+            className={`solo-blind-card relative flex flex-col items-center justify-between rounded-2xl border-3 bg-[#1e2729]/95 p-3.5 text-center shadow-[0_10px_22px_rgba(0,0,0,0.62)] transition-transform ${
               isCurrent ? "sm:-translate-y-4 ring-2 ring-white/25" : "opacity-82"
             }`}
           >
@@ -156,7 +148,7 @@ export function BlindSelectColumns({
             {/* Medallion Token */}
             <div
               style={{ backgroundColor: col.color }}
-              className="my-3 flex h-16 w-16 items-center justify-center rounded-full border-4 border-white/30 text-xs leading-tight font-black uppercase text-white shadow-inner"
+              className="solo-blind-medallion my-3 flex h-16 w-16 items-center justify-center rounded-full border-4 border-white/30 text-xs leading-tight font-black uppercase text-white shadow-inner"
             >
               {col.slot === "BOSS" ? "☠" : col.slot}
             </div>
@@ -190,12 +182,22 @@ export function BlindSelectColumns({
                 <div className="mb-1.5 text-xs font-bold text-slate-300">{vi ? "hoặc" : "or"}</div>
                 <div
                   className="relative flex items-center gap-2"
-                  onMouseEnter={() => setHoverTagSlot(col.slot)}
-                  onMouseLeave={() => setHoverTagSlot(null)}
+                  onPointerEnter={(e) => { if (e.pointerType === "mouse") setHoverTagSlot(col.slot); }}
+                  onPointerLeave={() => setHoverTagSlot(null)}
                 >
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border-2 border-white/40 bg-[#f0f4f5] text-xs font-black text-[#1d272b] shadow">
+                  <button
+                    type="button"
+                    data-solo-inspect-keep="1"
+                    aria-label={col.tag ? `${col.tag} Tag` : "Tag"}
+                    onClick={() => {
+                      const tagKey = `btag-${col.slot}`;
+                      balatroSfx.playCardSnap(activeKey !== tagKey);
+                      toggleInspect(tagKey);
+                    }}
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border-2 border-white/40 bg-[#f0f4f5] text-xs font-black text-[#1d272b] shadow cursor-pointer"
+                  >
                     🏷
-                  </div>
+                  </button>
                   <button
                     type="button"
                     disabled={!isCurrent || busy}
@@ -208,7 +210,7 @@ export function BlindSelectColumns({
                     Skip Blind
                   </button>
 
-                  {hoverTagSlot === col.slot && col.tag && (
+                  {(hoverTagSlot === col.slot || activeKey === `btag-${col.slot}`) && col.tag && (
                     <CardTooltip
                       lang={lang}
                       title={`${col.tag} Tag`}

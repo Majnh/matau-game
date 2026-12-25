@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { ScoreStepEvent, SoloCommand } from "../contracts/solo";
 import { balatroSfx } from "./audio/balatroSfx";
 import { BalatroPlayingCard } from "./cards/BalatroPlayingCard";
+import { useCardInspect, useCardInspectDismiss } from "./cards/useCardInspect";
 import { previewSelectedHand } from "./engine/handPreview";
 import { LeftScoreHud } from "./hud/LeftScoreHud";
 import { DeckPeekModal } from "./modals/DeckPeekModal";
@@ -44,29 +45,18 @@ export function BalatroTable({
   const [preReplayScore, setPreReplayScore] = useState<number | string | undefined>(undefined);
   const [activeStep, setActiveStep] = useState<ScoreStepEvent | undefined>(undefined);
   const [shatteredIds, setShatteredIds] = useState<number[]>([]);
+  useCardInspectDismiss(`${run.phase}-${run.round}-${run.activePack?.packType ?? ""}`);
 
   const selectedIds = useMemo(() => {
     const valid = run.hand.filter((c) => chosenIds.includes(c.id)).map((c) => c.id);
-    if (
-      run.forcedCardId !== undefined &&
-      run.hand.some((c) => c.id === run.forcedCardId) &&
-      !valid.includes(run.forcedCardId)
-    ) {
+    if (run.forcedCardId !== undefined && run.hand.some((c) => c.id === run.forcedCardId) && !valid.includes(run.forcedCardId)) {
       return [run.forcedCardId, ...valid].slice(0, 5);
     }
     return valid;
   }, [chosenIds, run.hand, run.forcedCardId]);
-
-  const selectedCards = useMemo(
-    () => run.hand.filter((c) => selectedIds.includes(c.id)),
-    [run.hand, selectedIds]
-  );
-
+  const selectedCards = useMemo(() => run.hand.filter((c) => selectedIds.includes(c.id)), [run.hand, selectedIds]);
   const flintActive = run.blindSlot === "BOSS" && !run.bossDisabled && run.bossKey === "flint";
-  const preview = useMemo(
-    () => previewSelectedHand(selectedCards, run.jokers, run.handLevels, flintActive),
-    [selectedCards, run.jokers, run.handLevels, flintActive]
-  );
+  const preview = useMemo(() => previewSelectedHand(selectedCards, run.jokers, run.handLevels, flintActive), [selectedCards, run.jokers, run.handLevels, flintActive]);
 
   useEffect(() => {
     if (!replaying) return;
@@ -134,7 +124,16 @@ export function BalatroTable({
   const stagePhase = replaying ? "PLAYING_ROUND" : run.phase;
 
   return (
-    <div className="relative flex min-h-screen flex-col lg:flex-row overflow-x-hidden">
+    <div
+      onContextMenu={(e) => {
+        if (chosenIds.length || useCardInspect.getState().activeKey) {
+          e.preventDefault();
+          setChosenIds([]);
+          useCardInspect.getState().clear();
+        }
+      }}
+      className="solo-table-shell relative flex min-h-screen flex-col lg:flex-row overflow-x-hidden"
+    >
       <LeftScoreHud
         run={run}
         catalog={catalog}
@@ -150,7 +149,7 @@ export function BalatroTable({
         onOpenNewRun={onOpenNewRunModal}
       />
 
-      <main className="relative flex flex-1 flex-col justify-between gap-2.5 lg:gap-3 p-2.5 sm:p-4 pb-4 lg:pb-5">
+      <main className="solo-main-board relative flex flex-1 flex-col justify-between gap-2.5 lg:gap-3 p-2.5 sm:p-4 pb-4 lg:pb-5">
         <TopJokerConsumableBar
           run={run}
           profile={snapshot.profile}
@@ -161,7 +160,7 @@ export function BalatroTable({
           onDispatch={sendCommand}
         />
 
-        <section className="relative flex flex-1 flex-col justify-center">
+        <section className="solo-stage-section relative flex flex-1 flex-col justify-center">
           {stagePhase === "BLIND_SELECT" && (
             <BlindSelectColumns run={run} catalog={catalog} lang={lang} busy={busy} onDispatch={sendCommand} />
           )}
@@ -185,7 +184,7 @@ export function BalatroTable({
           )}
 
           {stagePhase === "PLAYING_ROUND" && (
-            <div className="my-auto flex min-h-[140px] flex-col items-center justify-center gap-3">
+            <div className="my-auto flex min-h-[74px] sm:min-h-[140px] flex-col items-center justify-center gap-2 sm:gap-3">
               <BossWarningBanner
                 run={run}
                 catalog={catalog}
@@ -227,6 +226,7 @@ export function BalatroTable({
           selectedIds={selectedIds}
           activeStep={activeStep}
           onToggleHandCard={toggleHandCard}
+          onClearSelection={() => setChosenIds([])}
           onSendCommand={sendCommand}
           onOpenDeckPeek={() => setDeckPeekOpen(true)}
         />

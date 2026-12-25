@@ -96,7 +96,7 @@ export function CardTooltip({
   return (
     <div
       role="tooltip"
-      className={`pointer-events-none absolute z-[80] w-max max-w-[235px] min-w-[152px] ${posClass}`}
+      className={`solo-tooltip-wrap pointer-events-none absolute z-[80] w-max max-w-[235px] min-w-[152px] ${posClass}`}
     >
       <div className="solo-tooltip-box">
         {notDiscovered && (
@@ -104,7 +104,7 @@ export function CardTooltip({
             {lang==="vi"?"Chưa khám phá":"Not Discovered"}
           </div>
         )}
-        <div className="px-1.5 pb-1 text-base leading-tight font-bold text-white drop-shadow">
+        <div className="solo-tooltip-title px-1.5 pb-1 text-base leading-tight font-bold text-white drop-shadow">
           {title}
         </div>
         <div className="solo-tooltip-desc text-[13px] font-medium whitespace-normal">
@@ -175,6 +175,7 @@ export function CardActionTabs({
 
   return (
     <div
+      data-solo-inspect-keep="1"
       onClick={(e) => e.stopPropagation()}
       className={`absolute z-50 flex gap-1 ${pos}`}
     >

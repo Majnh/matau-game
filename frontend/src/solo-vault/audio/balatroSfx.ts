@@ -58,12 +58,19 @@ class BalatroAudioEngine {
     osc.stop(now + duration + 0.02);
   }
 
+  private haptic(ms: number) {
+    if (this.muted || typeof navigator === "undefined" || typeof navigator.vibrate !== "function") return;
+    try { navigator.vibrate(ms); } catch { /* ignore */ }
+  }
+
   playButtonThock() {
+    this.haptic(9);
     this.tone(215, 0.055, "triangle", 0.28, 98);
     this.tone(640, 0.024, "sine", 0.14, 340);
   }
 
   playCardSnap(selected: boolean) {
+    this.haptic(selected ? 7 : 4);
     if (selected) {
       this.tone(430, 0.05, "triangle", 0.22, 690);
     } else {
@@ -83,6 +90,7 @@ class BalatroAudioEngine {
   }
 
   playErrorBuzz() {
+    this.haptic(18);
     this.tone(145, 0.14, "sawtooth", 0.24, 110);
     this.tone(130, 0.16, "sawtooth", 0.22, 95, 0.08);
   }

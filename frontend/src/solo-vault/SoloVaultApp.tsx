@@ -5,6 +5,7 @@ import type { SoloLocale } from "./i18n/solo-i18n";
 import { CollectionModal } from "./modals/CollectionModal";
 import { UnlockAlertModal } from "./modals/EndRunOverlay";
 import { JIMBO_TUTORIAL_KEY, JimboTutorial } from "./modals/JimboTutorial";
+import { MobileRotatePrompt } from "./modals/MobileRotatePrompt";
 import { RunSetupModal } from "./modals/RunSetupModal";
 import { OptionsModal } from "./OptionsModal";
 import { BalatroCrtBackdrop, type SwirlMood } from "./shaders/BalatroCrtBackdrop";
@@ -15,6 +16,7 @@ import { SoloMenu } from "./SoloMenu";
 import { useSoloAccessCheck } from "./store/useSoloAccessCheck";
 import { useSoloStore } from "./store/soloStore";
 import "./vault.css";
+import "./vault-mobile.css";
 
 const isLegacySoloAdmin = /^\/solo\/admin\/?$/.test(window.location.pathname);
 if (isLegacySoloAdmin && typeof window !== "undefined") {
@@ -207,6 +209,8 @@ export default function SoloVaultApp() {
         lang={lang}
         onFinishOrSkip={handleFinishJimbo}
       />
+
+      {session && !isAdminRoute && screen === "GAME" && <MobileRotatePrompt lang={lang} />}
 
       <UnlockAlertModal
         alert={unlockAlerts[0]}

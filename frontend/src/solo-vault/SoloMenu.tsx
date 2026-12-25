@@ -45,7 +45,7 @@ export function SoloMenu({
   const vi = lang === "vi";
 
   return (
-    <main className="relative flex min-h-screen flex-col items-center justify-between px-4 py-6 text-white">
+    <main className="solo-menu-shell relative flex min-h-screen flex-col items-center justify-between px-4 py-6 text-white">
       <div className="my-auto flex flex-col items-center">
         <BalatroLogoHeader />
         {hasSavedRun && !playModalOpen && (

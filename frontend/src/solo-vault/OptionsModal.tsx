@@ -2,6 +2,7 @@ import { useState } from "react";
 import { balatroSfx } from "./audio/balatroSfx";
 import { ChangePassword } from "./ChangePassword";
 import type { SoloLocale } from "./i18n/solo-i18n";
+import { exitFullscreenMode, requestLandscapeFullscreen, useMobileViewport } from "./modals/MobileRotatePrompt";
 import { useSoloStore } from "./store/soloStore";
 
 interface OptionsModalProps {
@@ -30,6 +31,7 @@ export function OptionsModal({
   const signOut = useSoloStore((s) => s.signOut);
   const session = useSoloStore((s) => s.session);
   const busy = useSoloStore((s) => s.busy);
+  const { isTouch } = useMobileViewport();
   const [volumeDraft, setVolumeDraft] = useState<number | null>(null);
   const commitVolume = () => {
     if (volumeDraft !== null && volumeDraft !== prefs.volume) updatePrefs({ volume: volumeDraft });
@@ -148,6 +150,26 @@ export function OptionsModal({
               {prefs.crtEnabled ? "ON" : "OFF"}
             </button>
           </div>
+
+          {/* Mobile Fullscreen Landscape */}
+          {isTouch && (
+            <div className="solo-inset flex items-center justify-between p-3">
+              <div>
+                <div className="text-base font-bold text-slate-200">{vi ? "Chế độ Toàn màn hình Ngang" : "Fullscreen Landscape"}</div>
+                <div className="text-xs text-slate-400">{vi ? "Ẩn thanh địa chỉ & khóa xoay ngang (Android)" : "Hide browser bar & lock landscape"}</div>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  balatroSfx.playButtonThock();
+                  void (document.fullscreenElement ? exitFullscreenMode() : requestLandscapeFullscreen());
+                }}
+                className="solo-btn solo-btn-blue px-3.5 py-1.5 text-xs"
+              >
+                {document.fullscreenElement ? (vi ? "Thoát" : "Exit") : (vi ? "Bật" : "Enable")}
+              </button>
+            </div>
+          )}
 
           {/* SFX Volume */}
           <div className="solo-inset p-3">

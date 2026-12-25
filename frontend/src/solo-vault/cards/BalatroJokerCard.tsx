@@ -38,7 +38,7 @@ interface BalatroJokerCardProps {
 const SIZE_MAP = {
   sm: "w-[58px] h-[78px]",
   md: "w-[71px] h-[95px]",
-  lg: "w-[76px] h-[102px] sm:w-[90px] sm:h-[120px] lg:w-[106px] lg:h-[142px] xl:w-[116px] xl:h-[155px]",
+  lg: "solo-card-joker-lg w-[76px] h-[102px] sm:w-[90px] sm:h-[120px] lg:w-[106px] lg:h-[142px] xl:w-[116px] xl:h-[155px]",
 };
 
 export function BalatroJokerCard({
@@ -60,7 +60,7 @@ export function BalatroJokerCard({
   onDragOver,
   onDrop,
 }: BalatroJokerCardProps) {
-  const { hovered, onMouseMove, onMouseLeave, buildTiltStyle } = useHoverTilt();
+  const { elRef, hovered, onPointerEnter, onPointerMove, onPointerLeave, dismissHover, buildTiltStyle } = useHoverTilt();
 
   const run = useSoloStore(s => s.snapshot?.run);
   const isInstance = "id" in joker;
@@ -87,28 +87,33 @@ export function BalatroJokerCard({
 
   return (
     <div
+      ref={elRef}
       role={onClick ? "button" : undefined}
       tabIndex={onClick ? 0 : undefined}
       draggable={draggable}
       onDragStart={onDragStart}
       onDragOver={onDragOver}
       onDrop={onDrop}
-      onClick={onClick}
+      onClick={(e) => {
+        if (selected) { dismissHover(); e.currentTarget.blur(); }
+        onClick?.();
+      }}
       onKeyDown={(e) => {
         if (onClick && (e.key === "Enter" || e.key === " ")) {
           e.preventDefault();
           onClick();
         }
       }}
-      onMouseMove={onMouseMove}
-      onMouseLeave={onMouseLeave}
+      onPointerEnter={onPointerEnter}
+      onPointerMove={onPointerMove}
+      onPointerLeave={onPointerLeave}
       style={{
         ...buildTiltStyle(selected ? -8 : 0),
         animationDelay: `${-((isInstance ? joker.id : joker.order) % 9) * 0.33}s`,
       }}
-      className={`solo-idle-float relative flex items-center justify-center select-none transition-transform duration-100 ${
+      className={`solo-idle-float relative flex items-center justify-center select-none outline-none focus-visible:ring-2 focus-visible:ring-[#009dff] transition-transform duration-120 ease-out ${
         SIZE_MAP[size]
-      } ${hovered ? "z-[70]" : selected ? "z-30" : "z-10"} ${
+      } ${hovered || selected ? "z-[70]" : "z-10"} ${
         scoringHit ? "solo-score-hit z-50" : ""
       } ${onClick ? "cursor-pointer" : ""}`}
     >
@@ -217,8 +222,8 @@ export function BalatroJokerCard({
         )}
       </div>
 
-      {/* Authentic White Tooltip */}
-      {hovered && (
+      {/* Authentic White Tooltip (hover on desktop, tap-select on touch) */}
+      {(hovered || selected) && (
         <CardTooltip
           lang={lang}
           title={locked ? lang==="vi" ? "Joker bị khóa" : "Locked Joker" : faceDown ? "???" : joker.name}

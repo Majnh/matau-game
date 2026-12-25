@@ -1,51 +1,96 @@
-import { useState, type CSSProperties, type MouseEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 
 /**
- * Authentic hoverCard.js 3D tilt physics:
- * `perspective(94px) rotateX(calcX deg) rotateY(calcY deg)` scaled proportionally
- * to the rendered card element size, plus dynamic drop shadow & glare coordinates.
+ * Smooth 60fps GPU 3D tilt physics for Balatro cards:
+ * - Strictly mouse-only (`pointerType === "mouse"`) so touch taps NEVER leave stuck hover/zoom.
+ * - Updates CSS custom properties directly via rAF (zero React re-renders while moving pointer!).
+ * - Supports `dismissHover()` so clicking a selected card closed immediately drops tilt & tooltip.
  */
 export function useHoverTilt(constrain = 5.4) {
-  const [state, setState] = useState({
-    rx: 0,
-    ry: 0,
-    gx: 50,
-    gy: 50,
-    hovered: false,
-  });
+  const [hovered, setHovered] = useState(false);
+  const elRef = useRef<HTMLDivElement | null>(null);
+  const rafRef = useRef(0);
+  const suppressedRef = useRef(false);
 
-  const onMouseMove = (e: MouseEvent<HTMLElement>) => {
-    const box = e.currentTarget.getBoundingClientRect();
-    const w = Math.max(1, box.width);
-    const h = Math.max(1, box.height);
-    // Normalize pointer delta to 71x95 base grid so perspective(94px) matches hoverCard.js 1:1
-    const normX = ((e.clientX - box.left) / w - 0.5) * 71;
-    const normY = ((e.clientY - box.top) / h - 0.5) * 95;
-    const rx = -normY / constrain;
-    const ry = normX / constrain;
-    const gx = Math.round(((e.clientX - box.left) / w) * 100);
-    const gy = Math.round(((e.clientY - box.top) / h) * 100);
-    setState({ rx, ry, gx, gy, hovered: true });
+  const resetVars = useCallback(() => {
+    if (rafRef.current) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = 0;
+    }
+    const el = elRef.current;
+    if (!el) return;
+    el.style.setProperty("--tilt-rx", "0deg");
+    el.style.setProperty("--tilt-ry", "0deg");
+    el.style.setProperty("--glare-x", "50%");
+    el.style.setProperty("--glare-y", "50%");
+    el.style.setProperty("--soul-x", "0px");
+    el.style.setProperty("--soul-y", "-1.5px");
+  }, []);
+
+  useEffect(() => () => {
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+  }, []);
+
+  const onPointerEnter = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse") return;
+    suppressedRef.current = false;
+    setHovered(true);
   };
 
-  const onMouseLeave = () => {
-    setState({ rx: 0, ry: 0, gx: 50, gy: 50, hovered: false });
+  const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse" || suppressedRef.current) return;
+    if (!hovered) setHovered(true);
+    const el = e.currentTarget;
+    elRef.current = el;
+    const clientX = e.clientX;
+    const clientY = e.clientY;
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    rafRef.current = requestAnimationFrame(() => {
+      rafRef.current = 0;
+      const box = el.getBoundingClientRect();
+      const w = Math.max(1, box.width);
+      const h = Math.max(1, box.height);
+      const normX = ((clientX - box.left) / w - 0.5) * 71;
+      const normY = ((clientY - box.top) / h - 0.5) * 95;
+      const rx = -normY / constrain;
+      const ry = normX / constrain;
+      const gx = Math.round(((clientX - box.left) / w) * 100);
+      const gy = Math.round(((clientY - box.top) / h) * 100);
+      el.style.setProperty("--tilt-rx", `${(rx * 0.42).toFixed(2)}deg`);
+      el.style.setProperty("--tilt-ry", `${(ry * 0.42).toFixed(2)}deg`);
+      el.style.setProperty("--glare-x", `${gx}%`);
+      el.style.setProperty("--glare-y", `${gy}%`);
+      el.style.setProperty("--soul-x", `${(ry * 0.32).toFixed(2)}px`);
+      el.style.setProperty("--soul-y", `${(-rx * 0.32 - 2.5).toFixed(2)}px`);
+    });
   };
+
+  const onPointerLeave = () => {
+    suppressedRef.current = false;
+    resetVars();
+    setHovered(false);
+  };
+
+  const dismissHover = useCallback(() => {
+    suppressedRef.current = true;
+    resetVars();
+    setHovered(false);
+  }, [resetVars]);
 
   const buildTiltStyle = (liftPx = 0, baseRotateDeg = 0): CSSProperties => ({
-    transform: state.hovered
-      ? `translateY(${liftPx - 6}px) perspective(94px) rotateX(${(state.rx * 0.42).toFixed(2)}deg) rotateY(${(state.ry * 0.42).toFixed(2)}deg) scale(1.08)`
-      : `translateY(${liftPx}px) rotate(${baseRotateDeg}deg)`,
-    ["--glare-x" as string]: `${state.gx}%`,
-    ["--glare-y" as string]: `${state.gy}%`,
-    ["--soul-x" as string]: state.hovered ? `${(state.ry * 0.32).toFixed(2)}px` : "0px",
-    ["--soul-y" as string]: state.hovered ? `${(-state.rx * 0.32 - 2.5).toFixed(2)}px` : "-1.5px",
+    transform: hovered
+      ? `translate3d(0, ${liftPx - 6}px, 0) perspective(94px) rotateX(var(--tilt-rx, 0deg)) rotateY(var(--tilt-ry, 0deg)) scale(1.07)`
+      : `translate3d(0, ${liftPx}px, 0) rotate(${baseRotateDeg}deg)`,
+    willChange: hovered ? "transform" : undefined,
   });
 
   return {
-    hovered: state.hovered,
-    onMouseMove,
-    onMouseLeave,
+    elRef,
+    hovered,
+    onPointerEnter,
+    onPointerMove,
+    onPointerLeave,
+    dismissHover,
     buildTiltStyle,
   };
 }

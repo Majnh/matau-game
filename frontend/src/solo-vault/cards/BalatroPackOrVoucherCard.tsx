@@ -30,7 +30,7 @@ export function BalatroPackOrVoucherCard({
   actions?: AttachedTabAction[];
   onClick?: () => void;
 }) {
-  const { hovered, onMouseMove, onMouseLeave, buildTiltStyle } = useHoverTilt();
+  const { elRef, hovered, onPointerEnter, onPointerMove, onPointerLeave, dismissHover, buildTiltStyle } = useHoverTilt();
 
   if (kind === "voucher" && voucher) {
     const desc = VOUCHER_DESCRIPTIONS[voucher.key]
@@ -38,14 +38,19 @@ export function BalatroPackOrVoucherCard({
       : voucher.key;
     return (
       <div
+        ref={elRef}
         role="button"
         tabIndex={0}
-        onClick={onClick}
-        onMouseMove={onMouseMove}
-        onMouseLeave={onMouseLeave}
+        onClick={(e) => {
+          if (selected) { dismissHover(); e.currentTarget.blur(); }
+          onClick?.();
+        }}
+        onPointerEnter={onPointerEnter}
+        onPointerMove={onPointerMove}
+        onPointerLeave={onPointerLeave}
         style={buildTiltStyle(selected ? -8 : 0)}
-        className={`solo-idle-float relative h-[108px] w-[80px] lg:h-[132px] lg:w-[98px] cursor-pointer select-none ${
-          hovered ? "z-[70]" : selected ? "z-30" : "z-10"
+        className={`solo-idle-float solo-card-voucher relative h-[108px] w-[80px] lg:h-[132px] lg:w-[98px] cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-[#009dff] transition-transform duration-120 ease-out ${
+          hovered || selected ? "z-[70]" : "z-10"
         }`}
       >
         <div className="absolute -top-6 left-1/2 -translate-x-1/2 rounded border border-[#f3b958] bg-[#182022] px-2 py-0.2 text-xs font-bold text-[#f3b958]">
@@ -64,7 +69,7 @@ export function BalatroPackOrVoucherCard({
             {voucher.key}
           </span>
         </div>
-        {hovered && (
+        {(hovered || selected) && (
           <CardTooltip lang={lang}
             title={voucher.key}
             body={desc}
@@ -93,14 +98,19 @@ export function BalatroPackOrVoucherCard({
 
   return (
     <div
+      ref={elRef}
       role="button"
       tabIndex={0}
-      onClick={onClick}
-      onMouseMove={onMouseMove}
-      onMouseLeave={onMouseLeave}
+      onClick={(e) => {
+        if (selected) { dismissHover(); e.currentTarget.blur(); }
+        onClick?.();
+      }}
+      onPointerEnter={onPointerEnter}
+      onPointerMove={onPointerMove}
+      onPointerLeave={onPointerLeave}
       style={buildTiltStyle(selected ? -8 : 0)}
-      className={`solo-idle-float relative h-[110px] w-[82px] lg:h-[134px] lg:w-[100px] cursor-pointer select-none ${
-        hovered ? "z-[70]" : selected ? "z-30" : "z-10"
+      className={`solo-idle-float solo-card-pack relative h-[110px] w-[82px] lg:h-[134px] lg:w-[100px] cursor-pointer select-none outline-none focus-visible:ring-2 focus-visible:ring-[#009dff] transition-transform duration-120 ease-out ${
+        hovered || selected ? "z-[70]" : "z-10"
       }`}
     >
       <div className="absolute -top-6 left-1/2 -translate-x-1/2 rounded border border-[#f3b958] bg-[#182022] px-2 py-0.2 text-xs font-bold text-[#f3b958]">
@@ -121,7 +131,7 @@ export function BalatroPackOrVoucherCard({
         </div>
         <div className="h-1.5 w-full border-y border-white/30 bg-white/15" />
       </div>
-      {hovered && (
+      {(hovered || selected) && (
         <CardTooltip lang={lang}
           title={fullTitle}
           body={body}

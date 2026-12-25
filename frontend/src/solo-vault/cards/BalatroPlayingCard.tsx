@@ -4,14 +4,7 @@ import type { SoloLocale } from "../i18n/solo-i18n";
 import { useSoloStore } from "../store/soloStore";
 import { CardActionTabs, CardTooltip, type AttachedTabAction } from "./CardTooltip";
 import { PlayingCardFace } from "./PlayingCardFace";
-import {
-  DECK_BACK_POS,
-  EDITION_COL,
-  editionSliceStyle,
-  ENHANCEMENT_POS,
-  enhancerSliceStyle,
-  SEAL_POS,
-} from "./sprites";
+import { DECK_BACK_POS, EDITION_COL, editionSliceStyle, ENHANCEMENT_POS, enhancerSliceStyle, SEAL_POS } from "./sprites";
 import { useHoverTilt } from "./useHoverTilt";
 
 const SUIT_NAMES_EN = ["Hearts", "Clubs", "Diamonds", "Spades"] as const;
@@ -54,6 +47,7 @@ export interface BalatroPlayingCardProps {
   popBadge?: { text: string; color: string } | null;
   actions?: AttachedTabAction[];
   tooltipPlacement?: "top" | "bottom";
+  showTooltipOnSelect?: boolean;
   draggable?: boolean;
   onClick?: () => void;
   onDragStart?: (e: DragEvent<HTMLDivElement>) => void;
@@ -64,8 +58,8 @@ export interface BalatroPlayingCardProps {
 const SIZE_CLASSES = {
   xs: "w-[44px] h-[59px]",
   sm: "w-[58px] h-[78px]",
-  md: "w-[71px] h-[95px] lg:w-[86px] lg:h-[115px]",
-  lg: "w-[80px] h-[107px] sm:w-[94px] sm:h-[126px] lg:w-[112px] lg:h-[150px] xl:w-[126px] xl:h-[168px]",
+  md: "solo-card-playing-md w-[71px] h-[95px] lg:w-[86px] lg:h-[115px]",
+  lg: "solo-card-playing-lg w-[80px] h-[107px] sm:w-[94px] sm:h-[126px] lg:w-[112px] lg:h-[150px] xl:w-[126px] xl:h-[168px]",
 };
 
 export function BalatroPlayingCard({
@@ -83,6 +77,7 @@ export function BalatroPlayingCard({
   popBadge = null,
   actions,
   tooltipPlacement = "top",
+  showTooltipOnSelect = false,
   draggable,
   onClick,
   onDragStart,
@@ -90,7 +85,7 @@ export function BalatroPlayingCard({
   onDrop,
 }: BalatroPlayingCardProps) {
   const highContrast = useSoloStore((s) => s.prefs.highContrastCards);
-  const { hovered, onMouseMove, onMouseLeave, buildTiltStyle } = useHoverTilt();
+  const { elRef, hovered, onPointerEnter, onPointerMove, onPointerLeave, dismissHover, buildTiltStyle } = useHoverTilt();
 
   const isStone = card.enhancement === "stone";
   const isNegative = card.edition === "negative";
@@ -120,6 +115,7 @@ export function BalatroPlayingCard({
 
   return (
     <div
+      ref={elRef}
       role={onClick ? "button" : undefined}
       tabIndex={onClick ? 0 : undefined}
       aria-pressed={onClick ? selected : undefined}
@@ -127,14 +123,18 @@ export function BalatroPlayingCard({
       onDragStart={onDragStart}
       onDragOver={onDragOver}
       onDrop={onDrop}
-      onClick={onClick}
+      onClick={(e) => {
+        if (selected && showTooltipOnSelect) { dismissHover(); e.currentTarget.blur(); }
+        onClick?.();
+      }}
       onKeyDown={(e) => { if (onClick && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); onClick(); } }}
-      onMouseMove={onMouseMove}
-      onMouseLeave={onMouseLeave}
+      onPointerEnter={onPointerEnter}
+      onPointerMove={onPointerMove}
+      onPointerLeave={onPointerLeave}
       style={{ ...buildTiltStyle(liftY, fanAngleDeg), animationDelay: `${-(card.id % 11) * 0.27}s` }}
-      className={`solo-idle-float relative select-none rounded-[6px] transition-transform duration-100 ${
+      className={`solo-idle-float relative select-none rounded-[6px] outline-none focus-visible:ring-2 focus-visible:ring-[#009dff] transition-transform duration-120 ease-out ${
         SIZE_CLASSES[size]
-      } ${hovered ? "z-[70]" : selected ? "z-30" : "z-10"} ${
+      } ${hovered || (showTooltipOnSelect && selected) ? "z-[70]" : selected ? "z-30" : "z-10"} ${
         selected ? "ring-2 ring-[#f3b958]" : ""
       } ${forced ? "ring-2 ring-[#FE5F55]" : ""} ${
         scoringHit ? "solo-score-hit z-40" : ""
@@ -227,8 +227,8 @@ export function BalatroPlayingCard({
         )}
       </div>
 
-      {/* Hover White Tooltip directly ABOVE card (Ref 08, 10, 11, 13) */}
-      {hovered && size !== "xs" && (
+      {/* Hover White Tooltip directly ABOVE card (also on tap-select for shop/pack cards) */}
+      {(hovered || (showTooltipOnSelect && selected)) && size !== "xs" && (
         <CardTooltip
           lang={lang}
           title={title}

@@ -3,7 +3,9 @@ import type { ScoreStepEvent, SoloCommand, SoloRunView } from "../../contracts/s
 import { balatroSfx } from "../audio/balatroSfx";
 import { BalatroPlayingCard } from "../cards/BalatroPlayingCard";
 import { DECK_BACK_POS, enhancerSliceStyle } from "../cards/sprites";
+import { useTouchReorder } from "../cards/useTouchReorder";
 import type { SoloLocale } from "../i18n/solo-i18n";
+import { useMobileViewport } from "../modals/MobileRotatePrompt";
 
 const BADGE_COLORS: Record<ScoreStepEvent["badgeKind"], string> = {
   chips: "#009dff", mult: "#FE5F55", xmult: "#FE5F55", money: "#d99b1e",
@@ -18,6 +20,7 @@ interface HandBottomDockProps {
   selectedIds: number[];
   activeStep?: ScoreStepEvent;
   onToggleHandCard: (id: number) => void;
+  onClearSelection?: () => void;
   onSendCommand: (cmd: SoloCommand) => Promise<boolean>;
   onOpenDeckPeek: () => void;
 }
@@ -33,73 +36,96 @@ export function HandBottomDock({
   selectedIds,
   activeStep,
   onToggleHandCard,
+  onClearSelection,
   onSendCommand,
   onOpenDeckPeek,
 }: HandBottomDockProps) {
   const [dragCardId, setDragCardId] = useState<number | null>(null);
+  const { isMobileLandscape } = useMobileViewport();
+  const handIds = run.hand.map((c) => c.id);
+  const touchDrag = useTouchReorder(
+    "hand",
+    handIds,
+    (ids) => void onSendCommand({ type: "reorderHand", ids }),
+    busy
+  );
+  const overlapPx = isMobileLandscape
+    ? run.hand.length <= 7 ? -4 : run.hand.length <= 9 ? -12 : -20
+    : 0;
 
   return (
-    <footer className="relative flex flex-col items-center justify-end pt-1 sm:pt-2 sm:pr-28 lg:pr-32">
+    <footer className="solo-hand-dock relative flex flex-col items-center justify-end pt-1 sm:pt-2 sm:pr-28 lg:pr-32">
       {run.phase === "PLAYING_ROUND" && (
         <>
-          <div className="flex flex-wrap items-end justify-center gap-0.5 sm:gap-1.5 lg:gap-2 pt-3 sm:pt-5">
+          <div className="solo-hand-fan flex flex-wrap items-end justify-center gap-0.5 sm:gap-1.5 lg:gap-2 pt-3 sm:pt-5">
             {run.hand.map((card, idx) => {
               const mid = (run.hand.length - 1) / 2;
               const delta = idx - mid;
-              const angle = delta * 1.9;
-              const archY = Math.abs(delta) * Math.abs(delta) * 1.15;
+              const angle = delta * (isMobileLandscape ? 1.25 : 1.9);
+              const archY = Math.abs(delta) * Math.abs(delta) * (isMobileLandscape ? 0.65 : 1.15);
               const isSel = selectedIds.includes(card.id);
               const isHeldHit = activeStep?.sourceType === "held_card" && activeStep.sourceId === card.id;
+              const dragBind = touchDrag.bindItem(card.id);
 
               return (
-                <BalatroPlayingCard
+                <div
                   key={card.id}
-                  card={card}
-                  deckKey={run.deckKey}
-                  lang={lang}
-                  size="lg"
-                  selected={isSel}
-                  forced={run.forcedCardId === card.id}
-                  scoringHit={isHeldHit}
-                  fanAngleDeg={angle}
-                  fanOffsetY={archY}
-                  popBadge={isHeldHit && activeStep ? { text: activeStep.badgeText, color: BADGE_COLORS[activeStep.badgeKind] } : null}
-                  draggable
-                  onClick={() => onToggleHandCard(card.id)}
-                  onDragStart={() => setDragCardId(card.id)}
-                  onDragOver={(e) => e.preventDefault()}
-                  onDrop={() => {
-                    if (dragCardId === null || dragCardId === card.id) return;
-                    const ids = run.hand.map((c) => c.id);
-                    const from = ids.indexOf(dragCardId);
-                    const to = ids.indexOf(card.id);
-                    if (from >= 0 && to >= 0) {
-                      ids.splice(from, 1);
-                      ids.splice(to, 0, dragCardId);
-                      void onSendCommand({ type: "reorderHand", ids });
-                    }
-                    setDragCardId(null);
+                  {...dragBind.handlers}
+                  style={{
+                    marginLeft: idx === 0 ? 0 : overlapPx,
+                    touchAction: "none",
+                    ...dragBind.style,
                   }}
-                />
+                  className={isSel ? "relative z-30" : "relative"}
+                >
+                  <BalatroPlayingCard
+                    card={card}
+                    deckKey={run.deckKey}
+                    lang={lang}
+                    size="lg"
+                    selected={isSel}
+                    forced={run.forcedCardId === card.id}
+                    scoringHit={isHeldHit}
+                    fanAngleDeg={angle}
+                    fanOffsetY={archY}
+                    popBadge={isHeldHit && activeStep ? { text: activeStep.badgeText, color: BADGE_COLORS[activeStep.badgeKind] } : null}
+                    draggable
+                    onClick={() => { if (!touchDrag.shouldSuppressClick()) onToggleHandCard(card.id); }}
+                    onDragStart={() => setDragCardId(card.id)}
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={() => {
+                      if (dragCardId === null || dragCardId === card.id) return;
+                      const ids = run.hand.map((c) => c.id);
+                      const from = ids.indexOf(dragCardId);
+                      const to = ids.indexOf(card.id);
+                      if (from >= 0 && to >= 0) {
+                        ids.splice(from, 1);
+                        ids.splice(to, 0, dragCardId);
+                        void onSendCommand({ type: "reorderHand", ids });
+                      }
+                      setDragCardId(null);
+                    }}
+                  />
+                </div>
               );
             })}
           </div>
 
-          <div className="mt-1.5 text-xs font-bold text-white/85">
+          <div className="solo-top-count mt-1.5 text-xs font-bold text-white/85">
             {run.hand.length}/{run.handSize}
           </div>
 
-          <div className="mt-2.5 flex w-full sm:w-auto flex-wrap items-stretch justify-center gap-1.5 sm:gap-3 pr-14 sm:pr-0">
+          <div className="solo-hand-controls mt-2.5 flex w-full sm:w-auto flex-wrap items-stretch justify-center gap-1.5 sm:gap-3 pr-14 sm:pr-0">
             <button
               type="button"
               disabled={busy || selectedIds.length === 0 || run.handsLeft <= 0}
               onClick={() => void onSendCommand({ type: "playHand", ids: selectedIds })}
-              className="solo-btn solo-btn-blue min-w-22 sm:min-w-36 lg:min-w-44 px-3 sm:px-6 py-2 sm:py-3 text-sm sm:text-lg lg:text-xl"
+              className="solo-btn solo-btn-blue solo-hand-play-btn min-w-22 sm:min-w-36 lg:min-w-44 px-3 sm:px-6 py-2 sm:py-3 text-sm sm:text-lg lg:text-xl"
             >
               Play Hand
             </button>
 
-            <div className="solo-panel flex flex-col items-center justify-center px-2 py-1 sm:px-3.5 sm:py-2">
+            <div className="solo-panel solo-hand-sort-box flex flex-col items-center justify-center px-2 py-1 sm:px-3.5 sm:py-2">
               <span className="mb-0.5 sm:mb-1 text-[10px] sm:text-xs leading-none font-bold text-slate-200">Sort Hand</span>
               <div className="flex gap-1 sm:gap-2">
                 <button
@@ -118,6 +144,16 @@ export function HandBottomDock({
                 >
                   Suit
                 </button>
+                {onClearSelection && selectedIds.length > 0 && (
+                  <button
+                    type="button"
+                    title={lang === "vi" ? "Bỏ chọn tất cả" : "Clear selection"}
+                    onClick={() => { balatroSfx.playCardSnap(false); onClearSelection(); }}
+                    className="solo-btn solo-btn-slate px-1.5 sm:px-2.5 py-0.5 sm:py-1 text-[11px] sm:text-sm"
+                  >
+                    ✕
+                  </button>
+                )}
               </div>
             </div>
 
@@ -125,7 +161,7 @@ export function HandBottomDock({
               type="button"
               disabled={busy || selectedIds.length === 0 || run.discardsLeft <= 0}
               onClick={() => void onSendCommand({ type: "discardHand", ids: selectedIds })}
-              className="solo-btn solo-btn-red min-w-20 sm:min-w-36 lg:min-w-44 px-3 sm:px-6 py-2 sm:py-3 text-sm sm:text-lg lg:text-xl"
+              className="solo-btn solo-btn-red solo-hand-discard-btn min-w-20 sm:min-w-36 lg:min-w-44 px-3 sm:px-6 py-2 sm:py-3 text-sm sm:text-lg lg:text-xl"
             >
               Discard
             </button>
@@ -138,9 +174,9 @@ export function HandBottomDock({
         type="button"
         title={lang === "vi" ? "Soi nọc bài (Còn lại / Cả bộ)" : "Peek Deck (Remaining / Full Deck)"}
         onClick={() => { balatroSfx.playCardSnap(true); onOpenDeckPeek(); }}
-        className="group absolute bottom-0 right-0.5 sm:right-2 flex flex-col items-center cursor-pointer"
+        className="solo-deck-pile group absolute bottom-0 right-0.5 sm:right-2 flex flex-col items-center cursor-pointer"
       >
-        <div className="relative h-[60px] w-[45px] sm:h-[98px] sm:w-[73px] lg:h-[132px] lg:w-[98px] transition-transform group-hover:-translate-y-1.5">
+        <div className="solo-deck-pile-card relative h-[60px] w-[45px] sm:h-[98px] sm:w-[73px] lg:h-[132px] lg:w-[98px] transition-transform group-hover:-translate-y-1.5">
           <div className="absolute left-1 top-1 h-full w-full rounded-[5px] opacity-65" style={enhancerSliceStyle(DECK_BACK_POS[run.deckKey] ?? [0, 0])} />
           <div className="relative h-full w-full rounded-[5px] shadow-[0_8px_16px_rgba(0,0,0,0.75)] ring-1 ring-white/25" style={enhancerSliceStyle(DECK_BACK_POS[run.deckKey] ?? [0, 0])} />
         </div>

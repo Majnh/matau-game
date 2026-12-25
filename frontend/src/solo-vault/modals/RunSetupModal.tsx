@@ -113,7 +113,7 @@ export function RunSetupModal({
       className="fixed inset-0 z-80 flex items-center justify-center bg-black/70 p-3 backdrop-blur-xs"
       onClick={onClose}
     >
-      <div onClick={(e) => e.stopPropagation()} className="solo-panel w-full max-w-xl p-4 sm:p-5 text-white">
+      <div onClick={(e) => e.stopPropagation()} className="solo-panel flex max-h-[96dvh] w-full max-w-xl flex-col overflow-y-auto p-3.5 sm:p-5 text-white">
         <div className="flex flex-wrap items-center justify-center gap-2 border-b-2 border-[#455458] pb-3">
           <button type="button" onClick={() => { balatroSfx.playButtonThock(); setRunTab("new"); }} className={`solo-btn px-4 py-1.5 text-base ${runTab === "new" ? "solo-btn-red" : "solo-btn-slate"}`}>NEW RUN</button>
           <button type="button" disabled={!hasSavedRun} onClick={() => { balatroSfx.playButtonThock(); setRunTab("continue"); }} className={`solo-btn px-4 py-1.5 text-base ${runTab === "continue" ? "solo-btn-green" : "solo-btn-slate"}`}>CONTINUE</button>

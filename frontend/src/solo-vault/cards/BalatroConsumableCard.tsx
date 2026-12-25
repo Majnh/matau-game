@@ -40,7 +40,7 @@ export function BalatroConsumableCard({
   tooltipPlacement = "bottom",
   onClick,
 }: ConsumableCardProps) {
-  const { hovered, onMouseMove, onMouseLeave, buildTiltStyle } = useHoverTilt();
+  const { elRef, hovered, onPointerEnter, onPointerMove, onPointerLeave, dismissHover, buildTiltStyle } = useHoverTilt();
 
   const isTarot = item.set === "tarot";
   const isPlanet = item.set === "planet";
@@ -61,17 +61,22 @@ export function BalatroConsumableCard({
 
   return (
     <div
+      ref={elRef}
       role={onClick ? "button" : undefined}
       tabIndex={onClick ? 0 : undefined}
-      onClick={onClick}
-      onMouseMove={onMouseMove}
-      onMouseLeave={onMouseLeave}
+      onClick={(e) => {
+        if (selected) { dismissHover(); e.currentTarget.blur(); }
+        onClick?.();
+      }}
+      onPointerEnter={onPointerEnter}
+      onPointerMove={onPointerMove}
+      onPointerLeave={onPointerLeave}
       style={{
         ...buildTiltStyle(selected ? -10 : 0),
         animationDelay: `${-(item.id % 7) * 0.35}s`,
       }}
-      className={`solo-idle-float relative h-[102px] w-[76px] sm:h-[120px] sm:w-[90px] lg:h-[138px] lg:w-[103px] select-none transition-transform duration-100 ${
-        hovered ? "z-[70]" : selected ? "z-30" : "z-10"
+      className={`solo-idle-float solo-card-consumable relative h-[102px] w-[76px] sm:h-[120px] sm:w-[90px] lg:h-[138px] lg:w-[103px] select-none outline-none focus-visible:ring-2 focus-visible:ring-[#009dff] transition-transform duration-120 ease-out ${
+        hovered || selected ? "z-[70]" : "z-10"
       } ${scoringHit ? "solo-score-hit z-50" : ""} ${onClick ? "cursor-pointer" : ""}`}
     >
       {priceTag !== undefined && (
@@ -132,7 +137,7 @@ export function BalatroConsumableCard({
         </div>
       </div>
 
-      {hovered && (
+      {(hovered || selected) && (
         <CardTooltip lang={lang}
           title={item.key}
           body={desc}

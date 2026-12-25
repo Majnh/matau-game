@@ -76,7 +76,7 @@ export function CashOutReceipt({
   }, [run.round, run.cashOutLines.length, speed]);
 
   return (
-    <div className="solo-cash-slide mx-auto mt-auto w-full max-w-lg rounded-t-2xl border-3 border-b-0 border-[#455458] bg-[#1e2628]/98 p-5 shadow-[0_-12px_32px_rgba(0,0,0,0.72)]">
+    <div className="solo-cash-slide solo-cashout mx-auto mt-auto w-full max-w-lg rounded-t-2xl border-3 border-b-0 border-[#455458] bg-[#1e2628]/98 p-5 shadow-[0_-12px_32px_rgba(0,0,0,0.72)]">
       {/* Big Orange Cash Out: $X Button at Top of Receipt (Ref 09 top-center!) */}
       <button
         type="button"
