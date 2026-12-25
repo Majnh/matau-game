@@ -74,7 +74,7 @@ export function DeckPeekModal({ open, onClose, run, lang }: DeckPeekModalProps) 
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="solo-panel flex max-h-[94vh] w-full max-w-5xl flex-col p-3.5 sm:p-5 text-white"
+        className="solo-panel flex max-h-[95dvh] w-full max-w-5xl flex-col p-3 sm:p-5 text-white"
       >
         {/* 2 Red Top Tabs: Remaining | Full Deck */}
         <div className="flex items-center justify-center gap-2.5 border-b-2 border-[#455458] pb-3">

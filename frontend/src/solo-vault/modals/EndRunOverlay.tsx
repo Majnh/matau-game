@@ -79,18 +79,18 @@ export function EndRunOverlay({
     <div
       role="dialog"
       aria-modal="true"
-      className={`fixed inset-0 z-65 flex flex-col sm:flex-row items-center justify-center gap-6 p-4 backdrop-blur-[2px] ${
+      className={`fixed inset-0 z-65 flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 p-3 sm:p-4 backdrop-blur-[2px] ${
         isWin ? "bg-[#0d241c]/78" : "bg-[#7a1614]/65"
       }`}
     >
-      <div className="flex flex-col items-center gap-2.5">
+      <div className="solo-endrun-jimbo flex flex-col items-center gap-2.5">
         <BalatroJokerCard joker={JIMBO_DEF} lang={lang} size="lg" />
         <div className="solo-tooltip-box max-w-[210px]">
           <div className="solo-tooltip-desc px-3 py-2 text-sm font-bold">{pickText(quip, lang)}</div>
         </div>
       </div>
 
-      <div className="solo-panel w-full max-w-md p-4 sm:p-5 text-white">
+      <div className="solo-panel max-h-[95dvh] overflow-y-auto w-full max-w-md p-3.5 sm:p-5 text-white">
         <h2 className={`text-center text-4xl font-black tracking-wider ${isWin ? "text-[#f3b958]" : "text-[#FE5F55]"}`}>
           {isWin ? "YOU WIN!" : "GAME OVER"}
         </h2>

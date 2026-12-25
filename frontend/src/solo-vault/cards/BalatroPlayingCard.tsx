@@ -43,6 +43,7 @@ export interface BalatroPlayingCardProps {
   shattered?: boolean;
   fanAngleDeg?: number;
   fanOffsetY?: number;
+  compactLift?: boolean;
   priceTag?: number;
   popBadge?: { text: string; color: string } | null;
   actions?: AttachedTabAction[];
@@ -73,6 +74,7 @@ export function BalatroPlayingCard({
   shattered = false,
   fanAngleDeg = 0,
   fanOffsetY = 0,
+  compactLift = false,
   priceTag,
   popBadge = null,
   actions,
@@ -111,7 +113,7 @@ export function BalatroPlayingCard({
     ? [{ label: SEAL_LABELS[card.seal][lang], color: SEAL_LABELS[card.seal].color }]
     : undefined;
 
-  const liftY = (selected ? -22 : 0) + fanOffsetY;
+  const liftY = (selected ? (compactLift ? -13 : -22) : 0) + fanOffsetY;
 
   return (
     <div
@@ -142,7 +144,7 @@ export function BalatroPlayingCard({
     >
       {/* Shop Price Tag */}
       {priceTag !== undefined && (
-        <div className="absolute -top-6 left-1/2 -translate-x-1/2 rounded bg-[#182022] border border-[#f3b958] px-1.5 py-0.2 text-xs font-bold text-[#f3b958] shadow">
+        <div className="solo-price-tag absolute -top-6 left-1/2 -translate-x-1/2 rounded bg-[#182022] border border-[#f3b958] px-1.5 py-0.2 text-xs font-bold text-[#f3b958] shadow">
           ${priceTag}
         </div>
       )}

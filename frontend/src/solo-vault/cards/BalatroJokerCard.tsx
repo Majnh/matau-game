@@ -119,7 +119,7 @@ export function BalatroJokerCard({
     >
       {/* Shop Price Tag */}
       {priceTag !== undefined && (
-        <div className="absolute -top-6 left-1/2 -translate-x-1/2 whitespace-nowrap rounded border border-[#f3b958] bg-[#182022] px-2 py-0.2 text-xs font-bold text-[#f3b958] shadow">
+        <div className="solo-price-tag absolute -top-6 left-1/2 -translate-x-1/2 whitespace-nowrap rounded border border-[#f3b958] bg-[#182022] px-2 py-0.2 text-xs font-bold text-[#f3b958] shadow">
           ${priceTag}
         </div>
       )}

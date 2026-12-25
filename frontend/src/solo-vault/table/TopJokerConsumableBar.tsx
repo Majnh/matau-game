@@ -186,16 +186,14 @@ export function TopJokerConsumableBar({
               >
                 <span>{tag.slice(0, 2).toUpperCase()}</span>
                 {tagOpen && (
-                  <div className="absolute right-11 top-1/2 -translate-y-1/2">
-                    <CardTooltip
-                      lang={lang}
-                      title={`${tag} Tag`}
-                      body={TAG_DESCRIPTIONS[tag] ? pickText(TAG_DESCRIPTIONS[tag]!, lang) : tag}
-                      placement="top"
-                      badgeText={vi ? "Tag Đang Chờ" : "Queued Tag"}
-                      badgeColor="#4BC292"
-                    />
-                  </div>
+                  <CardTooltip
+                    lang={lang}
+                    title={`${tag} Tag`}
+                    body={TAG_DESCRIPTIONS[tag] ? pickText(TAG_DESCRIPTIONS[tag]!, lang) : tag}
+                    placement="top"
+                    badgeText={vi ? "Tag Đang Chờ" : "Queued Tag"}
+                    badgeColor="#4BC292"
+                  />
                 )}
               </button>
             );

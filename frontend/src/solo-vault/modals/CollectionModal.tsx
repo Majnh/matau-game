@@ -59,7 +59,7 @@ export function CollectionModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="solo-panel flex max-h-[90vh] w-full max-w-5xl flex-col p-4 sm:p-5 text-white"
+        className="solo-panel flex max-h-[95dvh] w-full max-w-5xl flex-col p-3 sm:p-5 text-white"
       >
         <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#455458] pb-3">
           <div className="text-xl font-bold text-[#4bc292]">

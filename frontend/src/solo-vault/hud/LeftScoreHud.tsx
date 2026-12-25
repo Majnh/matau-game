@@ -117,7 +117,7 @@ export function LeftScoreHud({
               <div style={{ backgroundColor: activeBlindColor }} className="flex h-7 w-7 lg:h-13 lg:w-13 shrink-0 items-center justify-center rounded-full border-2 lg:border-3 border-white/35 text-[8px] lg:text-xs leading-none font-black uppercase text-white shadow-inner">
                 {run.blindSlot === "BOSS" ? "BOSS" : run.blindSlot}
               </div>
-              <div className="min-w-0 flex-1 flex lg:block items-center justify-between gap-1 text-center">
+              <div className="solo-hud-target-row min-w-0 flex-1 flex lg:block items-center justify-between gap-1 text-center">
                 <div className="solo-hud-stat-label text-[11px] lg:text-xs text-slate-300">{vi ? "Điểm tối thiểu" : "Score at least"}</div>
                 <div className="flex items-center justify-center gap-1 text-base lg:text-[26px] leading-none font-bold text-[#FE5F55] lg:my-1">
                   <span className="inline-block h-3.5 w-3.5 lg:h-5 lg:w-5 shrink-0 rounded-full solo-pixel" style={chipSliceStyle(run.stakeKey)} />

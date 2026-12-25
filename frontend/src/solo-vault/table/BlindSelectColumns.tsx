@@ -123,12 +123,12 @@ export function BlindSelectColumns({
                     balatroSfx.playButtonThock();
                     void onDispatch({ type: "selectBlind" });
                   }}
-                  className="solo-btn solo-btn-orange w-full py-2 text-lg"
+                  className="solo-btn solo-btn-orange solo-blind-top-btn w-full py-2 text-lg"
                 >
                   Select
                 </button>
               ) : (
-                <div className="solo-inset w-full py-1.5 text-sm font-bold text-slate-400">
+                <div className="solo-inset solo-blind-top-btn w-full py-1.5 text-sm font-bold text-slate-400">
                   {isDefeated ? (vi ? "Đã hạ" : "Defeated") : isSkipped ? (vi ? "Đã bỏ qua" : "Skipped") : (vi ? "Sắp tới" : "Upcoming")}
                 </div>
               )}
@@ -136,11 +136,11 @@ export function BlindSelectColumns({
               {/* Blind Header Pill */}
               <div
                 style={{ backgroundColor: col.color }}
-                className="mt-2.5 rounded-xl px-3 py-1.5 text-lg font-bold text-white shadow"
+                className="solo-blind-title mt-2.5 rounded-xl px-3 py-1.5 text-lg font-bold text-white shadow"
               >
                 {col.title}
                 {col.slot === "BOSS" && (
-                  <div className="text-[11px] font-normal text-white/85">Boss Blind</div>
+                  <div className="text-[10px] font-normal text-white/85">Boss Blind</div>
                 )}
               </div>
             </div>
@@ -154,34 +154,34 @@ export function BlindSelectColumns({
             </div>
 
             {col.desc && (
-              <p className="mb-2 min-h-[32px] text-xs leading-snug text-slate-200">
+              <p className="solo-blind-desc mb-2 min-h-[32px] text-xs leading-snug text-slate-200">
                 {col.desc}
               </p>
             )}
 
             {/* Score Target Box */}
-            <div className="solo-inset w-full p-2.5">
-              <div className="text-xs text-slate-300">
+            <div className="solo-inset solo-blind-target w-full p-2.5">
+              <div className="solo-hud-stat-label text-xs text-slate-300">
                 {vi ? "Điểm tối thiểu" : "Score at least"}
               </div>
-              <div className="mt-0.5 flex items-center justify-center gap-1.5 text-2xl font-bold text-[#FE5F55]">
+              <div className="solo-blind-target-val mt-0.5 flex items-center justify-center gap-1.5 text-2xl font-bold text-[#FE5F55]">
                 <span
-                  className="inline-block h-5 w-5 rounded-full"
+                  className="inline-block h-4 w-4 sm:h-5 sm:w-5 rounded-full"
                   style={chipSliceStyle(run.stakeKey)}
                 />
                 <span>{formatBalatroScore(col.target)}</span>
               </div>
-              <div className="mt-0.5 text-xs text-slate-300">
+              <div className="solo-hud-stat-label mt-0.5 text-xs text-slate-300">
                 {vi ? "Thưởng:" : "Reward:"} <span className="font-bold text-[#f3b958]">{col.reward}</span>
               </div>
             </div>
 
             {/* Bottom Skip Blind + Tag Icon OR Boss "Up the Ante" */}
             {col.slot !== "BOSS" ? (
-              <div className="mt-2.5 w-full">
-                <div className="mb-1.5 text-xs font-bold text-slate-300">{vi ? "hoặc" : "or"}</div>
+              <div className="solo-blind-skip-row mt-2.5 w-full">
+                <div className="solo-blind-or mb-1.5 text-xs font-bold text-slate-300">{vi ? "hoặc" : "or"}</div>
                 <div
-                  className="relative flex items-center gap-2"
+                  className="relative flex items-center gap-1.5 sm:gap-2"
                   onPointerEnter={(e) => { if (e.pointerType === "mouse") setHoverTagSlot(col.slot); }}
                   onPointerLeave={() => setHoverTagSlot(null)}
                 >
@@ -194,7 +194,7 @@ export function BlindSelectColumns({
                       balatroSfx.playCardSnap(activeKey !== tagKey);
                       toggleInspect(tagKey);
                     }}
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border-2 border-white/40 bg-[#f0f4f5] text-xs font-black text-[#1d272b] shadow cursor-pointer"
+                    className="solo-blind-tag-btn flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border-2 border-white/40 bg-[#f0f4f5] text-xs font-black text-[#1d272b] shadow cursor-pointer"
                   >
                     🏷
                   </button>
@@ -205,7 +205,7 @@ export function BlindSelectColumns({
                       balatroSfx.playButtonThock();
                       void onDispatch({ type: "skipBlind" });
                     }}
-                    className="solo-btn solo-btn-red flex-1 py-2 text-sm"
+                    className="solo-btn solo-btn-red solo-blind-skip-btn flex-1 py-2 text-sm"
                   >
                     Skip Blind
                   </button>
@@ -227,11 +227,11 @@ export function BlindSelectColumns({
                 </div>
               </div>
             ) : (
-              <div className="mt-2.5 w-full space-y-1.5">
-                <div className="text-sm font-bold text-[#f3b958]">
+              <div className="solo-blind-ante-box mt-2.5 w-full space-y-1">
+                <div className="text-xs sm:text-sm font-bold text-[#f3b958]">
                   {vi ? "Tăng Bậc Ante" : "Up the Ante"}
                 </div>
-                <div className="text-[11px] leading-tight text-slate-300">
+                <div className="solo-hud-stat-label text-[11px] leading-tight text-slate-300">
                   {vi ? "Tăng mốc điểm & làm mới Blinds" : "Raise all Blinds · Refresh Blinds"}
                 </div>
                 {canRerollBoss && (

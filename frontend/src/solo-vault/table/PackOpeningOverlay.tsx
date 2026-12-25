@@ -60,7 +60,7 @@ export function PackOpeningOverlay({
   const isFreeSkipPack = pack.cost === 0 && run.shopCards.length + run.shopPacks.length === 0;
 
   return (
-    <div className="solo-pack-pop flex flex-1 flex-col items-center justify-between gap-4 py-2">
+    <div className="solo-pack-pop solo-pack-stage flex flex-1 flex-col items-center justify-between gap-4 py-2">
       {isFreeSkipPack && (
         <div className="flex items-center gap-2 rounded-full border-2 border-white/50 bg-[#1e2628]/90 px-3.5 py-1 text-xs font-bold text-white shadow-lg">
           <span className="-rotate-6 rounded bg-[#FE5F55] px-2 py-0.5 font-black tracking-wider text-white">
@@ -101,6 +101,7 @@ export function PackOpeningOverlay({
                     selected={isSelected}
                     fanAngleDeg={angle}
                     fanOffsetY={archY}
+                    compactLift={isMobileLandscape}
                   />
                 </div>
               );

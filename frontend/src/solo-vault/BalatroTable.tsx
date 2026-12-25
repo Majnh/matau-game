@@ -168,7 +168,7 @@ export function BalatroTable({
           onDispatch={sendCommand}
         />
 
-        <section className="solo-stage-section relative flex flex-1 flex-col justify-center">
+        <section data-phase={stagePhase} className="solo-stage-section relative flex flex-1 flex-col justify-center">
           {stagePhase === "BLIND_SELECT" && (
             <BlindSelectColumns run={run} catalog={catalog} lang={lang} busy={busy} onDispatch={sendCommand} />
           )}
@@ -192,7 +192,7 @@ export function BalatroTable({
           )}
 
           {stagePhase === "PLAYING_ROUND" && (
-            <div className="my-auto flex min-h-[74px] sm:min-h-[140px] flex-col items-center justify-center gap-2 sm:gap-3">
+            <div className="solo-played-wrap my-auto flex min-h-[74px] sm:min-h-[140px] flex-col items-center justify-center gap-2 sm:gap-3">
               <BossWarningBanner
                 run={run}
                 catalog={catalog}
@@ -200,12 +200,12 @@ export function BalatroTable({
                 lang={lang}
               />
               {activeStep && (
-                <div className="text-center text-2xl sm:text-3xl font-black tracking-wide text-white drop-shadow-[0_3px_0_rgba(0,0,0,0.85)]">
+                <div className="solo-played-step text-center text-2xl sm:text-3xl font-black tracking-wide text-white drop-shadow-[0_3px_0_rgba(0,0,0,0.85)]">
                   {activeStep.badgeText}
                 </div>
               )}
               {replaying && lastPlayedCards.length > 0 && (
-                <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3.5 py-2">
+                <div className="solo-played-row flex flex-wrap items-center justify-center gap-2.5 sm:gap-3.5 py-2">
                   {lastPlayedCards.map((c) => {
                     const isHit = activeStep?.sourceType === "card" && activeStep.sourceId === c.id;
                     return (

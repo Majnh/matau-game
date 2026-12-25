@@ -44,7 +44,7 @@ export function RunInfoModal({ open, onClose, run, catalog, lang }: RunInfoModal
 
   return (
     <div role="dialog" aria-modal="true" className="fixed inset-0 z-70 flex items-center justify-center bg-black/75 p-3 backdrop-blur-xs" onClick={onClose}>
-      <div onClick={(e) => e.stopPropagation()} className="solo-panel flex max-h-[90vh] w-full max-w-xl flex-col p-4 sm:p-5 text-white">
+      <div onClick={(e) => e.stopPropagation()} className="solo-panel flex max-h-[95dvh] w-full max-w-xl flex-col p-3.5 sm:p-5 text-white">
         <div className="flex items-center justify-center gap-2 border-b-2 border-[#455458] pb-3">
           {([["hands", "Poker Hands"], ["blinds", "Blinds"], ["vouchers", "Vouchers"]] as const).map(([key, label]) => (
             <button

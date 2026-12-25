@@ -91,6 +91,7 @@ export function HandBottomDock({
                     scoringHit={isHeldHit}
                     fanAngleDeg={angle}
                     fanOffsetY={archY}
+                    compactLift={isMobileLandscape}
                     popBadge={isHeldHit && activeStep ? { text: activeStep.badgeText, color: BADGE_COLORS[activeStep.badgeKind] } : null}
                   />
                 </div>
