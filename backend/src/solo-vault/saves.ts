@@ -40,6 +40,20 @@ export function expose(r:Run|null):SoloRunView|null{
     boss:bosses.findIndex(b=>b.key===r.bossKey)};
   return result;
 }
+
+function loadProfile(data:Partial<SoloProfile>,hasStoredRun:boolean,isAdmin:boolean):SoloProfile{
+  const profile:SoloProfile={...initial(),...data};
+  // Older admin profiles could use five starter decks before their first profile write.
+  if(!data.decks&&(isAdmin||hasStoredRun))profile.decks=[0,1,2,3,4];
+  if(data.discoveryPercent===undefined)profile.discoveryPercent=discoveryPercent(profile);
+  return profile;
+}
+
+function loadRun(data:string|null):Run|null{
+  const run:Run|null=data?JSON.parse(data):null;
+  return run?.schema===2?run:null;
+}
+
 export async function save(c:Ctx){
   const {id,role,version,username}=c.var.user,db=c.env.DB;
   const since=c.req.method==="GET"?c.req.query("since"):undefined;
@@ -47,23 +61,18 @@ export async function save(c:Ctx){
     const revision=await db.prepare("SELECT revision FROM solo_saves WHERE user_id=?").bind(id).first<number>("revision");
     if(revision!==null&&String(revision)===since)return c.json(null);
   }
-  const row=await db.prepare(`SELECT s.data AS run,p.data AS profile,s.revision
-    FROM solo_saves s JOIN solo_profiles p USING(user_id) WHERE s.user_id=?`).bind(id)
-    .first<{run:string|null;profile:string;revision:number}>();
+  const row=await db.prepare(`SELECT s.data AS run,p.data AS profile,s.revision,a.profile AS otherProfile,a.run AS otherRun
+    FROM solo_saves s JOIN solo_profiles p USING(user_id) LEFT JOIN solo_alternate_saves a USING(user_id)
+    WHERE s.user_id=?`).bind(id)
+    .first<{run:string|null;profile:string;revision:number;otherProfile:string|null;otherRun:string|null}>();
   if(!row)fail(404,"Save missing");
-  const stored:Run|null=row.run?JSON.parse(row.run):null;
-  const prev=stored?.schema===2?stored:null;
-  const savedProfile:Partial<SoloProfile>=JSON.parse(row.profile);
-  const profile:SoloProfile={...initial(),...savedProfile};
-  // Older admin profiles could use the five starter decks before their first profile write.
-  if(!savedProfile.decks&&(role==="ADMIN"||stored))profile.decks=[0,1,2,3,4];
-  if(savedProfile.discoveryPercent===undefined)profile.discoveryPercent=discoveryPercent(profile);
-  const snapshot=(revision:number,p:SoloProfile,r:Run|null)=>{
-    const unrestricted=Boolean(p.unlockAll||r?.master||r?.challengeId!==undefined);
-    const known=r?[...new Set([...p.discovered,...r.known??[]])]:p.discovered;
-    const progress={...p.progress,...r?.progress};
-    const unlockedJokers=jokers.filter(j=>jokerUnlocked(j,known,progress,unrestricted)).map(j=>j.order);
-    return c.json({revision,profile:p,run:expose(r),unlockedJokers});
+  const prev=loadRun(row.run);
+  const profile=loadProfile(JSON.parse(row.profile),row.run!==null,role==="ADMIN");
+  const hasAlternateSave=row.otherProfile!==null;
+  const snapshot=(revision:number,p:SoloProfile,r:Run|null,hasOther=hasAlternateSave)=>{
+    const progress=p.progress??{};
+    const unlockedJokers=jokers.filter(j=>jokerUnlocked(j,p.discovered,progress,Boolean(p.unlockAll))).map(j=>j.order);
+    return c.json({revision,profile:p,run:expose(r),unlockedJokers,hasAlternateSave:hasOther});
   };
   if(c.req.method==="GET")return snapshot(row.revision,profile,prev);
   const input=schema.parse(c.var.input);
@@ -76,22 +85,39 @@ export async function save(c:Ctx){
   }
   const admin=role==="ADMIN"&&username===c.var.config.SOLO_ADMIN_USERNAME;
   if(a.type==="startRun"&&!admin&&(a.master||a.ante!==undefined||a.bossKey!==undefined))fail(403,"Admin only");
-  const next=transition(prev,profile,a,admin);
-  const data=a.type==="profile"?row.run:JSON.stringify(next.run);
-  // A settings change may arrive from an older client. Persist only the fields it edits.
-  let profileData:Partial<SoloProfile>=next.profile;
-  if(a.type==="profile"&&!a.unlockAll){
-    profileData={...savedProfile};
-    if(a.prefs)profileData.prefs=next.profile.prefs;
-    if(a.language)profileData.language=a.language;
-    if(a.tutorialSkipped!==undefined)profileData.tutorialSkipped=a.tutorialSkipped;
+  const switching=a.type==="profile"&&a.unlockAll!==undefined&&a.unlockAll!==Boolean(profile.unlockAll);
+  if(switching&&a.unlockAll===false&&!hasAlternateSave)fail(400,"No progression backup was saved before unlocking");
+  const otherProfileData=switching?row.otherProfile:null;
+  const swapping=otherProfileData!==null;
+  const firstUnlock=switching&&!swapping;
+  const targetProfileData=otherProfileData??row.profile;
+  const targetRunData=swapping?row.otherRun:row.run;
+  const targetProfile=swapping?loadProfile(JSON.parse(targetProfileData),targetRunData!==null,role==="ADMIN"):profile;
+  const targetRun=swapping?loadRun(targetRunData):prev;
+  const command=a.type==="profile"&&!firstUnlock?{...a,unlockAll:undefined}:a;
+  const next=transition(targetRun,targetProfile,command,admin);
+  let profileData=JSON.stringify(next.profile);
+  const data=a.type==="profile"?targetRunData:JSON.stringify(next.run);
+  if(a.type==="profile"&&!firstUnlock){
+    // A switch restores the original JSON verbatim. A settings command edits only its own fields.
+    const patch:Partial<SoloProfile>={};
+    if(a.prefs)patch.prefs=next.profile.prefs;
+    if(a.language)patch.language=a.language;
+    if(a.tutorialSkipped!==undefined)patch.tutorialSkipped=a.tutorialSkipped;
+    profileData=Object.keys(patch).length?JSON.stringify({...JSON.parse(targetProfileData),...patch}):targetProfileData;
   }
-  const [updated]=await db.batch([
+  const statements=[
     db.prepare(`UPDATE solo_saves SET revision=revision+1,data=?,updated_at=? WHERE user_id=? AND revision=?
        AND EXISTS(SELECT 1 FROM solo_users WHERE id=? AND status='ACTIVE' AND version=?)`)
       .bind(data,Date.now(),id,row.revision,id,version),
-    db.prepare("UPDATE solo_profiles SET data=? WHERE user_id=? AND changes()=1").bind(JSON.stringify(profileData),id)
-  ]);
+    db.prepare("UPDATE solo_profiles SET data=? WHERE user_id=? AND changes()=1").bind(profileData,id)
+  ];
+  if(switching){
+    statements.push(db.prepare(`INSERT INTO solo_alternate_saves(user_id,profile,run)
+      SELECT ?,?,? WHERE changes()=1
+      ON CONFLICT(user_id) DO UPDATE SET profile=excluded.profile,run=excluded.run`).bind(id,row.profile,row.run));
+  }
+  const [updated]=await db.batch(statements);
   if(!updated?.meta.changes)fail(412,"Reload save");
-  return snapshot(row.revision+1,next.profile,next.run);
+  return snapshot(row.revision+1,next.profile,next.run,hasAlternateSave||switching);
 }

@@ -14,6 +14,10 @@ type Props = {
   lang:SoloLocale;
 };
 
+function entryKey(entry:SoloCatalog[Props["tab"]][number]){
+  return typeof entry==="string"?entry:entry.key;
+}
+
 export function CollectionGrid({tab,catalog,profile,lang}:Props){
   const [page,setPage]=useState(0);
   const top=useRef<HTMLDivElement>(null);
@@ -22,10 +26,24 @@ export function CollectionGrid({tab,catalog,profile,lang}:Props){
   const unlockedJokers=useSoloStore(s=>s.snapshot?.unlockedJokers);
   const vi=lang==="vi";
   const entries=catalog[tab];
+  const discoveries=new Set(profile.discovered);
+  const discovered=(key:string)=>Boolean(profile.unlockAll)||discoveries.has(key);
+  const undiscoveredLabel=vi?"Chưa khám phá":"Not discovered";
+  const lockedLabel=vi?"Chưa mở khóa":"Locked";
+  const hiddenLabel=(entry:(typeof entries)[number])=>{
+    if(typeof entry!=="string"&&"order" in entry){
+      const unlocked=unlockedJokers?.includes(entry.order)??Boolean(entry.unlocked||profile.progress?.["joker"+entry.order]);
+      if(!unlocked)return lockedLabel;
+    }
+    return undiscoveredLabel;
+  };
   const pages=Math.ceil(entries.length/15);
   const change=(p:number)=>{setPage(p);setIndex(15*p);top.current?.parentElement?.scrollTo(0,0)};
   const current=entries[index]!;
   const detail=()=>{
+    if(!discovered(entryKey(current))){
+      return [hiddenLabel(current),vi?"Khám phá mục này trong ván chơi để xem chi tiết.":"Discover this item during a run to see its details."];
+    }
     if(typeof current!=="string"){
       if("order" in current){
         const live=run?.jokers.find(j=>j.order===current.order&&!j.faceDown);
@@ -57,22 +75,22 @@ export function CollectionGrid({tab,catalog,profile,lang}:Props){
       <div className="grid grid-cols-3 justify-items-center gap-x-1 gap-y-4 py-2 sm:grid-cols-5">
         {entries.slice(page*15,page*15+15).map((entry,k)=>{
           const i=15*page+k;
-          const key=typeof entry==="string"?entry:entry.key;
-          const seen=profile.discovered.includes(key);
+          const key=entryKey(entry);
+          const seen=discovered(key);
           const focus=()=>setIndex(i);
-          const name=typeof entry!=="string"&&"name" in entry?entry.name:key;
+          const name=seen?(typeof entry!=="string"&&"name" in entry?entry.name:key):hiddenLabel(entry);
           return <div key={key} tabIndex={0} role="button" aria-label={name} aria-pressed={index===i}
             onFocus={focus} onPointerEnter={focus} onClick={focus}
             onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();focus()}}}
             className={"flex w-full cursor-pointer flex-col items-center gap-1 rounded-lg py-1 "+(index===i?"bg-white/10 ring-2 ring-[#f3b958]":"")}>
-            {typeof entry==="string" ? (
-              <BalatroConsumableCard lang={lang} notDiscovered={!seen} item={{id:i+1,key,cost:3,sellValue:1,
+            {!seen ? (
+              <span aria-hidden="true" className="solo-inset grid h-[95px] w-[71px] place-items-center rounded-md text-2xl font-bold text-white/60">?</span>
+            ) : typeof entry==="string" ? (
+              <BalatroConsumableCard lang={lang} item={{id:i+1,key,cost:3,sellValue:1,
                 set:tab==="tarots"?"tarot":tab==="planets"?"planet":"spectral"}}/>
             ) : "order" in entry ? (
-              <BalatroJokerCard joker={entry} lang={lang} size="md" notDiscovered={!seen}
-                locked={unlockedJokers ? !unlockedJokers.includes(entry.order) :
-                  !seen&&!entry.unlocked&&!profile.unlockAll&&!profile.progress?.["joker"+entry.order]&&!run?.master}/>
-            ) : <BalatroPackOrVoucherCard kind="voucher" lang={lang} voucher={{key,cost:10}} notDiscovered={!seen}/>}
+              <BalatroJokerCard joker={entry} lang={lang} size="md"/>
+            ) : <BalatroPackOrVoucherCard kind="voucher" lang={lang} voucher={{key,cost:10}}/>}
             <span className="text-center text-xs">{name}</span>
           </div>;
         })}

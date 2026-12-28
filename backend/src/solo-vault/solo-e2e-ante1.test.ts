@@ -69,7 +69,7 @@ it("verifies the configured admin login, Master Unlock stage select, full Ante 1
     })
   );
 
-  const api = async <T>(path: string, body?: unknown, token = ""): Promise<T> => {
+  const api = async <T>(path: string, body?: unknown, token = "", expectedStatus?:number): Promise<T> => {
     const res = await mf.dispatchFetch(`http://localhost:8787/api/solo/${path}`, {
       method: body !== undefined ? "POST" : "GET",
       headers: {
@@ -79,7 +79,8 @@ it("verifies the configured admin login, Master Unlock stage select, full Ante 1
       },
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
-    expect(res.status, `API ${path} failed`).toBeLessThan(300);
+    if(expectedStatus===undefined)expect(res.status, `API ${path} failed`).toBeLessThan(300);
+    else expect(res.status, `API ${path} returned the wrong status`).toBe(expectedStatus);
     return (await res.json()) as T;
   };
 
@@ -90,6 +91,7 @@ it("verifies the configured admin login, Master Unlock stage select, full Ante 1
       .trim()
       .replace(/; (?=CREATE )/g, ";\n");
     await db.exec(sql);
+    await db.exec(readFileSync("migrations/0004_solo_alternate_saves.sql","utf8").replace(/\s+/g," ").trim());
 
     await api("request-access",{username:"solo_test",email:"player@example.org"});
     expect(inbox[0]?.to).toEqual(["admin@example.org"]);
@@ -131,6 +133,8 @@ it("verifies the configured admin login, Master Unlock stage select, full Ante 1
     const beforeRun=await rawRun();
     const loaded=await api<SoloSnapshot>("save",undefined,auth.token);
     expect(loaded.profile).toMatchObject(legacy);
+    expect(loaded.unlockedJokers).toContain(120);
+    expect(loaded.unlockedJokers).not.toContain(126);
     expect(loaded.run).toEqual(snap.run);
     expect(await api<SoloSnapshot>("action",{revision:loaded.revision,command:{type:"resumeRun"}},auth.token)).toEqual(loaded);
     expect(await rawProfile()).toBe(JSON.stringify(legacy));
@@ -167,6 +171,8 @@ it("verifies the configured admin login, Master Unlock stage select, full Ante 1
     expect(snap.run?.ante).toBe(4);
     expect(snap.run?.deckKey).toBe("plasma");
     expect(snap.run?.stakeKey).toBe("gold");
+    expect(snap.unlockedJokers).toEqual(loaded.unlockedJokers);
+    expect(snap.profile.discovered).toEqual(legacy.discovered);
 
     // 4. Start full Ante 1 run on unlocked Deck 0 & play Small Blind -> Big Blind -> Boss Blind -> Ante 2
     snap = await api<SoloSnapshot>(
@@ -235,6 +241,7 @@ it("verifies the configured admin login, Master Unlock stage select, full Ante 1
       revision: snap.revision, command: {type:"startRun", master:true, challengeId:19}
     }, auth.token);
     expect(trial.run).toMatchObject({stakeKey:"white",jokerSlotLimit:0,jokers:[],challengeId:19});
+    expect(trial.unlockedJokers).toEqual(loaded.unlockedJokers);
     expect(await api<SoloSnapshot>("save",undefined,auth.token)).toEqual(trial);
     const fragile=await api<SoloSnapshot>("action",{
       revision:trial.revision,command:{type:"startRun",master:true,challengeId:13}
@@ -243,6 +250,45 @@ it("verifies the configured admin login, Master Unlock stage select, full Ante 1
     expect(fragile.run?.fullDeck.filter(c=>c.enhancement==="glass")).toHaveLength(52);
     expect(await api<SoloSnapshot>("save",undefined,auth.token)).toEqual(fragile);
     expect(snap.run?.phase).toBe("BLIND_SELECT");
+
+    const savedRun=await rawRun();
+    const savedProgress=await rawProfile();
+    const unlocked=await api<SoloSnapshot>("action",{
+      revision:fragile.revision,command:{type:"profile",unlockAll:true}
+    },auth.token);
+    expect(unlocked.hasAlternateSave).toBe(true);
+    expect(unlocked.profile).toMatchObject({unlockAll:true,discoveryPercent:100,highScore:legacy.highScore,wins:legacy.wins});
+    expect(unlocked.unlockedJokers).toHaveLength(catalog.jokers.length);
+    expect(await rawRun()).toBe(savedRun);
+
+    // Play the unlocked slot independently, then restore the progression slot exactly.
+    const sandbox=await api<SoloSnapshot>("action",{
+      revision:unlocked.revision,command:{type:"startRun",deckKey:"plasma",stakeKey:"gold",seed:"UNLOCKED_SLOT"}
+    },auth.token);
+    const sandboxRun=await rawRun();
+    const sandboxProfile=await rawProfile();
+    await api("action",{revision:unlocked.revision,command:{type:"profile",unlockAll:false}},second.token,412);
+    expect(await rawRun()).toBe(sandboxRun);
+    expect(await rawProfile()).toBe(sandboxProfile);
+    const restored=await api<SoloSnapshot>("action",{
+      revision:sandbox.revision,command:{type:"profile",unlockAll:false}
+    },second.token);
+    expect(restored).toEqual({...fragile,revision:sandbox.revision+1,hasAlternateSave:true});
+    expect(await rawRun()).toBe(savedRun);
+    expect(await rawProfile()).toBe(savedProgress);
+    expect(await api<SoloSnapshot>("save",undefined,auth.token)).toEqual(restored);
+    const reopened=await api<SoloSnapshot>("action",{
+      revision:restored.revision,command:{type:"profile",unlockAll:true}
+    },auth.token);
+    expect(reopened).toEqual({...sandbox,revision:restored.revision+1});
+    expect(await rawRun()).toBe(sandboxRun);
+    expect(await rawProfile()).toBe(sandboxProfile);
+
+    // Simulate a legacy profile that unlocked before separate saves existed.
+    await db.prepare("DELETE FROM solo_alternate_saves WHERE user_id=?").bind(adminId).run();
+    await api("action",{revision:reopened.revision,command:{type:"profile",unlockAll:false}},auth.token,400);
+    expect(await rawRun()).toBe(sandboxRun);
+    expect(await rawProfile()).toBe(sandboxProfile);
   } finally {
     await mf.dispose();
   }

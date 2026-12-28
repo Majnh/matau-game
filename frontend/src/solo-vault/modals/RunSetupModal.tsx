@@ -202,16 +202,6 @@ export function RunSetupModal({
                   placeholder={vi ? "Dán mã seed đầy đủ" : "Paste the full seed code"}
                   className="solo-inset min-w-0 flex-1 px-2.5 py-1 text-sm font-bold text-[#f3b958] outline-none" />
               )}
-              {!p.unlockAll && (
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => { balatroSfx.playWinFanfare(); void onDispatch({ type: "profile", unlockAll: true }); }}
-                  className="solo-btn solo-btn-gold px-2.5 py-1 text-xs"
-                >
-                  🔓 {vi ? "Mở khóa 15 Bộ bài & 8 Stake" : "Unlock All Decks & Stakes"}
-                </button>
-              )}
               {isAdmin && (
                 <label className="flex items-center gap-1.5 rounded bg-amber-950/60 px-2.5 py-1 text-xs font-bold text-[#f3b958] cursor-pointer">
                   <input type="checkbox" checked={master} onChange={(e) => setMaster(e.target.checked)} className="accent-[#f3b958]" />

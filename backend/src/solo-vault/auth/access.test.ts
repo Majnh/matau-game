@@ -27,7 +27,7 @@ it("runs single-use email decisions, accounts and isolated CAS saves in workerd 
   });
   try{
     const db=await mf.getD1Database("DB");
-    for(const filename of ["0002_solo.sql","0003_solo_password_reset.sql"]){
+    for(const filename of ["0002_solo.sql","0003_solo_password_reset.sql","0004_solo_alternate_saves.sql"]){
       const sql=readFileSync("migrations/"+filename,"utf8").replace(/\s+/g," ").trim().replace(/; (?=CREATE )/g,";\n");
       await db.exec(sql);
     }

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { balatroBgm } from "./audio/balatroBgm";
 import { balatroSfx } from "./audio/balatroSfx";
 import { ChangePassword } from "./ChangePassword";
@@ -38,6 +38,17 @@ export function OptionsModal({
   const [volumeDraft, setVolumeDraft] = useState<number | null>(null);
   const [musicDraft, setMusicDraft] = useState<number | null>(null);
   const [confirmUnlock, setConfirmUnlock] = useState(false);
+  const allUnlocked = Boolean(snapshot?.profile.unlockAll);
+  const hasAlternateSave = Boolean(snapshot?.hasAlternateSave);
+
+  useEffect(() => {
+    setConfirmUnlock(false);
+  }, [open, allUnlocked]);
+
+  const switchCollectionMode = async () => {
+    setConfirmUnlock(false);
+    if (await dispatchCommand({ type: "profile", unlockAll: !allUnlocked })) balatroSfx.playWinFanfare();
+  };
 
   const commitVolume = () => {
     if (volumeDraft !== null && volumeDraft !== prefs.volume) updatePrefs({ volume: volumeDraft });
@@ -52,8 +63,6 @@ export function OptionsModal({
   if (!open) return null;
   const vi = lang === "vi";
   const musicVal = musicDraft ?? prefs.musicVolume ?? 50;
-  const allUnlocked = Boolean(snapshot?.profile.unlockAll);
-
   return (
     <div role="dialog" aria-modal="true" className="fixed inset-0 z-75 flex items-center justify-center bg-black/75 p-2.5 sm:p-4 backdrop-blur-xs" onClick={onClose}>
       <div className="solo-panel flex max-h-[94dvh] w-full max-w-lg flex-col overflow-hidden p-3.5 sm:p-5 text-white" onClick={(e) => e.stopPropagation()}>
@@ -146,24 +155,38 @@ export function OptionsModal({
             </div>
           </div>
 
-          {/* Authentic Balatro 1.0.1o Profile Unlock All Button */}
           {session && snapshot && (
-            <div className="solo-inset flex items-center justify-between gap-2 p-2.5">
+            <div className="solo-inset flex flex-wrap items-center justify-between gap-2 p-2.5">
               <div className="min-w-0">
-                <div className="text-sm font-bold text-[#f3b958]">{vi ? "Mở khóa Toàn bộ (Unlock All)" : "Unlock All Collection"}</div>
+                <div className="text-sm font-bold text-[#f3b958]">
+                  {allUnlocked ? (vi ? "Đang dùng Bộ sưu tập 100%" : "Using the 100% Collection")
+                    : (vi ? "Đang dùng hồ sơ tiến độ" : "Using the progression profile")}
+                </div>
                 <div className="text-[11px] text-slate-400">
-                  {allUnlocked
-                    ? vi ? "Đã mở đủ 15 Bộ bài, 8 Stake, 20 Thử thách & 150 Joker" : "All 15 Decks, 8 Stakes, 20 Challenges & 150 Jokers unlocked"
-                    : vi ? "Mở ngay 15 Bộ bài, 8 Stake & 20 Thử thách chuẩn Balatro" : "Unlock all 15 Decks, 8 Stakes & 20 Challenges"}
+                  {allUnlocked && !hasAlternateSave
+                    ? (vi ? "Hồ sơ này đã mở 100% trước khi có bản lưu riêng cho tiến độ." : "This profile was unlocked before separate progression saves were available.")
+                    : (vi ? "Mỗi chế độ có hồ sơ và ván chơi riêng." : "Each mode keeps its own profile and run.")}
                 </div>
               </div>
-              {allUnlocked ? (
-                <span className="rounded bg-emerald-900/70 px-2.5 py-1 text-xs font-bold text-emerald-300">✓ 100%</span>
-              ) : confirmUnlock ? (
-                <button type="button" onClick={() => { balatroSfx.playWinFanfare(); setConfirmUnlock(false); void dispatchCommand({ type: "profile", unlockAll: true }); }}
-                  className="solo-btn solo-btn-green shrink-0 px-3 py-1 text-xs">
-                  {vi ? "Xác nhận!" : "Confirm!"}
+              {hasAlternateSave ? (
+                <button type="button" onClick={() => void switchCollectionMode()} className="solo-btn solo-btn-gold px-3 py-1 text-xs">
+                  {allUnlocked ? (vi ? "Về hồ sơ tiến độ" : "Switch to progression")
+                    : (vi ? "Chuyển sang 100%" : "Switch to 100%")}
                 </button>
+              ) : allUnlocked ? null : confirmUnlock ? (
+                <div className="flex w-full flex-wrap items-center gap-2">
+                  <p className="w-full text-xs text-[#ffcf85]">
+                    {vi ? "Bạn có chắc muốn mở chế độ 100%? Tiến độ và ván hiện tại sẽ được lưu riêng để quay lại."
+                      : "Open 100% mode? Your current progress and run will be saved separately so you can return."}
+                  </p>
+                  <button type="button" className="solo-btn solo-btn-slate px-3 py-1 text-xs" onClick={() => setConfirmUnlock(false)}>
+                    {vi ? "Hủy" : "Cancel"}
+                  </button>
+                  <button type="button" onClick={() => void switchCollectionMode()}
+                    className="solo-btn solo-btn-green px-3 py-1 text-xs">
+                    {vi ? "OK, mở 100%" : "OK, unlock 100%"}
+                  </button>
+                </div>
               ) : (
                 <button type="button" onClick={() => { balatroSfx.playButtonThock(); setConfirmUnlock(true); }}
                   className="solo-btn solo-btn-gold shrink-0 px-3 py-1 text-xs">

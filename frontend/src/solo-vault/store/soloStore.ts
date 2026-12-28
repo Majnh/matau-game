@@ -167,8 +167,13 @@ export const useSoloStore = create<SoloVaultState>((set, get) => ({
   },
 
   applyRemoteSave: (snapshot) => {
-    if (snapshot.revision <= (get().snapshot?.revision ?? -1)) return;
-    set({ snapshot, remoteRevision: snapshot.revision, lastPlayedCards: [], unlockAlerts: [] });
+    const previous = get().snapshot;
+    if (snapshot.revision <= (previous?.revision ?? -1)) return;
+    const switched = Boolean(previous?.profile.unlockAll) !== Boolean(snapshot.profile.unlockAll);
+    set((s) => ({
+      snapshot, remoteRevision: snapshot.revision, lastPlayedCards: [], unlockAlerts: [],
+      screen: switched ? "MENU" : s.screen,
+    }));
   },
 
   dispatchCommand: async (command) => {
@@ -200,14 +205,15 @@ export const useSoloStore = create<SoloVaultState>((set, get) => ({
       if (command.type === "buyShopItem" || command.type === "buyVoucher") {
         balatroSfx.playCoinClink(2);
       }
-      const addedAlerts = diffUnlocks(snapshot, next, catalog);
+      const switched = Boolean(snapshot.profile.unlockAll) !== Boolean(next.profile.unlockAll);
+      const addedAlerts = switched ? [] : diffUnlocks(snapshot, next, catalog);
       set((s) => ({
         snapshot: next,
         busy: false,
-        lastPlayedCards: playedBefore,
-        screen: command.type === "startRun" ? "GAME" : s.screen,
+        lastPlayedCards: switched ? [] : playedBefore,
+        screen: switched ? "MENU" : command.type === "startRun" ? "GAME" : s.screen,
         wipeCount: command.type === "startRun" ? s.wipeCount + 1 : s.wipeCount,
-        unlockAlerts: [...s.unlockAlerts, ...addedAlerts],
+        unlockAlerts: switched ? [] : [...s.unlockAlerts, ...addedAlerts],
       }));
       return true;
     } catch (err) {

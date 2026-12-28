@@ -66,7 +66,7 @@ export type SoloCommand=
  | {type:"useConsumable"|"pickPackOption";id:number;targetCardIds?:number[]}
  | {type:"buyShopItem";id:number;buyAndUse?:boolean;targetCardIds?:number[]};
 export type SoloRequest={revision:number;command:SoloCommand};
-export type SoloSnapshot={revision:number;profile:SoloProfile;run:SoloRunView|null;unlockedJokers?:number[]};
+export type SoloSnapshot={revision:number;profile:SoloProfile;run:SoloRunView|null;unlockedJokers?:number[];hasAlternateSave?:boolean};
 export type BlindDefinition={id:string;key:string;name:string;factor:number;finisher:boolean;color:string;minAnte:number;reward:number};
 export type SoloCatalog={
   decks:{key:string;unlock:string}[];stakes:{key:string;targets:number[]}[];
