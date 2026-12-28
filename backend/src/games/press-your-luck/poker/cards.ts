@@ -32,18 +32,18 @@ function scoreExactFive(five: string[]) {
   const strHi = straightFive(ns);
 
   const packScore = (kind: number, kickers: number[]) => ({
-    kind,
+    kind, kickers,
     label: labels[kind]!,
     bestFive: five,
     score: Array.from({ length: 5 }, (_, i) => kickers[i] ?? 0).reduce((a, n) => a * 15 + n, kind),
   });
 
-  if (isFlush && strHi) return packScore(8, [strHi]);
+  if (five.length===5 && isFlush && strHi) return packScore(8, [strHi]);
   const c0 = count(ranks[0]!);
   const c1 = count(ranks[1] ?? 0);
   if (c0 === 4) return packScore(7, [ranks[0]!, ranks[1]!]);
   if (c0 === 3 && c1 === 2) return packScore(6, [ranks[0]!, ranks[1]!]);
-  if (isFlush) return packScore(5, ns);
+  if (five.length===5 && isFlush) return packScore(5, ns);
   if (strHi) return packScore(4, [strHi]);
   if (c0 === 3) return packScore(3, ranks);
   if (c0 === 2 && c1 === 2) return packScore(2, ranks);
@@ -72,4 +72,15 @@ export function strength(cs: string[]) {
     }
   }
   return best;
+}
+
+const face=(n:number)=>n===14?"A":n>10?"JQK"[n-11]:String(n);
+export function describe(cards:string[]){
+  const {kind,label,kickers}=strength(cards);
+  const royal=kind===8&&kickers[0]===14;
+  const place=royal?1:10-kind;
+  const ranks=kickers.slice(0,kind===2||kind===6||cards.length===2&&!kind?2:1).map(face).join(" & ");
+  const vi=royal?"Thùng phá sảnh lớn":label.vi+" "+ranks;
+  const en=royal?"Royal flush":label.en+" "+ranks;
+  return text(`${vi} · Hạng ${place}/10`,`${en} · Rank ${place}/10`);
 }

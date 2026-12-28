@@ -64,6 +64,7 @@ export function StageSeats({
                 "mt-seat" +
                 (my ? " self" : "") +
                 (info?.active ? " active" : "") +
+                (info?.isDealer ? " dealer" : "") +
                 (target === s.playerId ? " mark" : "") +
                 (info?.out ? " out" : "") +
                 readyClass

@@ -1,0 +1,101 @@
+.pk-heading,.pk-meter,.pk-pots,.pk-results>div,.pk-raise>div,.pk-sample,.pk-streets{
+  display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap
+}
+.pk-heading,.pk-meter,.pk-pots,.pk-results,.pk-guide{
+  font:800 clamp(12px,1.7cqw,16px)/1.25 var(--font-display);color:#fff8dc;text-align:center
+}
+.pk-heading{gap:16px;text-transform:uppercase;letter-spacing:.06em}
+.pk-heading strong,.pk-results>strong,.pk-guide h3{color:#ffdf63}
+[data-game=poker]:has(.pk-board) .mt-cloth{
+  background:radial-gradient(ellipse,#167897,#104378 69%,#181749);
+  box-shadow:inset 0 0 0 2px #67eaff,inset 0 0 34px #080b44
+}
+[data-game=poker]:has(.pk-board) .mt-etch{opacity:.07}
+.mt-room [data-game=poker]:has(.pk-board) .mt-seat{left:clamp(12%,var(--x),88%)!important}
+.pk-role,.pk-chip{position:absolute;display:flex;align-items:center;justify-content:center;
+  font:900 12px/1 system-ui;box-shadow:0 3px 0 #080d32,0 4px 9px #080d3277;pointer-events:none;z-index:5}
+.pk-role{top:-15px;right:-5px;border-radius:100%;width:clamp(23px,3.6cqw,30px);aspect-ratio:1;
+  color:#151738;background:#fffdf2;border:3px solid #ffcb38}
+.pk-role[data-role=SB]{background:#0964c2;border-color:#6dedff;color:white}
+.pk-role[data-role=BB]{background:#ff8926;border-color:#ffe096}
+.pk-chip{top:105%;left:50%;translate:-50%;gap:4px;background:#181534;border:1px solid #fdb945;
+  padding:2px 6px;border-radius:20px;color:#ffefbe}
+.pk-chip[data-above=true]{top:auto;bottom:105%}
+.pk-chip[data-empty=true]{opacity:0}
+.pk-chip:before,.pk-pots span:first-child:before{content:"";display:inline-block;width:13px;height:13px;
+  border-radius:50%;border:3px dashed #fff0ae;background:#fc4858;box-shadow:0 2px #af1621}
+.pk-pots{gap:4px;margin-bottom:8px;max-width:88%}
+.pk-pots span,.pk-meter strong{background:#0a163bf2;color:#8ffaff;border:1px solid;
+  padding:4px 9px;border-radius:16px;box-shadow:0 3px #070e2e}
+.pk-pots span:first-child{color:#ffdc62}
+.pk-pots span:first-child:before{margin-right:6px;vertical-align:-1px}
+.pk-pots b{color:white}
+.pk-board{width:min(75%,370px);display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(3px,.7cqw,8px);align-items:center}
+.pk-board>div{min-width:0;perspective:600px}
+.pk-board small{font-weight:900;text-align:center;justify-self:center;padding-top:4px}
+.pk-board small:first-of-type{grid-column:span 3;width:100%;border-bottom:2px solid #71f6ff}
+.pk-board .mt-card.tiny,.pk-results .mt-card.tiny,.pk-sample .mt-card.tiny{
+  width:100%;border-width:1px;font-size:clamp(11px,2cqw,17px);border-radius:10%
+}
+:is(.pk-board,.pk-results,.pk-sample) .mt-card.tiny b{display:block;top:6%;left:7%;z-index:1}
+:is(.pk-board,.pk-results,.pk-sample) .mt-card.tiny strong{display:none}
+:is(.pk-board,.pk-results,.pk-sample) .mt-pip{font-size:1.5em;translate:0 15%}
+.pk-board .mt-card.back{background:repeating-linear-gradient(45deg,#17295c 0 4px,#2752aa 4px 8px);border-color:#98ddff}
+.pk-board .mt-card.back b{position:static}
+.mt-studio:not(.still) .pk-open{animation:pk-flip .38s ease-out var(--flip-delay,0s) backwards}
+.pk-open:nth-child(2){--flip-delay:.1s}
+.pk-open:nth-child(3){--flip-delay:.2s}
+.pk-open:nth-child(4){--flip-delay:.35s}
+.pk-open:nth-child(5){--flip-delay:.52s}
+[data-game=poker] .mt-burst i{animation-delay:calc(.68s + var(--delay))}
+@keyframes pk-flip{
+  from{transform:perspective(480px) rotateY(-95deg) translateY(-12px);opacity:0}
+  75%{transform:perspective(480px) rotateY(9deg)}
+  to{transform:perspective(480px) rotateY(0)}
+}
+.pk-meter{gap:4px}
+.pk-meter>button,.pk-guide button{min-height:40px;padding:0 10px;border-radius:10px;
+  background:#332b73;border:1px solid #b0a5ff;color:white;box-shadow:0 3px #100b30;cursor:pointer}
+.pk-meter>button:active,.pk-guide button:active{transform:translateY(3px)}
+.pk-meter strong{color:#ffed98}
+.pk-guide{container-type:inline-size;width:100%;margin:12px auto}
+dialog.pk-guide{margin:auto;background:#0c1738;color:white;border:2px solid #67eaff;border-radius:16px;
+  width:min(94vw,490px);max-height:86dvh;padding:0 12px 12px}
+.pk-guide::backdrop{background:#030621cb}
+.pk-guide form,.pk-ranks li{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.pk-guide form{position:sticky;top:0;z-index:2;background:#0c1738;padding:6px 0}
+.pk-guide h3,.pk-guide p{margin:10px 0}
+.pk-ranks{padding:0;list-style:none}
+.pk-ranks li{padding:7px 2px;border-top:1px solid #7180bf77;text-align:left;font-size:clamp(11px,4cqw,15px)}
+.pk-sample{flex-wrap:nowrap;gap:3px;margin-top:4px}
+.pk-sample>span{width:min(10cqw,36px);display:flex}
+.pk-streets{gap:2.5cqw;color:#a6faff}
+.pk-streets .pk-sample>span{width:min(9.8cqw,43px)}
+.pk-sample .mt-card.tiny{font-size:clamp(10px,3.6cqw,13px)}
+.pk-keep{outline:2px solid #ffd700;box-shadow:0 0 10px #ffcb45;border-radius:4px}
+.pk-results>div{margin-top:10px;align-items:flex-start}
+.pk-results>div>div{width:clamp(75px,14cqw,116px);font-size:12px}
+.pk-results b{display:block;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;margin-bottom:16px}
+.pk-results .mt-card.tiny{width:43%;margin:0 2% 7px;font-size:12px}
+.mt-room [data-game=poker] .pk-raise{width:min(95cqw,550px);display:grid;gap:5px}
+.pk-raise>div{flex-wrap:nowrap}
+.mt-room [data-game=poker] .pk-raise .mt-key{flex:1;min-width:0;padding:3px 1px;font-size:clamp(10px,2.8cqw,14px)}
+.pk-raise strong{display:block;margin-top:2px}
+.mt-room [data-game=poker] .pk-raise input{width:100%;height:32px;accent-color:#ffd600;cursor:pointer}
+.pk-raise>div:last-child button:last-child{flex:2}
+@container(max-width:650px){
+  .pk-board{width:78%}
+  .pk-pots{font-size:10px;gap:2px}
+  .pk-pots span{padding:3px 5px}
+  .pk-chip,.pk-role{font-size:10px}
+  .pk-meter strong{padding:4px 6px}
+  .pk-meter>button{min-height:32px}
+  .pk-board .mt-card.win-lift{transform:translateY(-6px)!important}
+  .pk-results>div{gap:4px}
+}
+@media(max-height:760px){
+  .mt-room[data-playing] [data-game=poker]:has(.pk-board){gap:4px}
+  .mt-room[data-playing] [data-game=poker] .mt-fan{--w:min(14cqw,9dvh);min-height:0}
+  .mt-room[data-playing] [data-game=poker] .mt-caption{min-height:30px}
+  .pk-board{max-width:40dvh}
+}

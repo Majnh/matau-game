@@ -50,3 +50,29 @@ it("awards short stack the main pot and second pair the side pot",()=>{
   payout(s);
   expect(s.players.map(p=>p.net)).toEqual([20,10,-30]);
 });
+
+import {describe} from "./cards";
+it("offers legal raise-to sizes and private strength starting preflop",()=>{
+  const players=[0,1,2].map(i=>({playerId:"p"+i,seatIndex:i,displayName:"P"+i}));
+  const s=plugin.setupMatch({seed:"a".repeat(64),matchId:"pre",players,settings:{ante:false},dealerIndex:0});
+  s.players[0]!.hand=["@C09","@C13"];
+  const v=view(s,"p0");
+  expect(v.myHandStrength?.en).toContain("High card");
+  expect(v.players.map(p=>[p.roleTag,p.streetBet])).toEqual([["D",0],["SB",1],["BB",2]]);
+  expect(v.quickRaises?.map(r=>r.amount)).toEqual([4,5,6,7,s.players[0]!.stack]);
+  expect(view(s,null).myHandStrength).toBeUndefined();
+  expect(view(s,"p1").quickRaises).toBeUndefined();
+  s.players[0]!.stack=3;
+  expect(view(s,"p0").quickRaises?.map(r=>r.amount)).toEqual([3,3,3,3,3]);
+  expect(describe(["@C13","@D13","@S09","@H09","@C05"]).vi).toContain("K & 9 · Hạng 8/10");
+});
+
+import {bot} from "./bot";
+it("changes the decision with pot odds for the same weak hand",()=>{
+  const players=[0,1,2].map(i=>({playerId:"p"+i,seatIndex:i,displayName:"P"+i}));
+  const s=plugin.setupMatch({seed:"a".repeat(64),matchId:"odds",players,settings:{ante:false},dealerIndex:0});
+  s.players[0]!.hand=["@C02","@H07"];
+  expect(bot(s).type).toBe("fold");
+  s.players.forEach(p=>p.paid+=10);
+  expect(bot(s).type).toBe("call");
+});

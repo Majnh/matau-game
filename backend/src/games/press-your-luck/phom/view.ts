@@ -1,6 +1,7 @@
 import { frame, option, show } from "../../french";
 import { text } from "../../../contracts/game-config";
-import { best, options } from "./cards";
+import { options } from "./cards";
+import {analysis} from "./analysis";
 import { mayTake, type State } from "./rules";
 
 export function view(s: State, id: string | null) {
@@ -11,10 +12,16 @@ export function view(s: State, id: string | null) {
     s.top ? [s.top] : [],
     (i) => {
       const pl = s.players[i]!;
-      const tag = pl.redeal ? " · TÁI!" : pl.lowered ? " · Đã hạ" : "";
-      return `${Math.min(4, pl.drops)}/4 · ${pl.taken.length} ăn${tag}`;
+      const count = `${Math.min(4, pl.drops)}/4 · ${pl.taken.length}`;
+      return text(count+" ăn"+(pl.redeal?" · Tái":pl.lowered?" · Đã hạ":""),
+        count+" taken"+(pl.redeal?" · Extra turn":pl.lowered?" · Lowered":""));
     }
   );
+  v.discardsBySeat=Object.fromEntries(s.players.map(p=>[p.id,p.discards]));
+  v.eatenBySeat=Object.fromEntries(s.players.map(p=>[p.id,p.taken]));
+  v.meldsBySeat=Object.fromEntries(s.players.map((p,i)=>[p.id,s.over?s.finish[i]!.groups:p.table]));
+  const seat=s.players.findIndex(p=>p.id===id);
+  if(seat>=0)v.myPhomAnalysis=analysis(s,seat);
   if (v.actor === id) {
     const p = s.players[s.actor]!;
     if (s.discard) {
@@ -28,7 +35,7 @@ export function view(s: State, id: string | null) {
           p.redeal || p.drops >= 3 ? "Lower & Discard" : "Discard"
         ),
       ];
-      const groups = best(p.hand, p.taken).groups.map(show).join(" · ");
+      const groups = v.myPhomAnalysis!.melds.map(show).join(" · ");
       v.status = groups
         ? text((p.redeal ? "Tái hạ · " : "") + "Phỏm " + groups, (p.redeal ? "Tái · " : "") + "Melds " + groups)
         : text(p.redeal ? "Lượt Tái: Chọn 1 lá để đánh chốt" : "Chọn 1 lá rác để đánh", "Choose a card to discard");

@@ -45,9 +45,12 @@ export function apply(s:State,m:CardMove){
     const cs=m.cards??[];
     if(m.type!=="play"||new Set(cs).size!==cs.length||cs.some(c=>!p.hand.includes(c))||!beats(cs,s.board))throw Error("Invalid play");
     p.hand=p.hand.filter(c=>!cs.includes(c));
-    if(s.board.length===1 && rank(s.board[0]!)===2)pay(s,s.players[s.leader]!,p,5,text("Chặt 2","Cut a two"));
+    const cut=s.board.length>0&&s.board.length<=2&&s.board.every(c=>rank(c)===2);
+    if(cut)pay(s,s.players[s.leader]!,p,5*s.board.length,
+      text("Chặt Heo ×"+5*s.board.length,"Cut twos ×"+5*s.board.length));
     s.spent.push(...cs);
     s.board=cs;s.leader=i;s.note=text(p.name+" đánh",p.name+" played");
+    if(cut)s.note=text(p.name+" chặt Heo +"+p.lines.at(-1)!.points,p.name+" cut twos +"+p.lines.at(-1)!.points);
     if(s.caller>=0 && i!==s.caller)return finish(s,i,s.caller);
     if(!p.hand.length)return finish(s,i,shape(cs)!.top===15?i:-1);
   }

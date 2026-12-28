@@ -1,0 +1,144 @@
+/* Scoped Coup (lat-mat) UI Overhaul — Balatro Polychrome tactile clarity */
+.lm-console{width:min(100%,780px);display:flex;flex-direction:column;gap:8px}
+.lm-roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:0}
+.lm-role-btn{
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:3px;
+  padding:6px 6px 5px;min-height:68px;border-radius:12px;color:#fff8e6;
+  background:linear-gradient(155deg,#4b1d39,#1b1230 78%);border:2px solid #ffb84d66;
+  box-shadow:0 4px 0 #120823,0 6px 12px #0006;transition:transform 60ms,border-color 140ms,box-shadow 140ms,filter 140ms
+}
+.lm-role-btn.is-real{border-color:#2ee8a588;background:linear-gradient(155deg,#16443d,#131c36 80%)}
+.lm-role-btn:enabled:hover{filter:brightness(1.12)}
+.lm-role-btn:enabled:active{transform:translateY(3px)}
+.lm-role-btn[aria-pressed="true"]{
+  border-color:#5efaff;background:linear-gradient(155deg,#154e75,#122449 85%);
+  box-shadow:0 0 0 2px #5efaff55,0 0 18px #18c8ff80,0 4px 0 #0a2442
+}
+.lm-role-btn:disabled{opacity:.5;filter:grayscale(.5)}
+.lm-role-head{display:inline-flex;align-items:center;justify-content:center;gap:4px;font-size:clamp(11px,1.8cqw,14px);line-height:1.1;max-width:100%}
+.lm-role-head b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lm-role-ico{font-size:1.1em;line-height:1}
+.lm-role-effect{font:900 clamp(11px,1.7cqw,13px)/1.15 var(--font-mono);color:#ffe26a;text-shadow:0 1px 2px #000a}
+.lm-truth-pill{
+  display:inline-block;border-radius:999px;padding:2px 7px;font:800 clamp(9px,1.3cqw,11px)/1.15 var(--font-sans);
+  letter-spacing:.01em;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis
+}
+.lm-truth-pill.real{background:#0b4738;color:#6effcc;border:1px solid #2ee8a5}
+.lm-truth-pill.bluff{background:#4e2208;color:#ffc078;border:1px solid #ff9234}
+
+/* 1-Tap Target Picker Bar right above Confirm */
+.lm-target-bar{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;padding:6px 10px;border-radius:12px;
+  background:linear-gradient(120deg,#32122fee,#121b3dee);border:1.5px solid #ffd45a99;box-shadow:0 3px 10px #0007
+}
+.lm-target-label{font:800 clamp(11px,1.6cqw,13px)/1.2 var(--font-display);color:#ffe285;white-space:nowrap}
+.lm-target-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.lm-target-chip{
+  display:inline-flex;align-items:center;gap:6px;padding:5px 10px;min-height:34px;border-radius:999px;
+  background:#1b2248;color:#fff6df;border:2px solid #8a95d6;font-size:clamp(11px,1.55cqw,13px);
+  box-shadow:0 3px 0 #0c1029;transition:transform 60ms,border-color 140ms,background 140ms
+}
+.lm-target-chip:hover{border-color:#ffd659;background:#2b2c60}
+.lm-target-chip:active{transform:translateY(2px)}
+.lm-target-chip.selected{
+  background:linear-gradient(135deg,#c21849,#7d153e);border-color:#ffea78;
+  box-shadow:0 0 14px #ff6e4099,0 3px 0 #4d0a20
+}
+.lm-target-meta{font-family:var(--font-mono);font-size:.92em;color:#ffe27a}
+
+/* Pulsing targetable rival seats on the table */
+.mt-studio[data-game="lat-mat"] .mt-seat[aria-pressed="false"]:not(.out){
+  outline:2.5px dashed #ffd659;outline-offset:2px;animation:lm-aim-pulse 1.05s ease-in-out infinite alternate
+}
+@keyframes lm-aim-pulse{
+  from{box-shadow:0 0 8px #ffaa2b88,0 3px 0 #110d29}
+  to{box-shadow:0 0 22px #ffe055ee,0 3px 0 #5b2b0a}
+}
+
+/* Phase Response Box with Consequence Subtitles */
+.lm-response-wrap{width:min(100%,720px);display:flex;flex-direction:column;gap:8px}
+.lm-response-summary{
+  padding:8px 12px;border-radius:12px;background:linear-gradient(135deg,#3c102ce8,#12183ae8);
+  border:1.5px solid #ffd25c99;color:#fff6e0;font-size:clamp(12px,1.75cqw,15px);line-height:1.3;box-shadow:0 4px 12px #0007
+}
+.lm-response-actor{color:#7df6ff;font-weight:900}
+.lm-response-role{color:#ffe066;font-weight:900}
+.lm-response-effect{color:#e4ddff;font-family:var(--font-sans);font-weight:600;font-size:.92em}
+.lm-response-target b{color:#ff9c8a}
+.lm-response-shield{margin-top:4px;font:700 12px/1.25 var(--font-sans);color:#82ffd4}
+.lm-response-btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.lm-response-btns.single{grid-template-columns:1fr}
+.lm-key-stack{display:flex;flex-direction:column;align-items:center;gap:2px}
+.lm-key-main{font-size:clamp(13px,2cqw,17px);letter-spacing:.02em}
+.lm-key-sub{font:700 clamp(10px,1.35cqw,12px)/1.15 var(--font-sans);text-transform:none;opacity:.94;text-shadow:0 1px 1px #0009}
+
+/* Floating Non-Blocking 6-Role Cheat Sheet */
+.lm-cheat-anchor{position:absolute;top:8px;right:8px;z-index:16;pointer-events:auto}
+.lm-cheat-btn{
+  display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;
+  background:linear-gradient(145deg,#42173aee,#181739ee);color:#ffe899;border:1.5px solid #ffd564aa;
+  font:800 clamp(11px,1.5cqw,13px)/1.1 var(--font-display);box-shadow:0 3px 0 #140824,0 5px 12px #0007;
+  transition:transform 60ms,filter 120ms
+}
+.lm-cheat-btn:hover{filter:brightness(1.15)}
+.lm-cheat-btn.open{border-color:#6df9ff;color:#fff}
+.lm-cheat-popover{
+  position:absolute;top:calc(100% + 6px);right:0;width:min(300px,84vw);max-height:min(62dvh,410px);
+  overflow-y:auto;text-align:left;border-radius:14px;padding:10px;
+  background:linear-gradient(160deg,#1b0f2df5,#0c132ff7);border:1.5px solid #ffd25caa;
+  box-shadow:0 14px 32px #000b;color:#fff6e5;font-family:var(--font-sans)
+}
+.lm-cheat-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;color:#ffe070;font:900 13px/1.2 var(--font-display)}
+.lm-cheat-close{display:grid;place-items:center;width:24px;height:24px;border-radius:6px;background:#ffffff1a;color:#fff}
+.lm-cheat-list{display:grid;gap:5px;list-style:none;padding:0;margin:0}
+.lm-cheat-item{padding:5px 8px;border-radius:9px;background:#ffffff0e;border:1px solid #ffffff1a;font-size:12px;line-height:1.25}
+.lm-cheat-item.held{background:#0c4435bb;border-color:#2ee8a588}
+.lm-cheat-item.off{opacity:.52}
+.lm-cheat-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.lm-cheat-tag{font:900 11px/1.1 var(--font-mono);color:#ffe26a;white-space:nowrap}
+.lm-cheat-item p{margin:2px 0 0;color:#e4def5;font-size:11px}
+.lm-cheat-own{display:inline-block;margin-top:2px;font-style:normal;font-weight:800;font-size:10px;color:#6effcc}
+.lm-cheat-disabled{display:inline-block;margin-top:2px;font-style:normal;font-size:10px;color:#a9a7c7}
+.lm-cheat-foot{
+  margin-top:8px;padding-top:6px;border-top:1px solid #ffffff22;display:flex;flex-direction:column;gap:3px;
+  font-size:11px;color:#ffd87a
+}
+
+/* Visual Rule Examples (2 Illustrated Scenarios) */
+.lm-rules-grid{display:grid;gap:10px;margin:12px 0;text-align:left}
+.lm-rule-card{
+  border-radius:14px;padding:10px 12px;background:linear-gradient(145deg,#2b1230,#111834);
+  border:1.5px solid #ffd15e66;color:#fff6e5
+}
+.lm-rule-head{margin-bottom:8px}
+.lm-rule-pill{display:inline-block;padding:3px 9px;border-radius:999px;font:900 12px/1.2 var(--font-display)}
+.lm-rule-pill.bluff{background:#5c250b;color:#ffc278;border:1px solid #ff9234}
+.lm-rule-pill.shield{background:#0d4638;color:#70ffd0;border:1px solid #2ee8a5}
+.lm-rule-flow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}
+.lm-rule-step{display:flex;flex-direction:column;align-items:center;gap:4px;width:66px}
+.lm-rule-step .mt-card{width:60px;font-size:10px}
+.lm-rule-step small{font:700 10px/1.15 var(--font-sans);text-align:center;color:#e6ddf8}
+.lm-rule-step small.warn{color:#ffc278}
+.lm-rule-step small.safe{color:#70ffd0}
+.lm-rule-arrow{font-size:18px;font-weight:900;color:#ffd85c}
+.lm-rule-outcome{flex:1 1 140px;min-width:130px;display:flex;flex-direction:column;gap:4px}
+.lm-rule-outcome p{margin:0;font:600 12px/1.35 var(--font-sans);color:#f3ecff}
+.lm-badge-danger,.lm-badge-safe{display:inline-block;width:fit-content;padding:2px 8px;border-radius:7px;font:900 11px/1.2 var(--font-display)}
+.lm-badge-danger{background:#9f1239;color:#ffe4e6;border:1px solid #fb7185}
+.lm-badge-safe{background:#065f46;color:#d1fae5;border:1px solid #34d399}
+
+@container (max-width: 650px){
+  .lm-roles{gap:5px}
+  .lm-role-btn{min-height:60px;padding:5px 4px 4px}
+  .lm-truth-pill{padding:1px 5px;font-size:9px}
+  .lm-target-bar{padding:5px 6px;gap:4px}
+  .lm-target-chip{padding:4px 8px;min-height:30px}
+  .lm-response-summary{padding:6px 9px;font-size:12px}
+  .lm-response-btns{gap:6px}
+  .lm-cheat-anchor{top:4px;right:4px}
+  .lm-cheat-btn{padding:4px 8px;font-size:11px}
+}
+@media (max-height: 675px){
+  .lm-role-btn{min-height:54px;padding:4px;gap:2px}
+  .lm-console{gap:5px}
+}

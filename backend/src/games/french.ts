@@ -50,16 +50,17 @@ export function result(s:Base,title:BilingualText,details:(i:number)=>BilingualT
         pointBreakdown:p.lines.length?p.lines:[{label:text("Hòa","Even"),points:0}]};
     })};
 }
-export function frame(s:Base,id:string|null,stage:BilingualText,board:string[],details:(i:number)=>string):PlayingView{
+export function frame(s:Base,id:string|null,stage:BilingualText,board:string[],details:(i:number)=>string|BilingualText):PlayingView{
   return {turn:s.turn,actor:s.over?"":s.players[s.actor]!.id,stage,status:s.note,stock:s.deck.pile.length,
     hand:s.players.find(p=>p.id===id)?.hand??[],board,options:[],
     players:s.players.map((p,i)=>({id:p.id,count:p.hand.length,detail:details(i)}))};
 }
 const move=z.object({type:z.string(),turn:z.number().int(),cards:z.array(z.string()).max(10).optional(),
-  amount:z.number().int().positive().optional()}).strict();
+  targetPlayerId:z.string().min(1).optional(),amount:z.number().int().positive().optional()}).strict();
 
 export function plugin<S extends Base>(manifest:GameManifest,setup:(p:Setup)=>S,apply:(s:S,m:CardMove)=>void,
-  bot:(s:S)=>CardMove,view:(s:S,id:string|null)=>PlayingView,settle:(s:S)=>MatchResult):
+  bot:(s:S)=>CardMove,view:(s:S,id:string|null)=>PlayingView,settle:(s:S)=>MatchResult,
+  publicCards:(s:S,i:number)=>string[]=()=>[]):
   MaTauGamePlugin<S,CardMove,PlayingView>{
   return {manifest, getRecommendedSettings:n=>manifest.recommendationsByPlayerCount.find(x=>x.playerCount===n)!.recommendedSettings,
     setupMatch:setup,isMatchOver:s=>s.over,getPendingActorIds:s=>s.over?[]:[s.players[s.actor]!.id],
@@ -69,7 +70,7 @@ export function plugin<S extends Base>(manifest:GameManifest,setup:(p:Setup)=>S,
       apply(s,m); s.turn++; return s;
     },
     getBotAction:bot,getPlayerView:view,getSpectatorView:s=>view(s,null),
-    getForbiddenTokensForViewer:(s,id)=>[s.deck.seed,...s.deck.pile,...s.players.flatMap(p=>p.id===id||s.over?[]:p.hand)],
+    getForbiddenTokensForViewer:(s,id)=>[s.deck.seed,...s.deck.pile,...s.players.flatMap((p,i)=>p.id===id||s.over?[]:p.hand.filter(c=>!publicCards(s,i).includes(c)))],
     checkInvariant(s){
       const all=[...s.deck.pile,...s.spent,...s.players.flatMap(p=>p.hand)];
       if(all.length!==52||new Set(all).size!==52||all.some(c=>!pack.includes(c)))return "Physical count";

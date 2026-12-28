@@ -12,6 +12,8 @@ export function setup(input: Setup) {
     hand: p.hand.sort(sort),
     taken: [] as string[],
     drops: 0,
+    discards: [] as string[],
+    table: [] as string[][],
     lowered: false,
     redeal: false,
   }));
@@ -96,7 +98,7 @@ function resolve(s: State, winner = -1) {
         }
       }
       f.score = sum(f.loose.map(rank));
-      table.push(...f.groups.map((g) => [...g]));
+      table.push(...f.groups);
       if (!f.score) {
         winner = i;
         break;
@@ -179,12 +181,14 @@ export function apply(s: State, m: CardMove) {
 
   const plan = options(p.hand, p.taken).find((x) => x.c === m.cards?.[0]);
   if (m.type !== "discard" || m.cards?.length !== 1 || !plan) throw Error("Protected card");
+  p.discards.push(plan.c);
   s.spent.push(plan.c);
   s.top = plan.c;
   p.hand = p.hand.filter((c) => c !== plan.c);
   p.drops++;
   const wasRedeal = p.drops > 4;
   if (p.drops >= 4) {
+    p.table = plan.groups;
     p.lowered = true;
     p.redeal = false;
   }

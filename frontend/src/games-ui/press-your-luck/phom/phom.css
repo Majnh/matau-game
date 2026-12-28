@@ -1,0 +1,194 @@
+/* Dedicated Phỏm (Tá Lả) Tabletop — Royal Amethyst, Jade Melds & Gold Eaten Trays */
+.ph-topbar{gap:8px 14px;font-size:clamp(11px,1.6cqw,14px)}
+.ph-top-title{color:#f0cfff;font-weight:900}
+.ph-top-stock strong{color:#7df6ff;font-family:var(--font-mono)}
+.ph-top-unit strong{color:#ffd86b;font-family:var(--font-mono)}
+
+/* Center Nọc Deck & Enlarged Latest Discard */
+.ph-center{width:72%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;z-index:7}
+.ph-center-pods{display:flex;align-items:center;justify-content:center;gap:clamp(12px,3cqw,28px)}
+.ph-stock-pod{
+  display:flex;flex-direction:column;align-items:center;gap:5px;padding:6px 10px;border-radius:14px;
+  background:#1c0d36cc;border:1.5px solid #c084fc88;color:#f3e8ff;transition:transform 120ms,box-shadow 150ms
+}
+.ph-stock-pod.clickable{border-color:#67e8f9;box-shadow:0 0 18px #22d3ee66,0 4px 0 #120829}
+.ph-stock-pod.clickable:hover{transform:translateY(-2px);filter:brightness(1.1)}
+.ph-stock-pod.clickable:active{transform:translateY(2px)}
+.ph-deck-stack{position:relative;display:inline-flex}
+.ph-stack-layer{
+  position:absolute;inset:0;transform:translate(-4px,4px) rotate(-4deg);border-radius:7px;
+  background:#3b1a66;border:1.5px solid #f5d0feaa;pointer-events:none
+}
+.ph-deck-stack .mt-card.tiny{width:clamp(40px,7.8cqw,58px);border-width:2px;border-radius:7px}
+.ph-deck-stack .mt-card.tiny.back b{display:block;position:static;font-size:.85em}
+.ph-pod-label{font:800 clamp(10px,1.4cqw,12px)/1.15 var(--font-display);color:#e9d5ff}
+.ph-pod-label strong{color:#7df6ff;font-family:var(--font-mono)}
+
+.ph-latest-pod{
+  display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 12px;border-radius:14px;
+  background:#22113cd6;border:1.5px solid #e9d5ff66;min-width:clamp(82px,14cqw,116px)
+}
+.ph-latest-pod.eatable{
+  border:2px solid #facc15;background:linear-gradient(155deg,#4c1d95ee,#3b0764ee);
+  box-shadow:0 0 24px #facc1599,0 4px 0 #1e0a3d
+}
+.ph-latest-pod.chot{
+  border-color:#fb923c;box-shadow:0 0 26px #f97316bb,0 4px 0 #431407
+}
+.ph-pod-head{font:900 clamp(9px,1.3cqw,11px)/1.15 var(--font-display);color:#fde68a;white-space:nowrap}
+.ph-latest-pod .mt-card.tiny{
+  width:clamp(48px,9.2cqw,68px);border-width:2px;border-radius:8px;font-size:clamp(13px,2.2cqw,18px);
+  box-shadow:0 0 18px #ffffff33,0 4px 10px #0009
+}
+.ph-latest-pod .mt-card.tiny b{display:block;left:7%;top:6%;font-size:.82em}
+.ph-latest-pod .mt-card.tiny strong{display:block;bottom:2px;font-size:.86em}
+.ph-empty-slot{
+  width:clamp(46px,8.5cqw,62px);aspect-ratio:.72;border-radius:7px;border:1.5px dashed #d8b4fe66;
+  display:grid;place-items:center;padding:4px;font:700 9px/1.15 var(--font-sans);color:#d8b4feaa
+}
+.ph-no-eat{font:700 clamp(9px,1.25cqw,11px)/1.1 var(--font-sans);color:#d8b4fecc}
+
+/* Per-Seat Tabletop Trays (Round 1-4 Discards, Gold Eaten Cards, Emerald Lowered Melds) */
+.ph-tray{
+  position:absolute;transform:translate(-50%,-50%);z-index:6;pointer-events:none;
+  display:flex;flex-direction:column;align-items:center;gap:3px;max-width:34cqw
+}
+.ph-tray.side-left{align-items:flex-start}
+.ph-tray.side-right{align-items:flex-end}
+.ph-discard-row,.ph-eaten-row,.ph-melds-row{display:flex;align-items:center;gap:2px;flex-wrap:wrap}
+.ph-discard-row .ph-tray-card+.ph-tray-card{margin-left:-4px}
+.ph-row-tag{font-size:11px;margin-right:2px;filter:drop-shadow(0 1px 2px #000)}
+.ph-tray-card{
+  position:relative;display:inline-flex;align-items:center;justify-content:center;
+  min-width:clamp(24px,3.6cqw,32px);height:clamp(30px,4.6cqw,40px);padding:0 3px;
+  border-radius:5px;background:#fffdf2;color:#141b36;border:1.5px solid #d6c5ae;
+  font:900 clamp(10px,1.35cqw,12px)/1 var(--font-mono);box-shadow:0 2px 0 #7b6b78,0 3px 6px #0008
+}
+.ph-tray-card.red{color:#d91844}
+.ph-tray-card.eaten-away{opacity:.58;border-style:dashed;border-color:#facc15}
+.ph-tray-card.gold{
+  border:2px solid #facc15;background:linear-gradient(155deg,#fffbeb,#fef08a);
+  box-shadow:0 0 10px #facc1599,0 2px 0 #854d0e
+}
+.ph-tray-card.chot{
+  border:2px solid #fb923c;box-shadow:0 0 10px #f97316aa,0 2px 0 #7c2d12;z-index:2
+}
+.ph-tray-card.meld{
+  border:1.5px solid #34d399;background:linear-gradient(155deg,#ecfdf5,#d1fae5);
+  box-shadow:0 2px 0 #065f46
+}
+.ph-round-dot{
+  position:absolute;top:-5px;left:-4px;width:13px;height:13px;border-radius:999px;
+  background:#1e1038;border:1px solid #d8b4fe;color:#f3e8ff;font:900 8px/11px var(--font-mono);
+  font-style:normal;text-align:center
+}
+.ph-chot-chip{
+  position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);text-decoration:none;
+  padding:0 4px;border-radius:4px;background:linear-gradient(90deg,#ea580c,#dc2626);
+  color:#fffbeb;border:1px solid #fde047;font:900 7.5px/1.3 var(--font-display);white-space:nowrap
+}
+.ph-meld-cluster{
+  display:inline-flex;gap:1px;padding:2px 3px;border-radius:7px;
+  background:#064e3bcc;border:1.5px solid #34d399;box-shadow:0 2px 6px #0007
+}
+
+/* Hand Dock, Deadwood Badge, Connected Emerald PHỎM Bar, Gold Cạ Dot, Lock Badge */
+.ph-hand-dock{display:flex;flex-direction:column;align-items:center;gap:5px;width:100%;margin-top:4px}
+.ph-hand-dock .mt-fan{margin-top:10px}
+.ph-analysis-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:0 6px}
+.ph-score-badge{
+  display:inline-flex;align-items:center;gap:8px;padding:5px 14px;border-radius:999px;
+  background:linear-gradient(135deg,#2e1065,#1e1b4b);border:2px solid #c084fc;color:#f5f3ff;
+  font:800 clamp(11px,1.6cqw,14px)/1.2 var(--font-display);box-shadow:0 3px 0 #14072b
+}
+.ph-score-badge.no-meld{border-color:#fbbf24;color:#fef3c7}
+.ph-score-badge.u-ready{
+  background:linear-gradient(115deg,#059669,#eab308 32%,#ec4899 66%,#8b5cf6);background-size:220% 100%;
+  border-color:#fef08a;color:#fffef5;text-shadow:0 1px 3px #1e0a2e;
+  box-shadow:0 0 22px #facc15cc,0 4px 0 #3b0764;animation:ph-poly 2.8s linear infinite alternate
+}
+.ph-score-meta{padding:1px 8px;border-radius:999px;background:#00000044;font-size:.84em;color:#6ee7b7}
+.ph-score-badge.no-meld .ph-score-meta{color:#fde68a}
+.ph-sort-btn{
+  padding:5px 10px;border-radius:9px;border:1.5px solid #c084fc99;background:#241145e6;
+  color:#f3e8ff;font:800 clamp(10px,1.4cqw,12px)/1.15 var(--font-display);box-shadow:0 3px 0 #110626
+}
+.ph-sort-btn:hover{filter:brightness(1.15)}
+.ph-lock-toast{
+  padding:5px 13px;border-radius:10px;background:linear-gradient(135deg,#78350f,#451a03);
+  border:1.5px solid #fbbf24;color:#fef3c7;font:800 clamp(11px,1.5cqw,13px)/1.25 var(--font-sans);
+  box-shadow:0 4px 12px #0008
+}
+.ph-send-tip,.ph-send-preview{
+  padding:5px 13px;border-radius:10px;background:linear-gradient(135deg,#065f46,#064e3b);
+  border:1.5px solid #6ee7b7;color:#ecfdf5;font:800 clamp(11px,1.45cqw,13px)/1.25 var(--font-sans);
+  margin:4px auto 0;max-width:94%
+}
+
+/* Per-Card Slot Indicators */
+.ph-card-slot{position:relative;width:100%;display:flex;flex-direction:column;align-items:center}
+.ph-hand-dock .mt-fan .mt-card:disabled{opacity:.82}
+.ph-card-slot.is-locked .mt-card{opacity:1;cursor:not-allowed}
+.ph-card-slot.shake{animation:ph-shake 420ms ease-in-out both}
+.ph-card-slot.is-eaten .mt-card{box-shadow:0 0 0 2.5px #facc15,0 4px 10px #0008}
+.ph-lock-pin{
+  position:absolute;top:-10px;right:2px;z-index:7;padding:1px 4px;border-radius:999px;
+  background:#291506ee;border:1px solid #fbbf24;font-size:10px;line-height:1.2;pointer-events:none
+}
+.ph-eaten-pin{
+  position:absolute;top:-10px;left:2px;z-index:7;padding:1px 4px;border-radius:999px;
+  background:#422006ee;border:1px solid #facc15;font-size:10px;line-height:1.2;pointer-events:none
+}
+.ph-send-pin{
+  position:absolute;top:-12px;left:50%;transform:translateX(-50%);z-index:8;padding:1px 5px;
+  border-radius:999px;background:linear-gradient(135deg,#10b981,#059669);border:1px solid #a7f3d0;
+  color:#fff;font:900 9px/1.2 var(--font-display);white-space:nowrap;pointer-events:none
+}
+.ph-meld-bar{
+  position:absolute;bottom:-12px;left:-4px;right:-4px;height:12px;background:linear-gradient(90deg,#10b981,#34d399);
+  color:#022c22;font:900 8.5px/12px var(--font-display);letter-spacing:.04em;text-align:center;
+  box-shadow:0 0 10px #34d399aa;pointer-events:none;z-index:5
+}
+.ph-card-slot.meld-start .ph-meld-bar{left:4px;border-radius:999px 0 0 999px;padding-left:6px;text-align:left}
+.ph-card-slot.meld-end .ph-meld-bar{right:4px;border-radius:0 999px 999px 0}
+.ph-card-slot.meld-start.meld-end .ph-meld-bar{border-radius:999px;text-align:center;padding-left:0}
+.ph-wait-dot{
+  position:absolute;bottom:-10px;width:9px;height:9px;border-radius:999px;
+  background:#facc15;border:1.5px solid #422006;box-shadow:0 0 8px #facc15cc;pointer-events:none
+}
+.ph-controls{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+
+/* Illustrated Phỏm RuleExamples */
+.ph-rules-box{margin:12px 0;text-align:left;display:flex;flex-direction:column;gap:8px}
+.ph-rules-title{font:900 13px/1.2 var(--font-display);color:#e2bbff}
+.ph-rule-list{display:grid;gap:7px}
+.ph-rule-row{
+  display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;
+  border:1.5px solid #c084fc66;background:#1e1038e6;color:#f5f3ff
+}
+.ph-rule-row.tone-emerald{border-color:#34d399;background:linear-gradient(135deg,#064e3b,#161b33)}
+.ph-rule-row.tone-violet{border-color:#c084fc;background:linear-gradient(135deg,#4c1d95,#1e1038)}
+.ph-rule-row.tone-fire{border-color:#fb923c;background:linear-gradient(135deg,#7c2d12,#2b1328)}
+.ph-rule-row.tone-gold{border-color:#facc15;background:linear-gradient(135deg,#713f12,#241238)}
+.ph-rule-cards{display:flex;align-items:center;gap:3px;flex:none}
+.ph-mini-card{
+  display:grid;place-items:center;min-width:28px;height:36px;padding:0 4px;border-radius:5px;
+  background:#fffdf0;color:#131c3a;font:900 12px/1 var(--font-mono);border:1.5px solid #e6d5b8;box-shadow:0 2px 0 #9f8a7c
+}
+.ph-mini-card.red{color:#d81b45}
+.ph-mini-card.badge-tile{background:linear-gradient(135deg,#f59e0b,#db2777);color:#fffbeb;border-color:#fde047}
+.ph-rule-info{min-width:0;flex:1}
+.ph-rule-info strong{display:block;font:900 11.5px/1.2 var(--font-display);color:#fff7cc}
+.ph-rule-info p{margin:3px 0 0;font:600 11px/1.35 var(--font-sans);opacity:.95}
+
+@keyframes ph-poly{from{background-position:0% 50%}to{background-position:100% 50%}}
+@keyframes ph-shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+
+@container (max-width: 650px){
+  .ph-center-pods{gap:8px}
+  .ph-stock-pod,.ph-latest-pod{padding:4px 7px;min-width:68px}
+  .ph-deck-stack .mt-card.tiny{width:34px}
+  .ph-latest-pod .mt-card.tiny{width:40px;font-size:12px}
+  .ph-tray-card{min-width:21px;height:26px;font-size:9.5px}
+  .ph-rule-row{flex-direction:column;align-items:flex-start;gap:6px}
+}

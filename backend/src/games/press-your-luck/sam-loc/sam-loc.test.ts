@@ -9,7 +9,7 @@ it("audits 600 matches",()=>{
   expect(res.totalMatches).toBe(600);
   const dir=new URL("../../../../../docs/audits/",import.meta.url);
   mkdirSync(dir,{recursive:true});
-  const notes="- Mặc định bật Báo Sâm. Chủ phòng có thể tắt trước khi chia.\n- Chặn cùng bộ lớn hơn. Tứ quý chặt một con 2.";
+  const notes="- Mặc định bật Báo Sâm. Chủ phòng có thể tắt trước khi chia.\n- Chặn cùng bộ lớn hơn. Tứ quý chặt một Heo, hai tứ quý chặt đôi Heo. Phạt 5 mỗi Heo. Báo 1 chỉ cảnh báo.";
   writeFileSync(new URL("sam-loc-audit.md",dir),formatAuditMarkdown(plugin,res,notes));
 },90000);
 
@@ -37,4 +37,32 @@ it("recognizes all-red instant hands and charges a blocked caller per opponent",
   apply(s,{turn:2,type:"play",cards:["@S03"]});
   apply(s,{turn:3,type:"play",cards:["@H04"]});
   expect(s.players.map(p=>p.net)).toEqual([-200,100,100]);
+});
+
+import {analyzeCombo,plays} from "./cards";
+import {view} from "./view";
+it("charges five per two, suggests both quads and rejects a single quad",()=>{
+  const s=start(),a="@S03 @H03 @D03 @C03".split(" "),b=a.map(c=>c.replace("03","07"));
+  s.calling=false;s.leader=2;s.board=["@C02","@S02"];
+  s.players[0]!.hand=[...a,...b,"@D12"];
+  s.players[1]!.hand=["@S04"];
+  expect(beats(b,a)).toBe(true);
+  expect(beats(a,s.board)).toBe(false);
+  expect(plays(s.players[0]!.hand,s.board)).toEqual([[...a,...b]]);
+  expect(view(s,"a")).toMatchObject({nextSeatLastCardWarning:true,comboSuggestions:[{cards:[...a,...b]}]});
+  expect(view(s,null).comboSuggestions).toBeUndefined();
+  apply(s,{turn:1,type:"play",cards:[...a,...b]});
+  expect(s.players.map(p=>p.net)).toEqual([50,0,-50]);
+  expect(analyzeCombo("@S06 @C07 @H08 @D09 @C10".split(" ")).label.vi).toBe("Sảnh 5 lá (6→10)");
+});
+
+import {bot} from "./bot";
+it("calls on a high long run with a pair left and blocks a one-card neighbor",()=>{
+  const s=start();
+  s.players[0]!.hand="@C06 @C07 @C08 @C09 @C10 @C11 @C12 @C13 @S04 @H04".split(" ");
+  expect(bot(s).type).toBe("sam");
+  s.calling=false;
+  s.players[1]!.hand=["@D05"];
+  s.players[0]!.hand=["@S04","@H13"];
+  expect(bot(s).cards).toEqual(["@H13"]);
 });

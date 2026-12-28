@@ -7,7 +7,7 @@ import { manifest } from "./config";
 
 type Claim = { role: RoyalRole; target: string | null };
 type Phase = "act" | "respond" | "lose" | "exchange" | "inspect";
-type Outcome = { actor: string; move: RoyalRole | "income" | "unmask"; target: string | null;
+type Outcome = { cost:number; reward:number; shielded:boolean; actor: string; move: RoyalRole | "income" | "unmask"; target: string | null;
   challenger: string | null; truthful: boolean | null; lost: { id: string; role: RoyalRole }[] };
 export function setupMatch(input: Setup) {
   const config = matchSettings(manifest, input);
@@ -55,7 +55,7 @@ function resolveClaim(s: State) {
   const rival = target ? player(s,target) : null;
   const order = s.players.slice(s.current+1).concat(s.players.slice(0,s.current));
   const caller = order.find(p => s.replies.some(r => r.id === p.id && r.challenge));
-  s.last = { actor: me.id, move: role, target, challenger: caller?.id ?? null, truthful: null, lost: [] };
+  s.last = { cost:role==="assassin"?3:0,reward:0,shielded:false,actor: me.id, move: role, target, challenger: caller?.id ?? null, truthful: null, lost: [] };
   s.replies = [];
   if (caller) {
     const proof = me.hand.findIndex(c => c.role === role);
@@ -69,21 +69,21 @@ function resolveClaim(s: State) {
     s.deck = replaceCard(s.deck, me.hand, proof);
     s.wounds.push(caller.id);
   }
+  s.last.reward=reward(role,rival?.coins);
+  me.coins+=s.last.reward;
   switch (role) {
-    case "duke": me.coins += 3; break;
-    case "contessa": me.coins += 2; me.guard = true; break;
+    case "duke": break;
+    case "contessa": me.guard = true; break;
     case "captain": {
-      const amount = Math.min(2,rival!.coins);
-      rival!.coins -= amount;
-      me.coins += amount;
+      rival!.coins -= s.last.reward;
       break;
     }
     case "assassin":
-      if (rival!.guard) rival!.guard = false;
+      if (rival!.guard) { rival!.guard=false; s.last.shielded=true; }
       else s.wounds.push(rival!.id);
       break;
-    case "envoy": me.coins++; s.phase = "exchange"; return;
-    case "inquisitor": me.coins++; s.phase = "inspect"; return;
+    case "envoy": s.phase = "exchange"; return;
+    case "inquisitor": s.phase = "inspect"; return;
   }
   finish(s);
 }
@@ -120,7 +120,7 @@ export function applyAction(s: State, id: string, a: RoyalAction) {
   if (forced(s) && a.type !== "unmask") throw Error("Must unmask");
   if (a.type === "income") {
     me.coins++;
-    s.last = { actor: id, move: "income", target: null, challenger: null, truthful: null, lost: [] };
+    s.last = { cost:0,reward:1,shielded:false,actor: id, move: "income", target: null, challenger: null, truthful: null, lost: [] };
     finish(s);
   } else if (a.type === "unmask" || a.type === "claim") {
     const rival = living(s).find(p => p.id === a.target && p.id !== id);
@@ -128,7 +128,7 @@ export function applyAction(s: State, id: string, a: RoyalAction) {
       const price = finalBell(s) ? 0 : 7;
       if (!rival || me.coins < price) throw Error("Cannot unmask");
       me.coins -= price;
-      s.last = { actor: id, move: "unmask", target: rival.id, challenger: null, truthful: null, lost: [] };
+      s.last = { cost:price,reward:0,shielded:false,actor: id, move: "unmask", target: rival.id, challenger: null, truthful: null, lost: [] };
       s.wounds.push(rival.id);
       finish(s);
     } else {
@@ -172,4 +172,7 @@ export function settleMatch(s: State): MatchResult {
           { label: text("Bắt đúng (tối đa 9)", "Correct calls (cap 9)"), points: Math.min(p.caught,9) }],
         awardBadge: !p.rank ? text("Vương miện", "Crown") : p.caught ? text("Mắt thần", "Sharp eye") : undefined };
     }) };
+}
+export function reward(role:RoyalRole,coins=2){
+  return role==="captain"?Math.min(coins,2):{duke:3,assassin:0,contessa:2,envoy:1,inquisitor:1}[role];
 }

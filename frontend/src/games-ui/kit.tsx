@@ -95,6 +95,7 @@ export function Key({ children, onClick, color = "cyan", disabled, code }: {
 
 export type SeatInfo = {
   balance?: number; id: string; detail: string; active?: boolean; count?: number; out?: boolean;
+  isDealer?: boolean;
   shownCards?: Info[]; winningCardIds?: ReadonlySet<string>; handRank?: BilingualText; isWinner?: boolean;
 };
 

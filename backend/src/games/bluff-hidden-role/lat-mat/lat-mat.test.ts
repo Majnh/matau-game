@@ -48,6 +48,7 @@ it("charges three coins, replaces proof and resolves both losses on a wrong chal
   expect(actor.coins).toBe(0);
   expect(actor.hand[0]!.id).not.toBe(proof);
   expect(s.wounds).toEqual([victim.id,victim.id]);
+  expect(plugin.getSpectatorView(s).lossesPending).toEqual([victim.id,victim.id]);
   plugin.applyAction(s,victim.id,{ turn: 1, type: "lose", card: victim.hand[0]!.id });
   plugin.applyAction(s,victim.id,{ turn: 1, type: "lose", card: victim.hand[0]!.id });
   expect(victim.rank).toBe(3);
@@ -70,4 +71,15 @@ it("shows the inspected role only to the inquisitor and enforces the compulsory 
   plugin.applyAction(s,victim.id,{ turn: 2, type: "unmask", target: actor.id });
   expect(victim.coins).toBe(s.threshold-7);
   expect(plugin.checkInvariant!(s)).toBeNull();
+});
+it("explains an assassination against a shield without leaking the proof",()=>{
+  const {s,actor,victim}=court();
+  victim.guard=true;
+  plugin.applyAction(s,actor.id,{turn:1,type:"claim",role:"assassin",target:victim.id});
+  const v=plugin.getSpectatorView(s);
+  expect(v.challenge).toMatchObject({cost:3,reward:0,actor:actor.id,target:victim.id,shielded:true});
+  expect(v.challenge?.wrong.en).toContain("shield");
+  for(const id of v.pending)plugin.applyAction(s,id,{turn:1,type:"respond",challenge:false});
+  expect(s.last).toMatchObject({cost:3,shielded:true,lost:[]});
+  expect(victim.guard).toBe(false);
 });

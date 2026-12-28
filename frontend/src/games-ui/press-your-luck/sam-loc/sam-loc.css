@@ -1,0 +1,180 @@
+/* Dedicated Sâm Lốc (Vietnamese Climbing Card) Tabletop */
+.sl-topbar{gap:8px 14px;font-size:clamp(11px,1.6cqw,14px)}
+.sl-top-stage{color:#7dffe0;font-weight:900}
+.sl-top-unit strong{color:#ffd86b;font-family:var(--font-mono)}
+.sl-top-alert{
+  padding:2px 9px;border-radius:999px;background:linear-gradient(135deg,#dc2626,#b91c1c);
+  border:1.5px solid #fde047;color:#fef9c3;font:900 .88em var(--font-display);
+  animation:sl-pulse-beacon .9s ease-in-out infinite alternate
+}
+
+/* Center Trick & Báo Sâm Card */
+.sl-center{width:86%;display:flex;flex-direction:column;align-items:center;gap:6px}
+.sl-center.shake{animation:sl-shake 420ms cubic-bezier(.36,.07,.19,.97) both}
+.sl-trick-head{display:flex;align-items:center;justify-content:center;gap:6px}
+.sl-board-badge{
+  padding:3px 12px;border-radius:999px;background:#052e2be8;border:1.5px solid #5eead4;
+  color:#ccfbf1;font:900 clamp(10px,1.55cqw,13px)/1.2 var(--font-display);box-shadow:0 3px 8px #0006
+}
+.sl-board-badge.heo{
+  background:linear-gradient(135deg,#9a3412,#7c2d12);border-color:#fde047;color:#fef08a;
+  box-shadow:0 0 16px #f9731699
+}
+.sl-board-badge.open{background:#092528d9;border-color:#2dd4bf77;color:#99f6e4}
+.sl-board-cards{display:flex;justify-content:center;align-items:center;gap:4px;flex-wrap:wrap;padding:3px 0}
+.sl-board-cards .mt-card.tiny{
+  width:clamp(42px,9.2cqw,66px);border-width:2px;border-radius:8px;font-size:clamp(12px,2.1cqw,17px)
+}
+.sl-board-cards .mt-card.tiny b{display:block;left:7%;top:6%;font-size:.8em}
+.sl-board-cards .mt-card.tiny strong{display:block;bottom:2px;font-size:.82em}
+.sl-board-cards .mt-card.tiny.back b{position:static}
+.sl-center-note{font:800 clamp(10px,1.45cqw,13px)/1.25 var(--font-display);color:#d7fff2;text-shadow:0 1px 3px #021716}
+
+/* Opening Báo Sâm Decision Box */
+.sl-call-card{
+  max-width:min(92%,460px);padding:10px 15px;border-radius:14px;
+  background:linear-gradient(155deg,#1d1438ee,#092c2ef2);border:2px solid #facc15;
+  box-shadow:0 6px 0 #07191e,0 0 24px #facc1555;display:flex;flex-direction:column;align-items:center;gap:5px
+}
+.sl-call-badge{
+  padding:2px 10px;border-radius:999px;background:linear-gradient(135deg,#f59e0b,#ea580c);
+  color:#1c0a00;font:900 clamp(10px,1.5cqw,12px) var(--font-display);border:1px solid #fef08a
+}
+.sl-call-text{margin:0;font:700 clamp(11px,1.55cqw,13px)/1.38 var(--font-sans);color:#fff8db;text-align:center}
+.sl-call-sub{font:800 clamp(10px,1.35cqw,12px) var(--font-display);color:#67f7d3}
+
+/* Seat Badges: Báo 1 Beacon, Sam Caller, Passed */
+.sl-seat-flags{
+  position:absolute;transform:translate(-50%,calc(-100% - 20px));z-index:11;pointer-events:none;
+  display:flex;flex-direction:column;align-items:center;gap:2px
+}
+.sl-bao1-tag{
+  padding:2px 8px;border-radius:999px;background:linear-gradient(135deg,#ef4444,#b91c1c);
+  border:2px solid #fde047;color:#fef9c3;font:900 clamp(9px,1.35cqw,11px)/1.15 var(--font-display);
+  white-space:nowrap;box-shadow:0 0 14px #ef4444cc,0 3px 0 #450a0a;
+  animation:sl-pulse-beacon .75s ease-in-out infinite alternate
+}
+.sl-bao1-tag.still{animation:none}
+.sl-caller-tag{
+  padding:2px 8px;border-radius:999px;background:linear-gradient(135deg,#facc15,#f97316);
+  border:1.5px solid #fffbeb;color:#271002;font:900 clamp(9px,1.3cqw,11px)/1.15 var(--font-display);
+  white-space:nowrap;box-shadow:0 3px 0 #7c2d12
+}
+.sl-pass-tag{
+  padding:1px 7px;border-radius:6px;background:#0f172ae0;border:1px solid #64748b;
+  color:#cbd5e1;font:800 clamp(9px,1.2cqw,10px)/1.15 var(--font-display);white-space:nowrap
+}
+
+/* Dramatic Impact Burst Overlay (Chặt Heo / Ăn Trắng / Chặn Sâm) */
+.sl-burst-overlay{
+  position:absolute;inset:0;display:grid;place-items:center;z-index:20;pointer-events:none
+}
+.sl-burst-plaque{
+  padding:10px 22px;border-radius:16px;font:900 clamp(14px,2.8cqw,24px)/1.15 var(--font-display);
+  text-transform:uppercase;letter-spacing:.03em;border:3px solid #fff7c2;
+  animation:sl-burst-pop 520ms cubic-bezier(.18,1.32,.36,1) both
+}
+.sl-burst-overlay.still .sl-burst-plaque{animation:none}
+.sl-burst-overlay.tone-fire .sl-burst-plaque{
+  background:linear-gradient(135deg,#ea580c,#dc2626 55%,#9a3412);color:#fffbeb;
+  box-shadow:0 6px 0 #450a0a,0 0 32px #f97316ee
+}
+.sl-burst-overlay.tone-gold .sl-burst-plaque{
+  background:linear-gradient(125deg,#ca8a04,#f59e0b 45%,#a855f7 85%);color:#fffef0;
+  box-shadow:0 6px 0 #422006,0 0 34px #facc15ee
+}
+.sl-burst-overlay.tone-danger .sl-burst-plaque{
+  background:linear-gradient(135deg,#991b1b,#450a0a);color:#fecaca;border-color:#fb7185;
+  box-shadow:0 6px 0 #260404,0 0 28px #ef4444cc
+}
+
+/* SmartComboBar & Hand Section */
+.sl-hand-section{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;margin-top:4px}
+.sl-hand-section .mt-fan{margin-top:6px}
+.sl-hand-section .mt-fan .mt-card:disabled{opacity:.82}
+.sl-smart-dock{
+  width:min(100%,840px);display:flex;flex-direction:column;align-items:center;gap:5px;padding:0 6px
+}
+.sl-bao1-banner{
+  padding:4px 12px;border-radius:999px;background:linear-gradient(90deg,#7f1d1d,#b91c1c,#7f1d1d);
+  border:1.5px solid #fde047;color:#fef9c3;font:800 clamp(11px,1.55cqw,13px)/1.25 var(--font-display);
+  box-shadow:0 0 14px #ef444480
+}
+.sl-smart-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;width:100%}
+.sl-combo-pill{
+  padding:5px 13px;border-radius:999px;font:800 clamp(11px,1.55cqw,13.5px)/1.25 var(--font-display);
+  border:2px solid #38bdf866;background:#0a1c2be8;color:#d6f5ff;box-shadow:0 3px 0 #040d18
+}
+.sl-combo-pill.tone-valid{background:linear-gradient(135deg,#065f46,#047857);border-color:#6ee7b7;color:#ecfdf5}
+.sl-combo-pill.tone-cut{
+  background:linear-gradient(135deg,#b45309,#dc2626);border-color:#fde047;color:#fffbeb;
+  box-shadow:0 0 16px #f97316aa,0 3px 0 #450a0a
+}
+.sl-combo-pill.tone-warn{background:linear-gradient(135deg,#78350f,#451a03);border-color:#fbbf24;color:#fef3c7}
+.sl-combo-pill.tone-danger{
+  background:linear-gradient(135deg,#991b1b,#450a0a);border-color:#fb7185;color:#ffe4e6;
+  box-shadow:0 0 16px #ef444488
+}
+.sl-dock-tools{display:flex;align-items:center;gap:5px}
+.sl-tool-btn{
+  padding:5px 10px;border-radius:9px;font:800 clamp(10px,1.4cqw,12px)/1.15 var(--font-display);
+  border:1.5px solid #5eead499;background:#072a2be6;color:#ccfbf1;
+  box-shadow:0 3px 0 #021417;transition:transform 60ms,filter .15s
+}
+.sl-tool-btn:hover{filter:brightness(1.15)}
+.sl-tool-btn:active{transform:translateY(2px)}
+.sl-tool-btn.clear{border-color:#fb718599;background:#3f0d1ce6;color:#ffe4e6}
+
+/* Quick Combo Suggestion Chips */
+.sl-chips-strip{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px;max-width:100%
+}
+.sl-chips-head{font:800 clamp(10px,1.35cqw,12px) var(--font-display);color:#99f6e4;margin-right:2px}
+.sl-chip{
+  padding:4px 10px;border-radius:999px;background:#0b2a3ae8;border:1.5px solid #38bdf899;
+  color:#e0f2fe;font:800 clamp(10px,1.4cqw,12px)/1.15 var(--font-display);
+  box-shadow:0 3px 0 #041220;transition:transform 60ms,border-color .15s,background .15s
+}
+.sl-chip:hover{background:#124259;border-color:#7dd3fc}
+.sl-chip:active{transform:translateY(2px)}
+.sl-chip.active{background:linear-gradient(135deg,#059669,#0d9488);border-color:#a7f3d0;color:#fff}
+.sl-chip.cut-two{
+  background:linear-gradient(135deg,#c2410c,#dc2626);border-color:#fde047;color:#fef9c3;
+  box-shadow:0 0 12px #f9731699,0 3px 0 #450a0a
+}
+.sl-controls{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+
+/* Illustrated RuleExamples */
+.sl-rules-box{margin:12px 0;text-align:left;display:flex;flex-direction:column;gap:8px}
+.sl-rules-title{font:900 13px/1.2 var(--font-display);color:#63ffd5}
+.sl-rule-list{display:grid;gap:7px}
+.sl-rule-row{
+  display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;border:1.5px solid #38bdf866;
+  background:#091f2be6;color:#ecfeff
+}
+.sl-rule-row.tone-emerald{border-color:#34d399;background:linear-gradient(135deg,#064e3b,#08272b)}
+.sl-rule-row.tone-fire{border-color:#fb923c;background:linear-gradient(135deg,#7c2d12,#2b1320)}
+.sl-rule-row.tone-danger{border-color:#fb7185;background:linear-gradient(135deg,#7f1d1d,#240a16)}
+.sl-rule-row.tone-gold{border-color:#facc15;background:linear-gradient(135deg,#713f12,#1e1533)}
+.sl-rule-cards{display:flex;align-items:center;gap:3px;flex:none}
+.sl-mini-card{
+  display:grid;place-items:center;min-width:27px;height:36px;padding:0 3px;border-radius:5px;
+  background:#fffdf0;color:#131c3a;font:900 12px/1 var(--font-mono);border:1.5px solid #e6d5b8;box-shadow:0 2px 0 #9f8a7c
+}
+.sl-mini-card.red{color:#d81b45}
+.sl-mini-card.badge-tile{background:linear-gradient(135deg,#f59e0b,#dc2626);color:#fffbeb;border-color:#fde047}
+.sl-rule-arrow{font-style:normal;font-size:13px;padding:0 2px;color:#fde047}
+.sl-rule-info{min-width:0;flex:1}
+.sl-rule-info strong{display:block;font:900 11.5px/1.2 var(--font-display);color:#fff7cc}
+.sl-rule-info p{margin:3px 0 0;font:600 11px/1.35 var(--font-sans);opacity:.95}
+
+@keyframes sl-pulse-beacon{from{transform:scale(1);filter:brightness(1)}to{transform:scale(1.06);filter:brightness(1.2)}}
+@keyframes sl-burst-pop{0%{transform:scale(.45) rotate(-5deg);opacity:0}60%{transform:scale(1.1) rotate(1.5deg);opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}
+@keyframes sl-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+
+@container (max-width: 650px){
+  .sl-seat-flags{transform:translate(-50%,calc(-100% - 14px))}
+  .sl-board-cards .mt-card.tiny{width:clamp(34px,10.5cqw,48px)}
+  .sl-rule-row{flex-direction:column;align-items:flex-start;gap:6px}
+  .sl-combo-pill{font-size:11px;padding:4px 10px}
+}

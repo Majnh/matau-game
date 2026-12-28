@@ -1,3 +1,4 @@
+import type {BilingualText} from "./index";
 export type RoyalRole = "duke" | "assassin" | "captain" | "contessa" | "envoy" | "inquisitor";
 export type RoyalAction = { turn: number } & (
   | { type: "income" }
@@ -15,12 +16,21 @@ export type RowAction = { turn: number } & (
 export type Dish = "wasabi" | "wagyu" | "dumpling" | "dessert" | "tea" | "chili" | "hotpot";
 export type FeastAction = { type: "pick"; turn: number; card: string };
 export type RoyalView = {
+  copies: number;
+  roleGuide: {role:RoyalRole; name:BilingualText; cost:number; reward:number; effect:BilingualText}[];
+  guardEffect: BilingualText;
+  phaseHint: BilingualText;
+  lossesPending: string[];
+  challenge: {
+    actor:string; target:string|null; cost:number; reward:number; shielded:boolean;
+    correct:BilingualText; wrong:BilingualText;
+  } | null;
   phase: "act" | "respond" | "inspect" | "lose" | "exchange";
   turn: number; actor: string; pending: string[]; forced: boolean; price: number; roles: RoyalRole[];
   claim: { role: RoyalRole; target: string | null } | null;
-  last: { actor: string; move: RoyalRole | "income" | "unmask"; target: string | null;
+  last: { cost:number; reward:number; shielded:boolean; actor: string; move: RoyalRole | "income" | "unmask"; target: string | null;
     challenger: string | null; truthful: boolean | null; lost: {id: string; role: RoyalRole}[] } | null;
-  players: { id:string; coins:number; lives:number; guard:boolean; lost:RoyalRole[] }[];
+  players: { id:string; coins:number; lives:number; exposed:number; caught:number; guard:boolean; lost:RoyalRole[] }[];
   hand: {id:string; role:RoyalRole}[]; inspected: RoyalRole | null;
 };
 export type RowPick = { id:string; card:string; cool:boolean };

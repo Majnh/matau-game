@@ -1,12 +1,14 @@
 import { LayoutGroup } from "motion/react";
-import { PhaseResponseBox } from "./PhaseResponseBox";
 import { useEffect, useId, useRef, useState } from "react";
 import type { RoyalRole, RoyalView } from "../../../contracts/games";
 import { Burst, Card, Stage, person, sound, useTable, type Props } from "../../kit";
-import { ActionConsole } from "./ActionConsole";
+import { ActionConsole, type TargetChoice } from "./ActionConsole";
 import { copy, royal } from "./i18n";
+import { PhaseResponseBox } from "./PhaseResponseBox";
 import { PrivateHandBar } from "./PrivateHandBar";
+import { RoleCheatSheet } from "./RoleCheatSheet";
 import { TurnOrderTracker } from "./TurnOrderTracker";
+import "./lat-mat.css";
 
 export function Board(p: Props) {
   const v = p.room.gameView as RoyalView;
@@ -55,7 +57,6 @@ export function Board(p: Props) {
   const eventKey = [last?.actor, last?.move, last?.challenger, last?.lost.length, loss?.id].join("-");
   const prevEventRef = useRef("");
 
-  // Sound + Plain-Language Rolling History Log whenever an outcome resolves
   useEffect(() => {
     if (!last || prevEventRef.current === eventKey) return;
     prevEventRef.current = eventKey;
@@ -94,57 +95,110 @@ export function Board(p: Props) {
   const acting = act && phase === "act";
   const role = current.mode === "role" ? current.role : undefined;
   const coup = v.forced || current.mode === "unmask";
-  const aiming = acting && (coup || (role && info(role).needsTarget));
+  const aiming = acting && (coup || Boolean(role && info(role).needsTarget));
   const target = aiming ? current.target : undefined;
-  const self = v.players.find(x => x.id === me);
-  const hand = <PrivateHandBar view={v} locale={l} compact={acting}
-    selectable={act && (phase==="lose" || phase==="exchange")} selected={current.card}
-    onSelect={card=>setChoice({...current,card})}/>;
+  const self = v.players.find((x) => x.id === me);
+
+  const targets: TargetChoice[] = v.players
+    .filter((x) => x.id !== me && x.lives > 0)
+    .map((x) => ({ id: x.id, name: person(p, x.id), coins: x.coins, lives: x.lives, guard: x.guard }));
+
+  const hand = (
+    <PrivateHandBar
+      view={v}
+      locale={l}
+      compact={acting}
+      selectable={act && (phase === "lose" || phase === "exchange")}
+      selected={current.card}
+      onSelect={(card) => setChoice({ ...current, card })}
+    />
+  );
+
   const step = () => {
     if (pause) return copy.thinking[l];
     if (!self?.lives) return copy.fallen[l];
     if (!act) {
-      if (phase==="respond") return copy.wait[l];
-      const other = person(p,v.pending[0]);
-      return phase==="act" ? (vi?other+" đang chọn nước đi":other+" is choosing a move")
-        : (vi?"Chờ ":"Waiting for ")+other;
+      if (phase === "respond") return copy.wait[l];
+      const other = person(p, v.pending[0]);
+      return phase === "act"
+        ? vi ? `${other} đang chọn nước đi` : `${other} is choosing a move`
+        : (vi ? "Chờ " : "Waiting for ") + other;
     }
-    if (phase==="lose") return vi?"Chọn lá bạn phải lật bỏ":"Pick a card to reveal";
-    if (phase==="exchange") return vi?"Chọn lá bạn muốn đổi":"Pick a card to swap";
-    if (phase==="inspect") return vi?"Giữ hay ép đối thủ đổi lá?":"Keep or replace the rival’s card?";
-    if (phase==="respond" && v.claim) return info(v.claim.role).hint;
+    if (phase === "lose") return vi ? "Chọn lá bạn phải lật bỏ" : "Pick a card to reveal";
+    if (phase === "exchange") return vi ? "Chọn lá bạn muốn đổi" : "Pick a card to swap";
+    if (phase === "inspect") return vi ? "Giữ hay ép đối thủ đổi lá?" : "Keep or replace the rival’s card?";
+    if (phase === "respond" && v.claim) return info(v.claim.role).hint;
     if (aiming && !target) {
       if (v.forced) return copy.forced[l];
-      const prompt = vi?"Chạm ghế đối thủ":"Tap a rival";
-      return role ? prompt+" · "+info(role).hint : prompt;
+      const prompt = vi ? "Chạm ghế đối thủ hoặc chọn tên bên dưới" : "Tap a rival seat or name chip below";
+      return role ? `${prompt} · ${info(role).actionTag}` : prompt;
     }
-    if (target) return (coup?(vi?"Đảo chính":"Coup"):info(role!).label)+" ➜ "+person(p,target);
-    return role ? info(role).hint : vi?"Thu xu hoặc chọn vai để xưng":"Take income or pick a role";
+    if (target) return `${coup ? (vi ? "Đảo chính" : "Coup") : info(role!).label} ➜ ${person(p, target)}`;
+    return role ? `${info(role).label}: ${info(role).hint}` : vi ? "Thu xu hoặc chọn vai để xưng" : "Take income or pick a role";
   };
-  const live = p.room.phase==="IN_MATCH";
+
+  const live = p.room.phase === "IN_MATCH";
+
   return (
     <LayoutGroup id={scope}>
-      <Stage p={p} status={step()} actor={live?v.actor:undefined}
-        header={live && <TurnOrderTracker view={v} seats={p.room.seats} myPlayerId={me} locale={l} history={history}/>}
-        aim={aiming ? id=>setChoice({...current,target:id}) : undefined}
-        target={acting ? target : v.claim?.target ?? (phase==="lose"?v.pending[0]:null)}
-        seats={v.players.map(x=>({
-          id:x.id, detail:x.coins+" ◉ "+"♥".repeat(x.lives)+(x.guard?" 🛡":""),
-          count:x.lives, active:live && v.pending.includes(x.id), out:!x.lives
+      <Stage
+        p={p}
+        status={step()}
+        actor={live ? v.actor : undefined}
+        header={live && <TurnOrderTracker view={v} seats={p.room.seats} myPlayerId={me} locale={l} history={history} />}
+        aim={aiming ? (id) => setChoice({ ...current, target: id }) : undefined}
+        target={acting ? target : v.claim?.target ?? (phase === "lose" ? v.pending[0] : null)}
+        seats={v.players.map((x) => ({
+          id: x.id,
+          detail: `${x.coins} ◉ ${"♥".repeat(x.lives)}${x.guard ? " 🛡" : ""}`,
+          count: x.lives,
+          active: live && v.pending.includes(x.id),
+          out: !x.lives,
         }))}
-        effect={<>
-          {acting && hand}
-          {live && !quiet && <div key={turn} className="mt-turn-flash" aria-hidden="true">
-            <b>♛</b>{v.actor===me ? (vi?"Lượt của bạn":"Your turn") :
-              vi?"Lượt "+person(p,v.actor):person(p,v.actor)+"’s turn"}<b>♛</b>
-          </div>}
-        </>}
+        effect={
+          <>
+            {live && <RoleCheatSheet view={v} locale={l} />}
+            {acting && hand}
+            {live && !quiet && (
+              <div key={turn} className="mt-turn-flash" aria-hidden="true">
+                <b>♛</b>
+                {v.actor === me
+                  ? vi ? "Lượt của bạn" : "Your turn"
+                  : vi ? `Lượt ${person(p, v.actor)}` : `${person(p, v.actor)}’s turn`}
+                <b>♛</b>
+              </div>
+            )}
+          </>
+        }
         hand={!acting && hand}
-        controls={act && !pause && (acting ?
-          <ActionConsole view={v} locale={l} coins={self?.coins??0} role={role} target={target} coup={coup}
-            onSelectRole={id=>setChoice({turn,mode:role===id?null:"role",role:id})}
-            onSelectUnmaskMode={()=>setChoice({turn,mode:coup?null:"unmask"})} onPlay={p.play}/> :
-          <PhaseResponseBox view={v} locale={l} selectedCardId={current.card} onChallengeNow={challengeNow} onPlay={p.play}/>)}
+        controls={
+          act && !pause && (acting ? (
+            <ActionConsole
+              view={v}
+              locale={l}
+              coins={self?.coins ?? 0}
+              role={role}
+              target={target}
+              coup={coup}
+              targets={targets}
+              onSelectRole={(id) => setChoice({ turn, mode: role === id ? null : "role", role: id, target: current.target })}
+              onSelectTarget={(id) => setChoice({ ...current, mode: coup ? "unmask" : current.mode, target: id })}
+              onSelectUnmaskMode={() => setChoice({ turn, mode: coup ? null : "unmask", target: current.target })}
+              onPlay={p.play}
+            />
+          ) : (
+            <PhaseResponseBox
+              view={v}
+              locale={l}
+              actorName={person(p, v.actor)}
+              targetName={v.claim?.target ? person(p, v.claim.target) : null}
+              turnDeadlineEpochMs={p.room.turnDeadlineEpochMs}
+              selectedCardId={current.card}
+              onChallengeNow={challengeNow}
+              onPlay={p.play}
+            />
+          ))
+        }
       >
         <div className="mt-verdict" key={pause ? "pending" : eventKey + (v.claim?.role ?? "")}>
           <div className={(result || loss) && !pause && !v.claim ? "mt-impact" : ""}>

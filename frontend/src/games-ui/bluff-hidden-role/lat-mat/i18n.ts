@@ -2,6 +2,15 @@ import type { RoyalRole } from "../../../contracts/games";
 import type { LocaleCode } from "../../../contracts";
 import { bi } from "../../kit";
 
+export const ALL_ROYAL_ROLES: readonly RoyalRole[] = [
+  "duke",
+  "captain",
+  "assassin",
+  "contessa",
+  "envoy",
+  "inquisitor",
+];
+
 export const ROLE_META: Record<
   RoyalRole,
   {
@@ -9,6 +18,7 @@ export const ROLE_META: Record<
     name: Record<LocaleCode, string>;
     fullName: Record<LocaleCode, string>;
     tag: string;
+    actionTag: Record<LocaleCode, string>;
     ink: string;
     hint: Record<LocaleCode, string>;
     needsTarget: boolean;
@@ -19,6 +29,7 @@ export const ROLE_META: Record<
     name: bi("Công Tước", "Duke"),
     fullName: bi("Công Tước (Duke)", "Duke"),
     tag: "+3",
+    actionTag: bi("+3◉", "+3◉"),
     ink: "#a43355",
     hint: bi("Lấy +3 xu từ kho bạc", "Take +3 coins from treasury"),
     needsTarget: false,
@@ -28,6 +39,7 @@ export const ROLE_META: Record<
     name: bi("Thuyền Trưởng", "Captain"),
     fullName: bi("Thuyền Trưởng (Captain)", "Captain"),
     tag: "+2",
+    actionTag: bi("Cướp 2◉", "Steal 2◉"),
     ink: "#126499",
     hint: bi("Cướp tối đa 2 xu từ 1 đối thủ", "Steal up to 2 coins from 1 rival"),
     needsTarget: true,
@@ -37,6 +49,7 @@ export const ROLE_META: Record<
     name: bi("Sát Thủ", "Assassin"),
     fullName: bi("Sát Thủ (Assassin)", "Assassin"),
     tag: "−3",
+    actionTag: bi("−3◉ Hạ mạng", "−3◉ Kill"),
     ink: "#66278c",
     hint: bi("Tốn 3 xu: phá Khiên hoặc hạ 1 mạng đối thủ", "Pay 3 coins: break Shield or remove 1 life"),
     needsTarget: true,
@@ -46,6 +59,7 @@ export const ROLE_META: Record<
     name: bi("Phu Nhân", "Contessa"),
     fullName: bi("Phu Nhân (Contessa)", "Contessa"),
     tag: "+2",
+    actionTag: bi("+2◉ & Khiên", "+2◉ & Shield"),
     ink: "#b21d35",
     hint: bi("Nhận +2 xu & bật Khiên chặn Ám Sát", "Gain +2 coins & Shield vs Assassin"),
     needsTarget: false,
@@ -55,6 +69,7 @@ export const ROLE_META: Record<
     name: bi("Sứ Giả", "Ambassador"),
     fullName: bi("Sứ Giả (Ambassador)", "Ambassador"),
     tag: "+1",
+    actionTag: bi("+1◉ & Đổi bài", "+1◉ & Swap"),
     ink: "#126c62",
     hint: bi("Nhận +1 xu & đổi 1 lá trên tay với bộ bài", "Gain +1 coin & swap 1 hand card with deck"),
     needsTarget: false,
@@ -64,6 +79,7 @@ export const ROLE_META: Record<
     name: bi("Phán Quan", "Inquisitor"),
     fullName: bi("Phán Quan (Inquisitor)", "Inquisitor"),
     tag: "+1",
+    actionTag: bi("+1◉ & Soi bài", "+1◉ & Peek"),
     ink: "#6224ac",
     hint: bi("Nhận +1 xu, soi kín & có thể ép đối thủ đổi lá", "Gain +1 coin, peek & optionally swap rival card"),
     needsTarget: true,
@@ -75,6 +91,7 @@ export function royal(id: RoyalRole, l: LocaleCode) {
   return {
     id,
     tag: m.tag,
+    actionTag: m.actionTag[l],
     ink: m.ink,
     emoji: m.emoji,
     label: m.name[l],

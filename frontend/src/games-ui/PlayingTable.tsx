@@ -1,3 +1,4 @@
+import { analyzeCombo } from "../contracts/sam-combo";
 import { vnd } from "../contracts/playing";
 import { useEffect, useRef, useState } from "react";
 import type { BilingualText } from "../contracts";
@@ -66,6 +67,7 @@ function Turn({ p, v, goal, multi, single, community, dealer }: Mode & { p: Prop
     p.play({
       turn: v.turn,
       type: o.type,
+      targetPlayerId: o.targetPlayerId,
       cards: ["discard", "play"].includes(o.type) ? picked : undefined,
       amount: o.type === "raise" ? amount : undefined,
     });
@@ -75,16 +77,18 @@ function Turn({ p, v, goal, multi, single, community, dealer }: Mode & { p: Prop
   const banner = mine ? (vi ? "🟢 Tới lượt bạn" : "🟢 Your turn") : vi ? `Lượt ${actor}` : `${actor}’s turn`;
   const selected = v.hand.filter((c) => picked.includes(c));
   const shown = v.board.length ? v.board : selected;
-  const handInfo = community ? v.status[l] : dealer ? goal[l] : v.status[l];
+  const handInfo = v.handBadge?.[l] ?? v.status[l];
 
   const winningDisplayIds = new Set((v.winningCards ?? []).map((code) => playingInfo(code).id));
   const isShowdown = !live && Boolean(v.showdownHeadline);
 
+  const locked = single && picked.some(c=>v.myPhomAnalysis?.lockedEatCards.includes(c));
+  const combo = mine && multi && picked.length ? analyzeCombo(picked,v.board,v.hand) : null;
   const note =
     isShowdown && v.showdownHeadline
       ? v.showdownHeadline[l]
       : mine && picked.length && !valid
-        ? vi ? "Bộ chưa hợp lệ" : "Invalid selection"
+        ? locked ? v.myPhomAnalysis!.lockReason[l] : vi ? "Bộ chưa hợp lệ" : "Invalid selection"
         : mine && multi && selected.length === v.hand.length && selected.every((c) => c.endsWith("02"))
           ? vi ? "Về 2 sẽ đền cả bàn" : "Finishing on two pays everyone"
           : mine && multi && canPick
@@ -103,17 +107,19 @@ function Turn({ p, v, goal, multi, single, community, dealer }: Mode & { p: Prop
     <Stage
       p={p}
       actor={v.actor}
-      status={note}
+      status={combo && !(combo.valid && selected.length===v.hand.length && selected.every(c=>c.endsWith("02")))
+        ? combo.label[l] : note}
       seats={v.players.map((x) => ({
         id: x.id,
         balance: x.balance,
-        detail: x.detail,
+        detail: [x.roleTag, typeof x.detail === "string" ? x.detail : x.detail[l],
+          x.bet ? "🪙 "+vnd(x.bet) : "", x.checked ? String(x.net) : ""].filter(Boolean).join(" · "),
         count: x.count,
         out: x.out,
         active: x.id === v.actor,
         shownCards: x.shown && !x.out ? x.shown.map(playingInfo) : undefined,
         winningCardIds: winningDisplayIds,
-        handRank: x.handRank,
+        handRank: x.handRank ?? x.handBadge,
         isWinner: x.isWinner,
       }))}
       header={
@@ -135,10 +141,10 @@ function Turn({ p, v, goal, multi, single, community, dealer }: Mode & { p: Prop
               return (
                 <Card
                   key={c}
-                  info={ci}
+                  info={v.myPhomAnalysis?.lockedEatCards.includes(c) ? {...ci,hint:v.myPhomAnalysis.lockReason[l]} : ci}
                   selected={picked.includes(c)}
                   liftedWin={winningDisplayIds.has(ci.id)}
-                  disabled={!mine || !canPick || (Boolean(single) && !v.picks?.some((a) => a.includes(c)))}
+                  disabled={!mine || !canPick}
                   onClick={canPick ? () => choose(c) : undefined}
                 />
               );
@@ -151,6 +157,9 @@ function Turn({ p, v, goal, multi, single, community, dealer }: Mode & { p: Prop
         (raising && raise ? (
           <>
             <Key color="red" onClick={() => open(false)}>{vi ? "Hủy" : "Back"}</Key>
+            {v.quickRaises?.map(q=><Key key={q.label.en} color="cyan" onClick={()=>bet(q.amount)}>
+              {q.label[l]} {vnd(q.amount*unit)}
+            </Key>)}
             <input
               type="range"
               aria-label={vi ? "Mức tố" : "Raise to"}
@@ -172,7 +181,7 @@ function Turn({ p, v, goal, multi, single, community, dealer }: Mode & { p: Prop
             )}
             {v.options.map((o) => (
               <Key
-                key={o.type}
+                key={o.type + (o.targetPlayerId ?? "")}
                 code={o.type}
                 disabled={["discard", "play"].includes(o.type) && !valid}
                 color={["pass", "fold", "skip"].includes(o.type) ? "red" : o.type === "raise" ? "orange" : "cyan"}

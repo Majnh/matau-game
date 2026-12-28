@@ -96,3 +96,27 @@ it("detects Ù khan accurately and grants Tái hạ when a lowered player's ch�
   expect(s.over).toBe(false);
   expect(s.actor).toBe(0); // P0 is now taking their Tái turn!
 });
+
+import {view} from "./view";
+it("separates private locks from public trays and appends sent cards to the receiving meld",()=>{
+  const s=start();
+  s.over=false;s.khan=false;s.send=true;s.actor=2;
+  const [a,b,c]=s.players;
+  a!.hand="@S03 @S04 @S05 @D01 @H02".split(" ");
+  a!.table=[a!.hand.slice(0,3)];a!.lowered=true;
+  b!.hand="@C08 @H08 @D08 @S06 @C02".split(" ");
+  b!.taken=["@C08"];b!.table=[b!.hand.slice(0,3)];b!.lowered=true;
+  c!.hand=["@C12","@S13"];c!.drops=3;
+  expect(view(s,null).myPhomAnalysis).toBeUndefined();
+  expect(view(s,"b").myPhomAnalysis).toMatchObject({
+    lockedEatCards:["@C08","@H08","@D08"],deadwoodPoints:8,sendableCards:[{card:"@S06"}]
+  });
+  apply(s,{type:"discard",turn:1,cards:["@S13"]});
+  expect(s.over).toBe(true);
+  const v=view(s,null);
+  expect(v.discardsBySeat?.c).toEqual(["@S13"]);
+  expect(v.eatenBySeat?.b).toEqual(["@C08"]);
+  expect(v.meldsBySeat?.a?.[0]).toContain("@S06");
+  expect(s.finish[1]?.score).toBe(2);
+  expect(view(s,"a").myPhomAnalysis?.melds.flat()).not.toContain("@S06");
+});
