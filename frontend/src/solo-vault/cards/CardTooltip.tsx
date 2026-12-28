@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type { Edition } from "../../contracts/solo";
 import { balatroSfx } from "../audio/balatroSfx";
@@ -65,9 +65,10 @@ export function CardTooltip({
 }: CardTooltipProps) {
   const anchorRef = useRef<HTMLSpanElement | null>(null);
   const tipRef = useRef<HTMLDivElement | null>(null);
-  const [pos, setPos] = useState<{ left: number; top: number; ready: boolean }>({ left: -9999, top: -9999, ready: false });
-
   useLayoutEffect(() => {
+    let frame = 0;
+    let lastLeft = -9999;
+    let lastTop = -9999;
     const compute = () => {
       const anchor = anchorRef.current?.parentElement;
       const tip = tipRef.current;
@@ -118,24 +119,31 @@ export function CardTooltip({
 
       left = Math.max(EDGE, Math.min(vw - tw - EDGE, left));
       top = Math.max(EDGE, Math.min(vh - th - EDGE, top));
-      setPos({ left: Math.round(left), top: Math.round(top), ready: true });
+      left = Math.round(left);
+      top = Math.round(top);
+      if (left === lastLeft && top === lastTop) return;
+      lastLeft = left;
+      lastTop = top;
+      tip.style.transform = `translate3d(${left}px, ${top}px, 0)`;
+      tip.style.visibility = "visible";
     };
 
-    compute();
-    window.addEventListener("resize", compute);
-    window.addEventListener("scroll", compute, true);
-    return () => {
-      window.removeEventListener("resize", compute);
-      window.removeEventListener("scroll", compute, true);
+    // A keyed card can move or animate while its portal stays mounted.
+    const followAnchor = () => {
+      compute();
+      frame = window.requestAnimationFrame(followAnchor);
     };
-  }, [placement, offsetBottomActions, title, body, badgeText, debuffed, edition]);
+    compute();
+    frame = window.requestAnimationFrame(followAnchor);
+    return () => window.cancelAnimationFrame(frame);
+  }, [placement, offsetBottomActions]);
 
   const content = (
     <div
       ref={tipRef}
       role="tooltip"
-      style={{ position: "fixed", left: pos.left, top: pos.top, opacity: pos.ready ? 1 : 0 }}
-      className="solo-tooltip-wrap pointer-events-none z-[9999] w-max max-w-[235px] min-w-[152px]"
+      style={{ visibility: "hidden" }}
+      className="solo-tooltip-wrap pointer-events-none fixed left-0 top-0 z-[9999] w-max max-w-[235px] min-w-[152px]"
     >
       <div className="solo-tooltip-box">
         {notDiscovered && (

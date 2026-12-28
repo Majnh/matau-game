@@ -3,7 +3,8 @@ import type { PlayingCard } from "../../contracts/solo";
 import type { SoloLocale } from "../i18n/solo-i18n";
 import { useSoloStore } from "../store/soloStore";
 import { CardActionTabs, CardTooltip, type AttachedTabAction } from "./CardTooltip";
-import { PlayingCardFace } from "./PlayingCardFace";
+import { CardDebuff } from "./CardDebuff";
+import { CARD_RANK_LABELS, CARD_SUIT_SYMBOLS, PlayingCardFace } from "./PlayingCardFace";
 import { DECK_BACK_POS, EDITION_COL, editionSliceStyle, ENHANCEMENT_POS, enhancerSliceStyle, SEAL_POS } from "./sprites";
 import { useHoverTilt } from "./useHoverTilt";
 
@@ -87,7 +88,7 @@ export function BalatroPlayingCard({
   onDrop,
 }: BalatroPlayingCardProps) {
   const highContrast = useSoloStore((s) => s.prefs.highContrastCards);
-  const { elRef, hovered, onPointerEnter, onPointerMove, onPointerLeave, buildTiltStyle } = useHoverTilt(5.4, selected);
+  const { elRef, hovered, selectedOnTouch, onPointerEnter, onPointerMove, onPointerLeave, buildTiltStyle } = useHoverTilt(5.4, selected);
 
   const isStone = card.enhancement === "stone";
   const isNegative = card.edition === "negative";
@@ -206,31 +207,18 @@ export function BalatroPlayingCard({
           />
         )}
 
-        {/* Layer 5: Authentic Giant Red X when Debuffed by Boss Blind (Ref 11) */}
         {card.debuffed && (
-          <>
-            <div
-              className="pointer-events-none absolute inset-0 opacity-95"
-              style={editionSliceStyle(EDITION_COL.debuff)}
-            />
-            <svg
-              viewBox="0 0 71 95"
-              className="pointer-events-none absolute inset-0 h-full w-full"
-            >
-              <path
-                d="M7 8 L64 87 M64 8 L7 87"
-                stroke="#FE5F55"
-                strokeWidth="9"
-                strokeLinecap="square"
-                opacity="0.92"
-              />
-            </svg>
-          </>
+          <CardDebuff
+            label={`${title} · ${lang === "vi" ? "Bị vô hiệu hóa" : "Debuffed"}`}
+            caption={!card.faceDown && !isStone
+              ? `${CARD_RANK_LABELS[card.rank] ?? card.rank}${CARD_SUIT_SYMBOLS[card.suit]}`
+              : undefined}
+          />
         )}
       </div>
 
       {/* Hover White Tooltip directly ABOVE card (also on tap-select for shop/pack cards) */}
-      {(hovered || (showTooltipOnSelect && selected)) && size !== "xs" && (
+      {(hovered || (showTooltipOnSelect && selectedOnTouch)) && size !== "xs" && (
         <CardTooltip
           lang={lang}
           title={title}

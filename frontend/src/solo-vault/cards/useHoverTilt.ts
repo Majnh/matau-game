@@ -91,6 +91,8 @@ export function useHoverTilt(constrain = 5.4, selected = false) {
   return {
     elRef,
     hovered,
+    selectedOnTouch: selected && typeof window !== "undefined" &&
+      window.matchMedia("(pointer: coarse), (hover: none)").matches,
     onPointerEnter,
     onPointerMove,
     onPointerLeave,

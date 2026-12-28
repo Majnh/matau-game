@@ -31,7 +31,7 @@ export function BalatroPackOrVoucherCard({
   actions?: AttachedTabAction[];
   onClick?: () => void;
 }) {
-  const { elRef, hovered, onPointerEnter, onPointerMove, onPointerLeave, buildTiltStyle } = useHoverTilt(5.4, selected);
+  const { elRef, hovered, selectedOnTouch, onPointerEnter, onPointerMove, onPointerLeave, buildTiltStyle } = useHoverTilt(5.4, selected);
 
   if (kind === "voucher" && voucher) {
     const desc = VOUCHER_DESCRIPTIONS[voucher.key]
@@ -72,7 +72,7 @@ export function BalatroPackOrVoucherCard({
             {voucher.key}
           </span>
         </div>
-        {(hovered || selected) && (
+        {(hovered || selectedOnTouch) && (
           <CardTooltip lang={lang}
             title={voucher.key}
             body={desc}
@@ -135,7 +135,7 @@ export function BalatroPackOrVoucherCard({
         </div>
         <div className="h-1.5 w-full border-t border-white/35 bg-[repeating-linear-gradient(90deg,rgba(255,255,255,0.38)_0_3px,transparent_3px_6px)]" />
       </div>
-      {(hovered || selected) && (
+      {(hovered || selectedOnTouch) && (
         <CardTooltip lang={lang}
           title={fullTitle}
           body={body}

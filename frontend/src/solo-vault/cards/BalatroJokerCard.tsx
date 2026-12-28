@@ -5,6 +5,7 @@ import { useSoloStore } from "../store/soloStore";
 import { describeJoker } from "../i18n/joker-descriptions";
 import type { SoloLocale } from "../i18n/solo-i18n";
 import { CardActionTabs, CardTooltip, type AttachedTabAction } from "./CardTooltip";
+import { CardDebuff } from "./CardDebuff";
 import { EDITION_COL, editionSliceStyle, jokerSliceStyle } from "./sprites";
 import { useHoverTilt } from "./useHoverTilt";
 
@@ -60,7 +61,7 @@ export function BalatroJokerCard({
   onDragOver,
   onDrop,
 }: BalatroJokerCardProps) {
-  const { elRef, hovered, onPointerEnter, onPointerMove, onPointerLeave, buildTiltStyle } = useHoverTilt(5.4, selected);
+  const { elRef, hovered, selectedOnTouch, onPointerEnter, onPointerMove, onPointerLeave, buildTiltStyle } = useHoverTilt(5.4, selected);
 
   const run = useSoloStore(s => s.snapshot?.run);
   const isInstance = "id" in joker;
@@ -203,27 +204,13 @@ export function BalatroJokerCard({
           </span>
         )}
 
-        {/* Giant Red X when Joker is Disabled / Debuffed (Crimson Heart / Perished) */}
         {disabled && (
-          <>
-            <div
-              className="pointer-events-none absolute inset-0 opacity-95"
-              style={editionSliceStyle(EDITION_COL.debuff)}
-            />
-            <svg viewBox="0 0 71 95" className="pointer-events-none absolute inset-0 h-full w-full">
-              <path
-                d="M7 8 L64 87 M64 8 L7 87"
-                stroke="#FE5F55"
-                strokeWidth="9"
-                strokeLinecap="square"
-              />
-            </svg>
-          </>
+          <CardDebuff label={lang === "vi" ? "Joker bị vô hiệu hóa" : "Debuffed Joker"} />
         )}
       </div>
 
       {/* Authentic White Tooltip (hover on desktop, tap-select on touch) */}
-      {(hovered || selected) && (
+      {(hovered || selectedOnTouch) && (
         <CardTooltip
           lang={lang}
           title={locked ? lang==="vi" ? "Joker bị khóa" : "Locked Joker" : faceDown ? "???" : joker.name}

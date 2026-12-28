@@ -44,6 +44,17 @@
   image-rendering: crisp-edges;
 }
 
+.solo-card-debuff {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+.solo-card-debuff-touch {
+  display: none;
+}
+
 /* Subtle backdrop-only CRT Scanline + Vignette (behind cards so ranks/suits stay razor sharp!) */
 .solo-crt-overlay {
   position: fixed;

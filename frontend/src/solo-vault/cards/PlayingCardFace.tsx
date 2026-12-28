@@ -1,8 +1,8 @@
 import { ENV } from "../../config/env";
 import { deckFaceSliceStyle } from "./sprites";
 
-const SUITS = ["♥", "♣", "♦", "♠"];
-const RANKS: Record<number, string> = { 11: "J", 12: "Q", 13: "K", 14: "A" };
+export const CARD_SUIT_SYMBOLS = ["♥", "♣", "♦", "♠"];
+export const CARD_RANK_LABELS: Partial<Record<number, string>> = { 11: "J", 12: "Q", 13: "K", 14: "A" };
 
 export function PlayingCardFace({ rank, suit, highContrast, className }: {
   rank: number;
@@ -15,8 +15,8 @@ export function PlayingCardFace({ rank, suit, highContrast, className }: {
   }
 
   const red = suit === 0 || suit === 2;
-  const label = RANKS[rank] ?? rank;
-  const symbol = SUITS[suit];
+  const label = CARD_RANK_LABELS[rank] ?? rank;
+  const symbol = CARD_SUIT_SYMBOLS[suit];
   return (
     <div aria-hidden="true" className={`absolute inset-0 font-sans font-black leading-none ${
       red ? (highContrast ? "text-[#8e0b31]" : "text-[#ac2447]") : "text-[#162137]"

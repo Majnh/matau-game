@@ -39,7 +39,7 @@ export function BalatroConsumableCard({
   tooltipPlacement = "bottom",
   onClick,
 }: ConsumableCardProps) {
-  const { elRef, hovered, onPointerEnter, onPointerMove, onPointerLeave, buildTiltStyle } = useHoverTilt(5.4, selected);
+  const { elRef, hovered, selectedOnTouch, onPointerEnter, onPointerMove, onPointerLeave, buildTiltStyle } = useHoverTilt(5.4, selected);
   const run = useSoloStore((s) => s.snapshot?.run);
 
   const isTarot = item.set === "tarot";
@@ -114,7 +114,7 @@ export function BalatroConsumableCard({
         </div>
       </div>
 
-      {(hovered || selected) && (
+      {(hovered || selectedOnTouch) && (
         <CardTooltip lang={lang}
           title={item.key}
           body={desc}

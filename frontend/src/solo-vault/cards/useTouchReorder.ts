@@ -31,13 +31,13 @@ export function useTouchReorder(
     pointerId: number;
   } | null>(null);
 
-  const findOverId = (clientX: number, clientY: number): number | null => {
+  const findOverId = (clientX: number, clientY: number, draggedId: number): number | null => {
     const els = document.elementsFromPoint(clientX, clientY);
     for (const el of els) {
       const node = (el as HTMLElement).closest?.(`[data-reorder-group="${group}"]`) as HTMLElement | null;
       if (node?.dataset.reorderId) {
         const parsed = Number(node.dataset.reorderId);
-        if (Number.isFinite(parsed)) return parsed;
+        if (Number.isFinite(parsed) && parsed !== draggedId) return parsed;
       }
     }
     return null;
@@ -72,7 +72,7 @@ export function useTouchReorder(
           try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* ignore */ }
         }
         if (m.dragging) {
-          setDrag({ id, dx, overId: findOverId(e.clientX, e.clientY) });
+          setDrag({ id, dx, overId: findOverId(e.clientX, e.clientY, id) });
         }
       },
       onPointerUp: (e: PointerEvent<HTMLElement>) => {
@@ -80,9 +80,9 @@ export function useTouchReorder(
         if (!m || m.id !== id || m.pointerId !== e.pointerId) return;
         metaRef.current = null;
         if (m.dragging) {
-          const targetId = findOverId(e.clientX, e.clientY);
+          const targetId = findOverId(e.clientX, e.clientY, id);
           setDrag(null);
-          if (targetId !== null && targetId !== id) {
+          if (targetId !== null) {
             const next = [...ids];
             const from = next.indexOf(id);
             const to = next.indexOf(targetId);
