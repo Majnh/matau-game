@@ -4,10 +4,11 @@ import { balatroSfx } from "../audio/balatroSfx";
 import { BalatroConsumableCard } from "../cards/BalatroConsumableCard";
 import { BalatroJokerCard } from "../cards/BalatroJokerCard";
 import { CardTooltip, type AttachedTabAction } from "../cards/CardTooltip";
+import { SkipTagBadge } from "../cards/PackTagBlindArt";
 import { useCardInspect } from "../cards/useCardInspect";
 import { useTouchReorder } from "../cards/useTouchReorder";
-import { canUseConsumableWithSelection, getConsumableTargetRule } from "../i18n/joker-descriptions";
-import { TAG_DESCRIPTIONS, pickText, type SoloLocale } from "../i18n/solo-i18n";
+import { canUseConsumableWithSelection, checkInstantConsumable, describeTag, getConsumableTargetRule } from "../i18n/joker-descriptions";
+import type { SoloLocale } from "../i18n/solo-i18n";
 import { useMobileViewport } from "../modals/MobileRotatePrompt";
 
 const STEP_COLORS: Record<ScoreStepEvent["badgeKind"], string> = {
@@ -127,11 +128,19 @@ export function TopJokerConsumableBar({
               const isSel = activeKey === key;
               const isHit = activeStep?.sourceType === "consumable" && activeStep.sourceId === c.id;
               const rule = getConsumableTargetRule(c);
-              const targetOk = rule.max === 0 || (run.hand.length > 0 && canUseConsumableWithSelection(c, selectedHandIds.length));
+              const instant = rule.max === 0 ? checkInstantConsumable(c, run, false, lang) : { ok: false };
+              const targetOk = rule.max === 0 ? instant.ok : (run.hand.length > 0 && canUseConsumableWithSelection(c, selectedHandIds.length));
+              const useLabel = rule.max === 0
+                ? (instant.ok ? (vi ? "Dùng" : "Use") : (instant.reason ?? "Use"))
+                : run.hand.length === 0
+                ? (vi ? "Dùng ở Vòng bài" : "Use in Round")
+                : !targetOk
+                ? (vi ? `Chọn ${rule.min === rule.max ? rule.min : `${rule.min}-${rule.max}`} lá` : `Pick ${rule.min === rule.max ? rule.min : `${rule.min}-${rule.max}`}`)
+                : (vi ? "Dùng" : "Use");
               const actions: AttachedTabAction[] = isSel && canInteract
                 ? [
                     {
-                      label: rule.max > 0 && !targetOk ? (vi ? `Chọn ${rule.min}-${rule.max}` : `Pick ${rule.min}-${rule.max}`) : "Use",
+                      label: useLabel,
                       color: targetOk ? "red" : "slate",
                       disabled: busy || !targetOk,
                       onClick: () => { clearInspect(); void onDispatch({ type: "useConsumable", id: c.id, targetCardIds: rule.max > 0 ? selectedHandIds : undefined }); },
@@ -182,14 +191,14 @@ export function TopJokerConsumableBar({
                 onClick={() => { balatroSfx.playCardSnap(activeKey !== tagKey); toggleInspect(tagKey); }}
                 onPointerEnter={(e) => { if (e.pointerType === "mouse") setHoverTagIdx(idx); }}
                 onPointerLeave={() => setHoverTagIdx(null)}
-                className="relative flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl border-2 border-white/60 bg-[#e9f0f2] text-xs font-black text-[#1c2528] shadow-xl cursor-pointer"
+                className="relative flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl border border-white/60 bg-[#192226] p-0.5 shadow-xl cursor-pointer"
               >
-                <span>{tag.slice(0, 2).toUpperCase()}</span>
+                <SkipTagBadge tag={tag} />
                 {tagOpen && (
                   <CardTooltip
                     lang={lang}
                     title={`${tag} Tag`}
-                    body={TAG_DESCRIPTIONS[tag] ? pickText(TAG_DESCRIPTIONS[tag]!, lang) : tag}
+                    body={describeTag(tag, lang, run, true)}
                     placement="top"
                     badgeText={vi ? "Tag Đang Chờ" : "Queued Tag"}
                     badgeColor="#4BC292"

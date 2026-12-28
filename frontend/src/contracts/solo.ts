@@ -6,9 +6,9 @@
 
 export type SoloUser={id:string;username:string;email:string;status:"ACTIVE"|"BANNED"};
 export type AdminQueue={users:SoloUser[];requests:{id:string;username:string;email:string;note:string;expires_at:number}[]};
-export type SoloPrefs={gameSpeed:1|2|4;volume:number;crtEnabled:boolean;highContrastCards:boolean};
+export type SoloPrefs={gameSpeed:1|2|4;volume:number;musicVolume?:number;crtEnabled:boolean;highContrastCards:boolean};
 export type SoloProfile={
-  prefs?:SoloPrefs;
+  prefs?:SoloPrefs;unlockAll?:boolean;
   progress?:Record<string,number>;blindsSeen?:string[];language:"vi"|"en";tutorialSkipped:boolean;decks:number[];wins:number[][];challenges:number[];
   discovered:string[];discoveryPercent:number;highScore:number;
 };
@@ -57,13 +57,14 @@ export type SoloRunView={
   jokers:JokerInstance[];consumables:ConsumableInstance[];vouchers:string[];forcedCardId?:number;
   cashOutLines:{labelKey:string;count?:number;amount:number}[];shopCards:ShopCard[];
   shopVoucher:{key:string;cost:number}|null;shopPacks:Pack[];activePack:ActivePack|null;rerollCost:number;
+  lastUsedConsumable?:{set:"tarot"|"planet";key:string}|null;
   runStats:{bestHandScore:Score;mostPlayedHand:string;cardsPlayed:number;cardsDiscarded:number;cardsPurchased:number;
-    blindsSkipped?:number;tarotsUsed?:number;planetsUsed?:string[];timesRerolled:number;newDiscoveries:number;defeatedBy?:string};
+    blindsSkipped?:number;unusedDiscards?:number;tarotsUsed?:number;planetsUsed?:string[];timesRerolled:number;newDiscoveries:number;defeatedBy?:string};
   lastScoreSteps:ScoreStepEvent[];
 };
 export type SoloCommand=
  | {type:"startRun";deckKey?:string;stakeKey?:string;challengeId?:number;seed?:string;master?:boolean;ante?:number;bossKey?:string}
- | {type:"profile";language?:"vi"|"en";tutorialSkipped?:boolean;prefs?:SoloPrefs}
+ | {type:"profile";language?:"vi"|"en";tutorialSkipped?:boolean;unlockAll?:boolean;prefs?:SoloPrefs}
  | {type:"resumeRun"|"selectBlind"|"skipBlind"|"rerollBoss"|"cashOut"|"buyVoucher"|"skipPack"|"rerollShop"|"leaveShop"|"continueEndless"}
  | {type:"playHand"|"discardHand"|"reorderHand"|"reorderJokers";ids:number[]}
  | {type:"sortHand";by:"rank"|"suit"}
@@ -71,7 +72,7 @@ export type SoloCommand=
  | {type:"useConsumable"|"pickPackOption";id:number;targetCardIds?:number[]}
  | {type:"buyShopItem";id:number;buyAndUse?:boolean;targetCardIds?:number[]};
 export type SoloRequest={revision:number;command:SoloCommand};
-export type SoloSnapshot={revision:number;profile:SoloProfile;run:SoloRunView|null};
+export type SoloSnapshot={revision:number;profile:SoloProfile;run:SoloRunView|null;unlockedJokers?:number[]};
 export type BlindDefinition={id:string;key:string;name:string;factor:number;finisher:boolean;color:string;minAnte:number;reward:number};
 export type SoloCatalog={
   decks:{key:string;unlock:string}[];stakes:{key:string;targets:number[]}[];

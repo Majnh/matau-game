@@ -5,14 +5,18 @@ import {numeric} from "./big-num";
 import {tarots} from "./catalog-tarots";
 import {planets} from "./catalog-planets";
 import {vouchers} from "./catalog-vouchers";
+const voucherMilestones:Record<string,readonly [string,number]>={
+  "Overstock Plus":["spent",2500],Liquidation:["vouchers",10],"Glow Up":["editions",5],"Reroll Glut":["reroll",100],
+  "Omen Globe":["tarotPack",25],Observatory:["planetPack",25],"Nacho Tong":["played",2500],Recyclomancy:["discarded",2500],
+  "Tarot Tycoon":["tarot",50],"Planet Tycoon":["planet",50],"Money Tree":["interest",10],Antimatter:["blank",10],
+  Illusion:["cards",20],Petroglyph:["ante",12],Palette:["small",1]
+};
 export function unlocked(r:Run,key:string){
-  if(r.master||r.challengeId!==undefined)return true;
-  const i=vouchers.findIndex(v=>v.key===key);
-  if(i<0||i%2===0)return true;
-  const p=r.progress;
-  return [p.spent!>=2500,p.vouchers!>=10,p.editions!>=5,p.reroll!>=100,p.tarotPack!>=25,p.planetPack!>=25,
-    p.played!>=2500,p.discarded!>=2500,p.tarot!>=50,p.planet!>=50,p.interest!>=10,p.blank!>=10,
-    p.cards!>=20,p.ante!>=12,r.blindsSeen.length>=25,p.small!>=1][(i-1)/2];
+  if(r.master||r.challengeId!==undefined||r.known.includes(key))return true;
+  if(key==="Retcon")return r.blindsSeen.length>=25;
+  const milestone=voucherMilestones[key];
+  if(!milestone)return vouchers.some(v=>v.key===key&&!v.requires);
+  return (r.progress[milestone[0]]??0)>=milestone[1];
 }
 export function progress(r:Run,prev:Run|null,p:SoloProfile,a:SoloCommand){
   const stats=r.progress;

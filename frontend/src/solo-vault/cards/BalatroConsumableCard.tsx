@@ -1,13 +1,12 @@
 import type { ConsumableInstance } from "../../contracts/solo";
+import { describeConsumable } from "../i18n/joker-descriptions";
 import {
-  PLANET_HAND_MAP,
-  POKER_HAND_INFO,
-  SPECTRAL_INFO,
   TAROT_INFO,
-  pickText,
   type SoloLocale,
 } from "../i18n/solo-i18n";
+import { useSoloStore } from "../store/soloStore";
 import { CardActionTabs, CardTooltip, type AttachedTabAction } from "./CardTooltip";
+import { ConsumablePixelArt } from "./ConsumablePixelArt";
 import { enhancerSliceStyle } from "./sprites";
 import { useHoverTilt } from "./useHoverTilt";
 
@@ -41,20 +40,12 @@ export function BalatroConsumableCard({
   onClick,
 }: ConsumableCardProps) {
   const { elRef, hovered, onPointerEnter, onPointerMove, onPointerLeave, buildTiltStyle } = useHoverTilt(5.4, selected);
+  const run = useSoloStore((s) => s.snapshot?.run);
 
   const isTarot = item.set === "tarot";
   const isPlanet = item.set === "planet";
   const tarot = isTarot ? TAROT_INFO[item.key] : undefined;
-  const planet = isPlanet ? PLANET_HAND_MAP[item.key] : undefined;
-  const spectral = item.set === "spectral" ? SPECTRAL_INFO[item.key] : undefined;
-
-  const desc = tarot
-    ? pickText(tarot.desc, lang)
-    : planet
-    ? `${lang === "vi" ? "Nâng cấp" : "Level up"} ${POKER_HAND_INFO[planet.hand]?.name[lang] ?? planet.hand} (+${planet.mult} Mult, +${planet.chips} Chips)`
-    : spectral
-    ? pickText(spectral.desc, lang)
-    : item.key;
+  const desc = describeConsumable(item, lang, run, priceTag !== undefined);
 
   const badgeColor = isTarot ? "#8867a5" : isPlanet ? "#00a7ca" : "#2e76fd";
   const badgeText = isTarot ? "Tarot" : isPlanet ? "Planet" : "Spectral";
@@ -94,7 +85,7 @@ export function BalatroConsumableCard({
       )}
 
       <div
-        className={`relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[6px] border-2 p-1.5 ${
+        className={`solo-cons-inner relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[6px] border-2 p-1.5 ${
           item.negative ? "invert hue-rotate-180" : ""
         } ${
           isTarot
@@ -108,31 +99,17 @@ export function BalatroConsumableCard({
             : "shadow-[3px_8px_12px_rgba(0,0,0,0.62)]"
         }`}
       >
-        <div className="rounded bg-black/20 px-1 py-0.2 text-center text-[10px] font-bold uppercase tracking-wider">
+        <div className="solo-cons-head truncate rounded bg-black/25 px-1 py-0.2 text-center text-[10px] font-bold uppercase tracking-wider">
           {isTarot ? tarot?.numeral ?? "TAROT" : isPlanet ? "PLANET" : "SPECTRAL"}
         </div>
-        <div className="relative my-0.5 flex flex-1 items-center justify-center overflow-hidden rounded border border-black/20 bg-black/15">
+        <div className="solo-cons-art relative my-0.5 flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded border border-black/25 bg-black/20">
           {item.key === "The Soul" ? (
-            <div className="h-14 w-11" style={enhancerSliceStyle([0, 1])} />
-          ) : isPlanet ? (
-            <div
-              className="h-9 w-9 rounded-full border-2 border-cyan-200/70 shadow-inner"
-              style={{
-                background: `radial-gradient(circle at 32% 30%, #9be8ff, ${
-                  item.key === "Mars" ? "#d9534f" : item.key === "Jupiter" ? "#e09b56" : "#2f7ca8"
-                } 75%)`,
-              }}
-            />
-          ) : isTarot ? (
-            <div className="flex flex-col items-center leading-none text-[#4a3214]">
-              <span className="text-2xl drop-shadow">✦</span>
-              <span className="text-[11px] font-black">{tarot?.numeral}</span>
-            </div>
+            <div className="h-14 w-11 solo-pixel" style={enhancerSliceStyle([0, 1])} />
           ) : (
-            <div className="h-9 w-9 rounded-full border-2 border-[#7aa7ff] bg-gradient-to-tr from-[#2e76fd] via-[#8b5cf6] to-[#38bdf8] shadow-[0_0_12px_#2e76fd]" />
+            <ConsumablePixelArt set={item.set} itemKey={item.key} />
           )}
         </div>
-        <div className="truncate text-center text-[11px] leading-tight font-bold">
+        <div className="solo-cons-name truncate text-center text-[11px] leading-tight font-bold">
           {item.key.replace(/^The /, "")}
         </div>
       </div>

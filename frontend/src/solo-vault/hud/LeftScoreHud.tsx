@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import type { ScoreStepEvent, SoloCatalog, SoloRunView } from "../../contracts/solo";
 import { balatroSfx } from "../audio/balatroSfx";
+import { BlindChipToken } from "../cards/PackTagBlindArt";
 import { chipSliceStyle } from "../cards/sprites";
 import { formatBalatroScore, scoreToNumber, type HandPreviewResult } from "../engine/handPreview";
 import { BOSS_DESCRIPTIONS, getHandLevelColor, pickText, type SoloLocale } from "../i18n/solo-i18n";
@@ -114,9 +115,12 @@ export function LeftScoreHud({
               )}
             </div>
             <div className="solo-hud-blind-target-box mt-1 lg:mt-2 flex flex-1 items-center gap-2 rounded-lg bg-[#12181a] px-2 py-1 lg:p-3">
-              <div style={{ backgroundColor: activeBlindColor }} className="solo-hud-blind-medal flex h-7 w-7 lg:h-13 lg:w-13 shrink-0 items-center justify-center rounded-full border-2 lg:border-3 border-white/35 text-[8px] lg:text-xs leading-none font-black uppercase text-white shadow-inner">
-                {run.blindSlot === "BOSS" ? "BOSS" : run.blindSlot}
-              </div>
+              <BlindChipToken
+                slot={run.blindSlot}
+                bossKey={run.bossKey}
+                color={activeBlindColor}
+                className="solo-hud-blind-medal h-7 w-7 lg:h-13 lg:w-13"
+              />
               <div className="solo-hud-target-row min-w-0 flex-1 flex lg:block items-center justify-between gap-1 text-center">
                 <div className="solo-hud-stat-label text-[11px] lg:text-xs text-slate-300">{vi ? "Điểm tối thiểu" : "Score at least"}</div>
                 <div className="flex items-center justify-center gap-1 text-base lg:text-[26px] leading-none font-bold text-[#FE5F55] lg:my-1">

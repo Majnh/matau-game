@@ -18,6 +18,7 @@ interface HandBottomDockProps {
   busy: boolean;
   showHand?: boolean;
   selectedIds: number[];
+  scoringIds?: number[];
   activeStep?: ScoreStepEvent;
   onToggleHandCard: (id: number) => void;
   onClearSelection?: () => void;
@@ -35,6 +36,7 @@ export function HandBottomDock({
   busy,
   showHand = run.phase === "PLAYING_ROUND",
   selectedIds,
+  scoringIds,
   activeStep,
   onToggleHandCard,
   onClearSelection,
@@ -87,6 +89,7 @@ export function HandBottomDock({
                 const angle = delta * (isMobileLandscape ? 1.25 : 1.9);
                 const archY = Math.abs(delta) * Math.abs(delta) * (isMobileLandscape ? 0.65 : 1.15);
                 const isSel = selectedIds.includes(card.id);
+                const isUnscoredKicker = isSel && selectedIds.length > 1 && scoringIds !== undefined && scoringIds.length > 0 && !scoringIds.includes(card.id);
                 const isHeldHit = activeStep?.sourceType === "held_card" && activeStep.sourceId === card.id;
                 const dragBind = pointerReorder.bindItem(card.id);
 
@@ -103,7 +106,9 @@ export function HandBottomDock({
                       touchAction: "none",
                       ...dragBind.style,
                     }}
-                    className={`cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#009dff] rounded-[6px] ${isSel ? "relative z-30" : "relative"}`}
+                    className={`cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[#009dff] rounded-[6px] transition-opacity ${
+                      isSel ? "relative z-30" : "relative"
+                    } ${isUnscoredKicker ? "opacity-75 saturate-75" : ""}`}
                   >
                     <BalatroPlayingCard
                       card={card}

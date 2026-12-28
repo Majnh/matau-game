@@ -1,6 +1,6 @@
 import type {ActivePack,Pack,PlayingCard,ShopCard} from "../../contracts/solo";
 import {allowed} from "./catalog-challenges";
-import {card,acquire,enhancements,edition,newJoker,discoverItem,planetPool,price} from "./items";
+import {card,acquire,enhancements,edition,newJoker,discoverItem,pickConsumableKey,planetPool,price} from "./items";
 import {generate,handBonus} from "./joker-events";
 import {available} from "./items";
 import {active,addCard,has,rack,consumable,legal,owns,type Run} from "./state";
@@ -25,8 +25,9 @@ export function randomPack(r:Run):Pack{
 export function standard(r:Run,shop=false){
   const c=card(r);
   if(!shop||owns(r,"Illusion")){
+    const edRate=shop?20:8*(owns(r,"Glow Up")?4:owns(r,"Hone")?2:1);
     if(roll(r,"enhanced",10)<4)c.enhancement=pick(r,"enhanced",enhancements);
-    if(roll(r,"packEdition",100)<(shop?20:8))c.edition=edition(r);
+    if(roll(r,"packEdition",100)<edRate)c.edition=edition(r);
     if(!shop&&roll(r,"seal",5)===0)c.seal=pick(r,"seal",["gold","red","blue","purple"] as const);
   }
   return c;
@@ -44,7 +45,7 @@ function option(r:Run,p:Pack,seen:string[]):PlayingCard|ShopCard{
   if(type!=="arcana"&&rare("Black Hole"))return consumable(r,"spectral","Black Hole");
   const set=type==="celestial"?"planet":type==="spectral"||owns(r,"Omen Globe")&&roll(r,"omen",5)===0?"spectral":"tarot";
   const list=set==="planet"?planetPool(r,planets):set==="spectral"?spectrals.slice(0,-2):tarots;
-  return consumable(r,set,pick(r,"pack",list.filter(k=>available(r,k,seen))));
+  return consumable(r,set,pickConsumableKey(r,"pack",set,list.filter(k=>available(r,k,seen))));
 }
 export function openPack(r:Run,p:Pack){
   legal(r.phase==="SHOP"||r.phase==="BLIND_SELECT");

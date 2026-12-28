@@ -97,7 +97,7 @@ export function cashOut(r:Run,p:SoloProfile){
     if(!r.master&&!r.isSeeded&&r.challengeId!==undefined){
       if(!p.challenges.includes(r.challengeId))p.challenges.push(r.challengeId);
     }else if(!r.master&&!r.isSeeded){
-      const wins=p.wins[decks.findIndex(x=>x.key===r.deckKey)]!,i=stakes.findIndex(x=>x.key===r.stakeKey);
+      const wins=(p.wins[decks.findIndex(x=>x.key===r.deckKey)]??=[]),i=stakes.findIndex(x=>x.key===r.stakeKey);
       if(!wins.includes(i))wins.push(i);
       unlock(p);
     }

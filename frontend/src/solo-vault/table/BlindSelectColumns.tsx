@@ -2,10 +2,12 @@ import { useState } from "react";
 import type { BlindSlot, SoloCatalog, SoloCommand, SoloRunView } from "../../contracts/solo";
 import { balatroSfx } from "../audio/balatroSfx";
 import { CardTooltip } from "../cards/CardTooltip";
+import { BlindChipToken, SkipTagBadge } from "../cards/PackTagBlindArt";
 import { chipSliceStyle } from "../cards/sprites";
 import { useCardInspect } from "../cards/useCardInspect";
 import { formatBalatroScore } from "../engine/handPreview";
-import { BOSS_DESCRIPTIONS, TAG_DESCRIPTIONS, pickText, type SoloLocale } from "../i18n/solo-i18n";
+import { describeTag } from "../i18n/joker-descriptions";
+import { BOSS_DESCRIPTIONS, pickText, type SoloLocale } from "../i18n/solo-i18n";
 
 interface BlindSelectColumnsProps {
   run: SoloRunView;
@@ -146,12 +148,12 @@ export function BlindSelectColumns({
 
             {/* Center Medallion + Optional Boss Rule (flex-1 keeps all 3 Score Target boxes aligned!) */}
             <div className="solo-blind-mid my-2 flex min-h-0 flex-1 flex-col items-center justify-center gap-1.5">
-              <div
-                style={{ backgroundColor: col.color }}
-                className="solo-blind-medallion flex h-15 w-15 shrink-0 items-center justify-center rounded-full border-4 border-white/30 text-xs leading-tight font-black uppercase text-white shadow-inner"
-              >
-                {col.slot === "BOSS" ? "☠" : col.slot}
-              </div>
+              <BlindChipToken
+                slot={col.slot}
+                bossKey={run.bossKey}
+                color={col.color}
+                className="solo-blind-medallion h-15 w-15"
+              />
 
               {col.desc && (
                 <p className="solo-blind-desc px-1 text-xs leading-snug text-slate-200">
@@ -195,9 +197,9 @@ export function BlindSelectColumns({
                       balatroSfx.playCardSnap(activeKey !== tagKey);
                       toggleInspect(tagKey);
                     }}
-                    className="solo-blind-tag-btn flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border-2 border-white/40 bg-[#f0f4f5] text-xs font-black text-[#1d272b] shadow cursor-pointer"
+                    className="solo-blind-tag-btn flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/40 bg-[#192226] p-0.5 shadow cursor-pointer"
                   >
-                    🏷
+                    <SkipTagBadge tag={col.tag} />
                   </button>
                   <button
                     type="button"
@@ -215,11 +217,7 @@ export function BlindSelectColumns({
                     <CardTooltip
                       lang={lang}
                       title={`${col.tag} Tag`}
-                      body={
-                        TAG_DESCRIPTIONS[col.tag]
-                          ? pickText(TAG_DESCRIPTIONS[col.tag]!, lang)
-                          : col.tag
-                      }
+                      body={describeTag(col.tag, lang, run)}
                       placement="top"
                       badgeText="Tag"
                       badgeColor="#4BC292"

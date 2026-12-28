@@ -3,8 +3,10 @@ import type { PlayingCard, Rank, SoloCatalog, SoloRunView, Suit } from "../../co
 import { balatroSfx } from "../audio/balatroSfx";
 import { BalatroPackOrVoucherCard } from "../cards/BalatroConsumableCard";
 import { BalatroPlayingCard } from "../cards/BalatroPlayingCard";
+import { BlindChipToken, SkipTagBadge } from "../cards/PackTagBlindArt";
 import { chipSliceStyle } from "../cards/sprites";
 import { formatBalatroScore } from "../engine/handPreview";
+import { describeTag } from "../i18n/joker-descriptions";
 import { BOSS_DESCRIPTIONS, getHandLevelColor, POKER_HAND_INFO, pickText, type SoloLocale } from "../i18n/solo-i18n";
 
 interface RunInfoModalProps {
@@ -105,33 +107,44 @@ export function RunInfoModal({ open, onClose, run, catalog, lang }: RunInfoModal
           )}
 
           {tab === "blinds" && (
-            <div className="space-y-2.5">
+            <div className="space-y-2">
               {(["SMALL", "BIG", "BOSS"] as const).map((slot) => {
                 const status = run.blindStatuses[slot];
                 const color = slot === "BOSS" ? boss?.color ?? "#8a59a5" : slot === "BIG" ? "#e0a23a" : "#3a55ab";
                 const title = slot === "BOSS" ? boss?.name ?? "Boss Blind" : slot === "BIG" ? "Big Blind" : "Small Blind";
+                const stake = catalog.stakes.find((s) => s.key === run.stakeKey)!;
+                const base = run.ante < 1 ? 100 : run.ante <= 8 ? stake.targets[run.ante - 1]! : Number(run.blindTarget) / (run.blindSlot === "BOSS" ? (boss?.factor ?? 2) : run.blindSlot === "BIG" ? 1.5 : 1);
+                const factor = slot === "BOSS" ? (boss?.factor ?? 2) : slot === "BIG" ? 1.5 : 1;
+                const targetVal = run.blindSlot === slot ? run.blindTarget : Math.floor(base * factor * (run.deckKey === "plasma" ? 2 : 1));
+                const reward = slot === "BOSS" ? "$".repeat(run.ante % 8 === 0 ? 8 : 5) : slot === "BIG" ? "$$$$" : run.stakeKey === "white" ? "$$$" : "—";
+                const skipTag = slot === "SMALL" ? run.upcomingTags[0] : slot === "BIG" ? run.upcomingTags[1] : undefined;
                 return (
-                  <div key={slot} className="solo-inset flex items-center justify-between gap-3 p-3">
-                    <div className="flex items-center gap-3">
-                      <span style={{ backgroundColor: color }} className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-white/40 text-xs font-black text-white">
-                        {slot === "BOSS" ? "☠" : slot}
-                      </span>
-                      <div>
-                        <div className="text-base font-bold text-white">{title}</div>
-                        {slot === "BOSS" && boss && <div className="text-xs text-slate-300">{BOSS_DESCRIPTIONS[boss.key] ? pickText(BOSS_DESCRIPTIONS[boss.key]!, lang) : ""}</div>}
+                  <div key={slot} className="solo-inset space-y-1 p-2 sm:p-2.5">
+                    <div className="flex items-center justify-between gap-2.5">
+                      <div className="flex items-center gap-2.5">
+                        <BlindChipToken slot={slot} bossKey={run.bossKey} color={color} className="h-8 w-8 sm:h-9 sm:w-9" />
+                        <div>
+                          <div className="text-sm sm:text-base leading-tight font-bold text-white">{title}</div>
+                          {slot === "BOSS" && boss && <div className="text-[11px] sm:text-xs leading-tight text-slate-300">{BOSS_DESCRIPTIONS[boss.key] ? pickText(BOSS_DESCRIPTIONS[boss.key]!, lang) : ""}</div>}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 text-right">
+                        <div className="flex items-center gap-1 text-sm font-bold text-[#FE5F55]">
+                          <span className="inline-block h-3.5 w-3.5 rounded-full" style={chipSliceStyle(run.stakeKey)} />
+                          <span>{formatBalatroScore(targetVal)}</span>
+                          <span className="text-xs text-[#f3b958]">({reward})</span>
+                        </div>
+                        <span className="rounded bg-[#2b383b] px-2 py-0.5 text-[11px] font-bold text-[#f3b958]">
+                          {status === "CURRENT" ? (vi ? "Hiện tại" : "Current") : status === "DEFEATED" ? (vi ? "Đã hạ" : "Defeated") : status === "SKIPPED" ? (vi ? "Đã bỏ qua" : "Skipped") : (vi ? "Sắp tới" : "Upcoming")}
+                        </span>
                       </div>
                     </div>
-                    <div className="text-right">
-                      <span className="rounded bg-[#2b383b] px-2 py-0.5 text-xs font-bold text-[#f3b958]">
-                        {status === "CURRENT" ? (vi ? "Hiện tại" : "Current") : status === "DEFEATED" ? (vi ? "Đã hạ" : "Defeated") : status === "SKIPPED" ? (vi ? "Đã bỏ qua" : "Skipped") : (vi ? "Sắp tới" : "Upcoming")}
-                      </span>
-                      {status === "CURRENT" && (
-                        <div className="mt-1 flex items-center justify-end gap-1 text-sm font-bold text-[#FE5F55]">
-                          <span className="inline-block h-3.5 w-3.5 rounded-full" style={chipSliceStyle(run.stakeKey)} />
-                          {formatBalatroScore(run.blindTarget)}
-                        </div>
-                      )}
-                    </div>
+                    {skipTag && (
+                      <div className="flex items-center gap-2 rounded-md bg-black/25 px-2 py-0.5 text-[11px] sm:text-xs text-slate-200">
+                        <span className="h-5 w-5 shrink-0"><SkipTagBadge tag={skipTag} /></span>
+                        <span><strong className="text-[#4bc292]">{skipTag} Tag:</strong> {describeTag(skipTag, lang, run)}</span>
+                      </div>
+                    )}
                   </div>
                 );
               })}

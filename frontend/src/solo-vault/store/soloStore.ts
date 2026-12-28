@@ -16,6 +16,7 @@ import {
   soloSendAction,
   type SoloSession,
 } from "../api/soloClient";
+import { balatroBgm } from "../audio/balatroBgm";
 import { balatroSfx } from "../audio/balatroSfx";
 
 const PREFS_KEY = "matau_solo_prefs_v2";
@@ -35,6 +36,7 @@ function loadPrefs(): SoloPrefs {
       return {
         gameSpeed: p.gameSpeed === 2 || p.gameSpeed === 4 ? p.gameSpeed : 1,
         volume: typeof p.volume === "number" && Number.isInteger(p.volume) && p.volume >= 0 && p.volume <= 100 ? p.volume : 75,
+        musicVolume: typeof p.musicVolume === "number" && Number.isInteger(p.musicVolume) && p.musicVolume >= 0 && p.musicVolume <= 100 ? p.musicVolume : 50,
         crtEnabled: p.crtEnabled !== false,
         highContrastCards: Boolean(p.highContrastCards),
       };
@@ -42,7 +44,7 @@ function loadPrefs(): SoloPrefs {
   } catch {
     // ignore
   }
-  return { gameSpeed: 1, volume: 75, crtEnabled: true, highContrastCards: false };
+  return { gameSpeed: 1, volume: 75, musicVolume: 50, crtEnabled: true, highContrastCards: false };
 }
 
 interface SoloVaultState {
@@ -71,6 +73,7 @@ interface SoloVaultState {
 
 const initialPrefs = loadPrefs();
 balatroSfx.setVolume(initialPrefs.volume);
+balatroBgm.setVolume(initialPrefs.musicVolume ?? 50);
 
 function diffUnlocks(
   prev: SoloSnapshot | null,
@@ -120,13 +123,9 @@ export const useSoloStore = create<SoloVaultState>((set, get) => ({
   triggerWipe: () => set((s) => ({ wipeCount: s.wipeCount + 1 })),
 
   setScreen: (screen, withWipe = true) =>
-    set((s) => ({
-      screen,
-      wipeCount: withWipe ? s.wipeCount + 1 : s.wipeCount,
-    })),
+    set((s) => ({ screen, wipeCount: withWipe ? s.wipeCount + 1 : s.wipeCount })),
 
-  dismissUnlock: () =>
-    set((s) => ({ unlockAlerts: s.unlockAlerts.slice(1) })),
+  dismissUnlock: () => set((s) => ({ unlockAlerts: s.unlockAlerts.slice(1) })),
 
   updatePrefs: (patch) => {
     const next = { ...get().prefs, ...patch };
@@ -135,6 +134,7 @@ export const useSoloStore = create<SoloVaultState>((set, get) => ({
       return;
     }
     balatroSfx.setVolume(next.volume);
+    balatroBgm.setVolume(next.musicVolume ?? 50);
     try {
       localStorage.setItem(PREFS_KEY, JSON.stringify(next));
     } catch {
@@ -162,10 +162,7 @@ export const useSoloStore = create<SoloVaultState>((set, get) => ({
         get().signOut();
         return;
       }
-      set({
-        busy: false,
-        error: err instanceof Error ? err.message : "Failed to load Solo save",
-      });
+      set({ busy: false, error: err instanceof Error ? err.message : "Failed to load Solo save" });
     }
   },
 
@@ -237,10 +234,7 @@ export const useSoloStore = create<SoloVaultState>((set, get) => ({
           }
         }
       }
-      set({
-        busy: false,
-        error: err instanceof Error ? err.message : "Invalid move",
-      });
+      set({ busy: false, error: err instanceof Error ? err.message : "Invalid move" });
       return false;
     }
   },
@@ -251,5 +245,6 @@ useSoloStore.subscribe((state, previous) => {
   const prefs = state.snapshot?.profile.prefs ?? loadPrefs();
   if ((Object.keys(prefs) as (keyof SoloPrefs)[]).every((key) => prefs[key] === state.prefs[key])) return;
   balatroSfx.setVolume(prefs.volume);
+  balatroBgm.setVolume(prefs.musicVolume ?? 50);
   useSoloStore.setState({ prefs });
 });

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { SoloCatalog, SoloCommand, SoloRunView } from "../../contracts/solo";
 import { balatroSfx } from "../audio/balatroSfx";
+import { BlindChipToken } from "../cards/PackTagBlindArt";
 import { chipSliceStyle } from "../cards/sprites";
 import { formatBalatroScore } from "../engine/handPreview";
 import type { SoloLocale } from "../i18n/solo-i18n";
@@ -108,12 +109,7 @@ export function CashOutReceipt({
             >
               {isBlindLine ? (
                 <div className="flex items-center gap-2.5">
-                  <span
-                    style={{ backgroundColor: blindColor }}
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-white/40 text-[9px] leading-none font-black uppercase text-white shadow"
-                  >
-                    {line.labelKey === "BOSS" ? "BOSS" : `${line.labelKey}\nBLIND`}
-                  </span>
+                  <BlindChipToken slot={line.labelKey as "SMALL" | "BIG" | "BOSS"} bossKey={run.bossKey} color={blindColor} className="h-10 w-10" />
                   <div className="leading-tight">
                     <div className="text-xs text-slate-300">{vi ? "Điểm tối thiểu" : "Score at least"}</div>
                     <div className="flex items-center gap-1 text-xl font-bold text-[#FE5F55]">

@@ -5,7 +5,7 @@ import { BalatroJokerCard } from "../cards/BalatroJokerCard";
 import { BalatroPlayingCard } from "../cards/BalatroPlayingCard";
 import { useCardInspect } from "../cards/useCardInspect";
 import { useTouchReorder } from "../cards/useTouchReorder";
-import { canUseConsumableWithSelection, getConsumableTargetRule } from "../i18n/joker-descriptions";
+import { canUseConsumableWithSelection, checkInstantConsumable, getConsumableTargetRule } from "../i18n/joker-descriptions";
 import type { SoloLocale } from "../i18n/solo-i18n";
 import { useMobileViewport } from "../modals/MobileRotatePrompt";
 
@@ -150,9 +150,12 @@ export function PackOpeningOverlay({
 
           if ("set" in opt) {
             const rule = getConsumableTargetRule(opt);
-            const targetOk = canUseConsumableWithSelection(opt, selectedHandIds.length);
+            const instant = rule.max === 0 ? checkInstantConsumable(opt, run, true, lang) : { ok: true };
+            const targetOk = rule.max === 0 ? instant.ok : canUseConsumableWithSelection(opt, selectedHandIds.length);
             const hintLabel = rule.max > 0 && !targetOk
               ? vi ? `Chọn ${rule.min === rule.max ? rule.min : `${rule.min}-${rule.max}`} lá!` : `Pick ${rule.min === rule.max ? rule.min : `${rule.min}-${rule.max}`} card(s)!`
+              : !instant.ok
+              ? instant.reason ?? (vi ? "Chưa dùng được" : "Cannot use")
               : vi ? "Dùng ngay" : "Use";
             return (
               <div key={opt.id} data-solo-inspect-keep="1">

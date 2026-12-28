@@ -19,6 +19,7 @@ export function CollectionGrid({tab,catalog,profile,lang}:Props){
   const top=useRef<HTMLDivElement>(null);
   const [index,setIndex]=useState(0);
   const run=useSoloStore(s=>s.snapshot?.run);
+  const unlockedJokers=useSoloStore(s=>s.snapshot?.unlockedJokers);
   const vi=lang==="vi";
   const entries=catalog[tab];
   const pages=Math.ceil(entries.length/15);
@@ -69,7 +70,8 @@ export function CollectionGrid({tab,catalog,profile,lang}:Props){
                 set:tab==="tarots"?"tarot":tab==="planets"?"planet":"spectral"}}/>
             ) : "order" in entry ? (
               <BalatroJokerCard joker={entry} lang={lang} size="md" notDiscovered={!seen}
-                locked={!seen&&!entry.unlocked&&!profile.progress?.["joker"+entry.order]&&!run?.master}/>
+                locked={unlockedJokers ? !unlockedJokers.includes(entry.order) :
+                  !seen&&!entry.unlocked&&!profile.unlockAll&&!profile.progress?.["joker"+entry.order]&&!run?.master}/>
             ) : <BalatroPackOrVoucherCard kind="voucher" lang={lang} voucher={{key,cost:10}} notDiscovered={!seen}/>}
             <span className="text-center text-xs">{name}</span>
           </div>;

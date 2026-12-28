@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useI18n } from "../i18n/use-i18n";
+import { balatroBgm } from "./audio/balatroBgm";
 import { BalatroTable } from "./BalatroTable";
 import type { SoloLocale } from "./i18n/solo-i18n";
 import { CollectionModal } from "./modals/CollectionModal";
@@ -92,6 +93,8 @@ export default function SoloVaultApp() {
     : "felt";
 
   const bossColor = catalog?.bosses.find((b) => b.key === run?.bossKey)?.color;
+  useEffect(() => { balatroBgm.mount(); return () => balatroBgm.unmount(); }, []);
+  useEffect(() => { balatroBgm.setMood(mood); }, [mood]);
 
   const handleQuickRestart = () => {
     if (!run) return;

@@ -4,6 +4,7 @@ import { balatroSfx } from "./audio/balatroSfx";
 import { BalatroPlayingCard } from "./cards/BalatroPlayingCard";
 import { useCardInspect, useCardInspectDismiss } from "./cards/useCardInspect";
 import { previewSelectedHand } from "./engine/handPreview";
+import { ActionFeedbackToast, useActionFeedbackToast } from "./hud/ActionFeedbackToast";
 import { LeftScoreHud } from "./hud/LeftScoreHud";
 import { DeckPeekModal } from "./modals/DeckPeekModal";
 import { EndRunOverlay } from "./modals/EndRunOverlay";
@@ -45,6 +46,7 @@ export function BalatroTable({
   const [preReplayScore, setPreReplayScore] = useState<number | string | undefined>(undefined);
   const [activeStep, setActiveStep] = useState<ScoreStepEvent | undefined>(undefined);
   const [shatteredIds, setShatteredIds] = useState<number[]>([]);
+  const { toast, notify } = useActionFeedbackToast();
   useCardInspectDismiss(`${run.phase}-${run.round}-${run.activePack?.packType ?? ""}`);
   useEffect(() => {
     document.documentElement.classList.add("solo-table-locked");
@@ -93,12 +95,14 @@ export function BalatroTable({
   }, [replaying, run.lastScoreSteps, speed]);
 
   const sendCommand = async (cmd: SoloCommand) => {
+    const prevRun = run;
     const scoreBefore = run.roundScore;
     setReplaying(false);
     setPreReplayScore(undefined);
     setActiveStep(undefined);
     const ok = await onDispatch(cmd);
     if (ok) {
+      notify(prevRun, cmd, lang, useSoloStore.getState().snapshot?.run);
       if (cmd.type === "playHand") {
         setPreReplayScore(scoreBefore);
         setReplaying(true);
@@ -128,24 +132,19 @@ export function BalatroTable({
   };
 
   const handStepName = run.lastScoreSteps.find((s) => s.sourceType === "hand")?.sourceId;
-  const lastHandLevel =
-    typeof handStepName === "string"
-      ? run.handLevels.find((h) => h.name === handStepName)?.level
-      : undefined;
-
+  const lastHandLevel = typeof handStepName === "string" ? run.handLevels.find((h) => h.name === handStepName)?.level : undefined;
   const stagePhase = replaying ? "PLAYING_ROUND" : run.phase;
 
   return (
     <div
       onContextMenu={(e) => {
         if (chosenIds.length || useCardInspect.getState().activeKey) {
-          e.preventDefault();
-          setChosenIds([]);
-          useCardInspect.getState().clear();
+          e.preventDefault(); setChosenIds([]); useCardInspect.getState().clear();
         }
       }}
       className="solo-table-shell relative flex min-h-screen flex-col lg:flex-row overflow-x-hidden"
     >
+      <ActionFeedbackToast toast={toast} />
       <LeftScoreHud
         run={run}
         catalog={catalog}
@@ -232,6 +231,7 @@ export function BalatroTable({
           busy={busy}
           showHand={stagePhase === "PLAYING_ROUND"}
           selectedIds={selectedIds}
+          scoringIds={preview?.involvedIds}
           activeStep={activeStep}
           onToggleHandCard={toggleHandCard}
           onClearSelection={() => setChosenIds([])}

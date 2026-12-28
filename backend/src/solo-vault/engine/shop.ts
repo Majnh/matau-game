@@ -2,7 +2,7 @@ import type {Edition,ShopCard} from "../../contracts/solo";
 import {jokers} from "./catalog-jokers";
 import {allowed} from "./catalog-challenges";
 import {unlocked} from "./progress";
-import {available,premium,acquire,newJoker,pay,planetPool,price,discoverItem} from "./items";
+import {available,premium,acquire,newJoker,pay,pickConsumableKey,planetPool,price,discoverItem} from "./items";
 import {addCard,has,consumable,legal,owns,space,type Run,active} from "./state";
 import {pick,roll} from "./rng";
 import {use} from "./consumables";
@@ -38,7 +38,7 @@ function offer(r:Run):ShopCard{
   }
   const set=n<200+t?"tarot":n<200+t+p?"planet":"spectral";
   const list=set==="tarot"?tarots:set==="planet"?planetPool(r,planets):spectrals.slice(0,-2);
-  const item=consumable(r,set,pick(r,"shop",list.filter(k=>available(r,k,used))));
+  const item=consumable(r,set,pickConsumableKey(r,"shop",set,list.filter(k=>available(r,k,used))));
   item.cost=set==="planet"&&has(r,143)?0:price(r,item.cost);
   return item;
 }

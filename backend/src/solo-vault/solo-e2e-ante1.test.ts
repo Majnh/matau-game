@@ -115,6 +115,26 @@ it("verifies the configured admin login, Master Unlock stage select, full Ante 1
     expect(catalog.jokers.at(-1)?.rarity).toBe(4);
 
     let snap = await api<SoloSnapshot>("save", undefined, auth.token);
+    expect(snap.profile.decks).toEqual([0,1,2,3,4]);
+    snap = await api<SoloSnapshot>("action", {
+      revision:snap.revision, command:{type:"startRun"}
+    },auth.token);
+    snap = await api<SoloSnapshot>("action", {
+      revision:snap.revision, command:{type:"selectBlind"}
+    },auth.token);
+    const legacy = {decks:[0,9],wins:[[1]],discovered:["deck-0"],highScore:98765,
+      challenges:[3],progress:{joker120:1},legacyField:"keep"};
+    const adminId = await db.prepare("SELECT id FROM solo_users WHERE role='ADMIN'").first<string>("id");
+    await db.prepare("UPDATE solo_profiles SET data=? WHERE user_id=?").bind(JSON.stringify(legacy),adminId).run();
+    const rawProfile=()=>db.prepare("SELECT data FROM solo_profiles WHERE user_id=?").bind(adminId).first<string>("data");
+    const rawRun=()=>db.prepare("SELECT data FROM solo_saves WHERE user_id=?").bind(adminId).first<string>("data");
+    const beforeRun=await rawRun();
+    const loaded=await api<SoloSnapshot>("save",undefined,auth.token);
+    expect(loaded.profile).toMatchObject(legacy);
+    expect(loaded.run).toEqual(snap.run);
+    expect(await api<SoloSnapshot>("action",{revision:loaded.revision,command:{type:"resumeRun"}},auth.token)).toEqual(loaded);
+    expect(await rawProfile()).toBe(JSON.stringify(legacy));
+    expect(await rawRun()).toBe(beforeRun);
 
     // A second login reads the same settings and can cheaply poll for newer saves.
     const second = await api<{token:string}>("login", {username:"e2e_admin",password});
@@ -126,6 +146,8 @@ it("verifies the configured admin login, Master Unlock stage select, full Ante 1
     );
     expect(snap.profile.language).toBe("en");
     expect(snap.profile.tutorialSkipped).toBe(true);
+    expect(JSON.parse((await rawProfile())!)).toEqual({...legacy,language:"en",tutorialSkipped:true,prefs});
+    expect(await rawRun()).toBe(beforeRun);
     expect((await api<SoloSnapshot>("save?since=0", undefined, second.token)).profile.prefs).toEqual(prefs);
     expect(await api("save?since="+snap.revision, undefined, second.token)).toBeNull();
 

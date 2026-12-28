@@ -1,6 +1,6 @@
 import type {SoloCommand,SoloProfile,Rank,Suit} from "../../contracts/solo";
 import {secret256} from "../../core/fair-rng";
-import {boss,discoveryPercent,give,legal,syncHand,type Run} from "./state";
+import {boss,catalog,discoveryPercent,give,legal,syncHand,type Run} from "./state";
 import {decks,unlock} from "./catalog-decks";
 import {stakes} from "./catalog-stakes";
 import {bosses} from "./catalog-bosses";
@@ -20,10 +20,10 @@ export function create(a:Extract<SoloCommand,{type:"startRun"}>,p:SoloProfile,ad
   const master=admin&&!!a.master;
   legal(master||!a.master&&a.ante===undefined&&a.bossKey===undefined);
   const challenge=a.challengeId!==undefined;
-  if(challenge)legal(challenges[a.challengeId!]&&!a.seed&&(master||a.challengeId!<5+p.challenges.length));
+  if(challenge)legal(challenges[a.challengeId!]&&!a.seed&&(master||p.unlockAll||a.challengeId!<5+p.challenges.length));
   const i=decks.findIndex(d=>d.key===(challenge?"red":a.deckKey??"red"));
   const stake=stakes.findIndex(s=>s.key===(challenge?"white":a.stakeKey??"white"));
-  legal(i>=0&&stake>=0&&(master||p.decks.includes(i)&&(!stake||p.wins[i]!.includes(stake-1))));
+  legal(i>=0&&stake>=0&&(master||p.unlockAll||p.decks.includes(i)&&(!stake||p.wins[i]?.includes(stake-1))));
   const d=decks[i]!,key=d.key;
   const r:Run={
     schema:2,serial:0,streams:{},pile:[],played:[],bossHistory:{},bossRerolled:false,extinct:false,skips:0,unused:0,
@@ -107,14 +107,28 @@ function move(r:Run,p:SoloProfile,a:SoloCommand){
 export function transition(prev:Run|null,profile:SoloProfile,a:SoloCommand,admin=false,seed?:string){
   const p=structuredClone(profile);
   if(a.type==="profile"){
-    if(a.prefs)p.prefs=a.prefs;
+    if(a.prefs)p.prefs={...p.prefs,...a.prefs};
     if(a.language)p.language=a.language;
     if(a.tutorialSkipped!==undefined)p.tutorialSkipped=a.tutorialSkipped;
+    if(a.unlockAll){
+      p.unlockAll=true;
+      p.decks=decks.map((_,idx)=>idx);
+      const allKeys=[
+        ...decks.map((_,idx)=>"deck-"+idx),
+        ...catalog.jokers.map(j=>j.key),
+        ...catalog.tarots,...catalog.planets,...catalog.spectrals,
+        ...catalog.vouchers.map(v=>v.key),
+      ];
+      p.discovered=[...new Set([...p.discovered,...allKeys])];
+      p.discoveryPercent=discoveryPercent(p);
+    }
     return {profile:p,run:prev};
   }
   const run=a.type==="startRun"?create(a,p,admin,seed):structuredClone(prev);
   legal(run);
   if(a.type!=="startRun"){
+    run.known=[...new Set([...p.discovered,...run.known??[]])];
+    run.progress={...p.progress,...run.progress};
     syncHand(run);move(run,p,a);
     if(prev?.phase==="PLAYING_ROUND"&&run.phase==="PLAYING_ROUND"&&a.type!=="playHand")
       run.handSize+=handBonus(run)-handBonus(prev);

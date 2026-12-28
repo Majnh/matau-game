@@ -60,10 +60,10 @@ export function RunSetupModal({
   const deckMeta = DECK_INFO[curDeck.key] ?? DECK_INFO.red!;
   const stakeMeta = STAKE_INFO[curStake.key] ?? STAKE_INFO.white!;
 
-  const deckUnlocked = master || p.decks.includes(deckIdx);
+  const deckUnlocked = master || Boolean(p.unlockAll) || p.decks.includes(deckIdx);
   const deckWins = p.wins[deckIdx] ?? [];
   const highestWonStake = deckWins.length ? Math.max(...deckWins) : -1;
-  const stakeUnlocked = (sIdx: number) => master || sIdx === 0 || deckWins.includes(sIdx - 1);
+  const stakeUnlocked = (sIdx: number) => master || Boolean(p.unlockAll) || sIdx === 0 || deckWins.includes(sIdx - 1);
   const challengesUnlocked = true;
 
   const cycleDeck = (dir: -1 | 1) => {
@@ -133,7 +133,7 @@ export function RunSetupModal({
               </div>
               <select value={challengeIdx} onChange={(e) => setChallengeIdx(Number(e.target.value))} className="mt-1.5 w-full rounded border border-[#5f7377] bg-[#222c2e] p-2 text-base font-bold text-white">
                 {catalog.challenges.map((cName, idx) => {
-                  const open = master || idx < 5 + p.challenges.length;
+                  const open = master || Boolean(p.unlockAll) || idx < 5 + p.challenges.length;
                   return <option key={cName} value={idx} disabled={!open}>#{idx + 1} {cName} {p.challenges.includes(idx) ? "✓" : !open ? "🔒" : ""}</option>;
                 })}
               </select>
@@ -201,6 +201,16 @@ export function RunSetupModal({
                   aria-label={vi ? "Mã seed" : "Seed code"} aria-invalid={seedTooLong}
                   placeholder={vi ? "Dán mã seed đầy đủ" : "Paste the full seed code"}
                   className="solo-inset min-w-0 flex-1 px-2.5 py-1 text-sm font-bold text-[#f3b958] outline-none" />
+              )}
+              {!p.unlockAll && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => { balatroSfx.playWinFanfare(); void onDispatch({ type: "profile", unlockAll: true }); }}
+                  className="solo-btn solo-btn-gold px-2.5 py-1 text-xs"
+                >
+                  🔓 {vi ? "Mở khóa 15 Bộ bài & 8 Stake" : "Unlock All Decks & Stakes"}
+                </button>
               )}
               {isAdmin && (
                 <label className="flex items-center gap-1.5 rounded bg-amber-950/60 px-2.5 py-1 text-xs font-bold text-[#f3b958] cursor-pointer">

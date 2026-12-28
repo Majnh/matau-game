@@ -1,6 +1,7 @@
 import type { Pack } from "../../contracts/solo";
 import { VOUCHER_DESCRIPTIONS, pickText, type SoloLocale } from "../i18n/solo-i18n";
 import { CardActionTabs, CardTooltip, type AttachedTabAction } from "./CardTooltip";
+import { PackPixelEmblem, VoucherPixelEmblem } from "./PackTagBlindArt";
 import { useHoverTilt } from "./useHoverTilt";
 
 const PACK_COLORS: Record<Pack["packType"], { bg: string; border: string; title: string }> = {
@@ -57,14 +58,16 @@ export function BalatroPackOrVoucherCard({
           ${voucher.cost}
         </div>
         <div
-          className={`solo-voucher-inner flex h-full w-full flex-col items-center justify-between overflow-hidden rounded-[6px] border-2 border-[#f3b958] bg-gradient-to-b from-[#cb724c] via-[#9e4c2b] to-[#632a13] p-1.5 text-center shadow-[3px_8px_12px_rgba(0,0,0,0.65)] ${
+          className={`solo-voucher-inner relative flex h-full w-full flex-col items-center justify-between overflow-hidden rounded-[6px] border-2 border-[#f3b958] bg-gradient-to-b from-[#cb724c] via-[#9e4c2b] to-[#632a13] p-1.5 text-center shadow-[3px_8px_12px_rgba(0,0,0,0.65)] ${
             selected ? "ring-2 ring-[#f3b958]" : ""
           }`}
         >
-          <span className="solo-voucher-head w-full border-b border-amber-200/30 pb-0.5 text-[9px] font-bold tracking-widest text-amber-200">
+          <span className="pointer-events-none absolute -left-1.5 top-1/2 h-3 w-3 -translate-y-1/2 rounded-full border border-[#f3b958] bg-[#171e20]" />
+          <span className="pointer-events-none absolute -right-1.5 top-1/2 h-3 w-3 -translate-y-1/2 rounded-full border border-[#f3b958] bg-[#171e20]" />
+          <span className="solo-voucher-head w-full border-b border-dashed border-amber-200/45 pb-0.5 text-[9px] font-bold tracking-widest text-amber-200">
             VOUCHER
           </span>
-          <span className="solo-voucher-icon text-2xl leading-none text-[#ffe399] drop-shadow">🎟</span>
+          <span className="solo-voucher-icon flex items-center justify-center"><VoucherPixelEmblem voucherKey={voucher.key} /></span>
           <span className="solo-voucher-name line-clamp-2 w-full break-words text-[11px] leading-tight font-bold text-white">
             {voucher.key}
           </span>
@@ -118,18 +121,19 @@ export function BalatroPackOrVoucherCard({
       </div>
       <div
         style={{ borderColor: meta.border }}
-        className={`flex h-full w-full flex-col items-center justify-between rounded-[6px] border-2 bg-gradient-to-b ${meta.bg} p-1.5 text-center shadow-[3px_8px_12px_rgba(0,0,0,0.65)] ${
+        className={`flex h-full w-full flex-col items-center justify-between overflow-hidden rounded-[6px] border-2 bg-gradient-to-b ${meta.bg} px-1.5 py-1 text-center shadow-[3px_8px_12px_rgba(0,0,0,0.65)] ${
           selected ? "ring-2 ring-[#f3b958]" : ""
         }`}
       >
-        <div className="h-1.5 w-full border-y border-white/30 bg-white/15" />
-        <div className="text-[10px] font-bold uppercase tracking-wider text-amber-200">
+        <div className="h-1.5 w-full border-b border-white/35 bg-[repeating-linear-gradient(90deg,rgba(255,255,255,0.38)_0_3px,transparent_3px_6px)]" />
+        <div className="text-[9.5px] font-bold uppercase tracking-wider text-amber-200">
           {pack.size !== "normal" ? pack.size : "BOOSTER"}
         </div>
-        <div className="text-xs leading-tight font-bold uppercase text-white drop-shadow">
+        <PackPixelEmblem packType={pack.packType} />
+        <div className="text-[10.5px] leading-tight font-bold uppercase text-white drop-shadow">
           {meta.title}
         </div>
-        <div className="h-1.5 w-full border-y border-white/30 bg-white/15" />
+        <div className="h-1.5 w-full border-t border-white/35 bg-[repeating-linear-gradient(90deg,rgba(255,255,255,0.38)_0_3px,transparent_3px_6px)]" />
       </div>
       {(hovered || selected) && (
         <CardTooltip lang={lang}

@@ -5,7 +5,7 @@ import { BalatroJokerCard } from "../cards/BalatroJokerCard";
 import { BalatroPlayingCard } from "../cards/BalatroPlayingCard";
 import type { AttachedTabAction } from "../cards/CardTooltip";
 import { useCardInspect } from "../cards/useCardInspect";
-import { getConsumableTargetRule } from "../i18n/joker-descriptions";
+import { checkInstantConsumable, getConsumableTargetRule } from "../i18n/joker-descriptions";
 import type { SoloLocale } from "../i18n/solo-i18n";
 
 interface ShopPanelProps {
@@ -66,7 +66,12 @@ export function ShopPanel({ run, profile, lang, busy, onDispatch }: ShopPanelPro
               if ("order" in item) {
                 const hasRoom = item.edition === "negative" || nonNegJokers < run.jokerSlotLimit;
                 const actions: AttachedTabAction[] = isSel
-                  ? [{ label: `Buy $${item.cost}`, color: "orange", disabled: busy || !affordable || !hasRoom, onClick: () => { clearInspect(); void onDispatch({ type: "buyShopItem", id: item.id }); } }]
+                  ? [{
+                      label: !hasRoom ? (vi ? `Đầy ô (${nonNegJokers}/${run.jokerSlotLimit})` : "Slots Full") : `Buy $${item.cost}`,
+                      color: hasRoom ? "orange" : "slate",
+                      disabled: busy || !affordable || !hasRoom,
+                      onClick: () => { clearInspect(); void onDispatch({ type: "buyShopItem", id: item.id }); },
+                    }]
                   : [];
                 return (
                   <div key={item.id} data-solo-inspect-keep="1">
@@ -88,11 +93,33 @@ export function ShopPanel({ run, profile, lang, busy, onDispatch }: ShopPanelPro
               if ("set" in item) {
                 const hasSpace = Boolean(item.negative) || nonNegCons < run.consumableSlotLimit;
                 const canInstant = getConsumableTargetRule(item).max === 0;
+                const instantCheck = canInstant ? checkInstantConsumable(item, run, true, lang) : { ok: false };
                 const actions: AttachedTabAction[] = isSel
-                  ? [
-                      { label: `Buy $${item.cost}`, color: "orange", disabled: busy || !affordable || !hasSpace, onClick: () => { clearInspect(); void onDispatch({ type: "buyShopItem", id: item.id }); } },
-                      ...(canInstant ? [{ label: vi ? "Mua & Dùng" : "Buy & Use", color: "red" as const, disabled: busy || !affordable, onClick: () => { clearInspect(); void onDispatch({ type: "buyShopItem", id: item.id, buyAndUse: true }); } }] : []),
-                    ]
+                  ? canInstant
+                    ? [
+                        {
+                          label: instantCheck.ok
+                            ? vi ? `Mua & Dùng $${item.cost}` : `Buy & Use $${item.cost}`
+                            : instantCheck.reason ?? (vi ? "Chưa dùng được" : "Cannot use"),
+                          color: instantCheck.ok ? "red" : "slate",
+                          disabled: busy || !affordable || !instantCheck.ok,
+                          onClick: () => { clearInspect(); void onDispatch({ type: "buyShopItem", id: item.id, buyAndUse: true }); },
+                        },
+                        {
+                          label: hasSpace ? (vi ? `Cất khay $${item.cost}` : `To Tray $${item.cost}`) : (vi ? "Đầy khay" : "Tray Full"),
+                          color: hasSpace ? "orange" : "slate",
+                          disabled: busy || !affordable || !hasSpace,
+                          onClick: () => { clearInspect(); void onDispatch({ type: "buyShopItem", id: item.id }); },
+                        },
+                      ]
+                    : [
+                        {
+                          label: hasSpace ? (vi ? `Mua cất khay $${item.cost}` : `Buy to Tray $${item.cost}`) : (vi ? "Đầy khay" : "Tray Full"),
+                          color: hasSpace ? "orange" : "slate",
+                          disabled: busy || !affordable || !hasSpace,
+                          onClick: () => { clearInspect(); void onDispatch({ type: "buyShopItem", id: item.id }); },
+                        },
+                      ]
                   : [];
                 return (
                   <div key={item.id} data-solo-inspect-keep="1">

@@ -1,6 +1,6 @@
 import type {JokerInstance,PlayingCard} from "../../contracts/solo";
 import {active,addCard,destroy,face,give,has,level,rack,room,space,type Run} from "./state";
-import {acquire,available,card,newJoker} from "./items";
+import {acquire,available,card,newJoker,pickConsumableKey} from "./items";
 import {pick} from "./rng";
 import {evaluate} from "./hand-eval";
 import {tarots} from "./catalog-tarots";
@@ -9,25 +9,25 @@ import {spectrals} from "./catalog-spectrals";
 export function generate(r:Run,set:"tarot"|"spectral"="tarot"){
   if(!space(r))return;
   const pool=(set==="tarot"?tarots:spectrals.slice(0,-2)).filter(k=>available(r,k));
-  if(pool.length)return give(r,set,pick(r,set,pool));
+  return give(r,set,pickConsumableKey(r,set,set,pool));
 }
 export function handBonus(r:Run){
   return active(r,87).length+2*active(r,111).length-active(r,125).length-2*active(r,136).length+
     active(r,80).reduce((sum,j)=>sum+j.state.counter,0);
 }
-export function rolledTargets(r:Run){
-  const suited=r.fullDeck.filter(c=>c.enhancement!=="stone");
-  for(const j of r.jokers){
-    const st=j.state;
-    if(j.order===60)st.targetHand=pick(r,"todo",r.handLevels.flatMap((h,i)=>h.secretUnlocked?[i]:[]));
-    if(j.order===99)st.targetSuit=pick(r,"ancient",([0,1,2,3] as const).filter(s=>s!==st.targetSuit));
-    if(j.order===83)st.targetRank=suited.length?pick(r,"mail",suited).rank:14;
-    if(j.order===103)st.targetSuit=suited.length?pick(r,"castle",suited).suit:0;
-    if(j.order===127){
-      const target=suited.length?pick(r,"idol",suited):undefined;
-      st.targetSuit=target?.suit??0;st.targetRank=target?.rank??14;
-    }
+export function rollJokerTarget(r:Run,j:JokerInstance){
+  const suited=r.fullDeck.filter(c=>c.enhancement!=="stone"),st=j.state;
+  if(j.order===60)st.targetHand=pick(r,"todo",r.handLevels.flatMap((h,i)=>h.secretUnlocked?[i]:[]));
+  if(j.order===99)st.targetSuit=pick(r,"ancient",([0,1,2,3] as const).filter(s=>s!==st.targetSuit));
+  if(j.order===83)st.targetRank=suited.length?pick(r,"mail",suited).rank:14;
+  if(j.order===103)st.targetSuit=suited.length?pick(r,"castle",suited).suit:0;
+  if(j.order===127){
+    const target=suited.length?pick(r,"idol",suited):undefined;
+    st.targetSuit=target?.suit??0;st.targetRank=target?.rank??14;
   }
+}
+export function rolledTargets(r:Run){
+  for(const j of r.jokers)rollJokerTarget(r,j);
 }
 export function onSelect(r:Run){
   for(const {effect:j,slot} of rack(r)){
@@ -52,7 +52,12 @@ export function onSelect(r:Run){
       case 142:generate(r);break;
     }
   }
-  rolledTargets(r);
+  for(const j of r.jokers){
+    const st=j.state;
+    if(j.order===60&&st.targetHand===undefined||j.order===83&&st.targetRank===undefined||
+      (j.order===99||j.order===103)&&st.targetSuit===undefined||
+      j.order===127&&(st.targetSuit===undefined||st.targetRank===undefined))rollJokerTarget(r,j);
+  }
 }
 export function certificate(r:Run){
   for(const {effect} of rack(r))if(effect?.order===112){
@@ -89,6 +94,7 @@ export function onSale(r:Run,j?:JokerInstance){
   if(j.order===137&&j.state.counter>=2&&r.jokers.length&&room(r)){
     const copy=structuredClone(pick(r,"invisible",r.jokers));
     if(copy.edition==="negative")delete copy.edition;
+    if(copy.perishableRoundsLeft!==undefined){copy.perishableRoundsLeft=5;copy.disabled=false}
     if(copy.order===137)copy.state.counter=0;
     copy.id=++r.serial;acquire(r,copy);
   }
@@ -105,6 +111,7 @@ export function endRound(r:Run,line:(key:string,amount:number)=>void){
   for(const j of active(r,137))j.state.counter=Math.min(2,j.state.counter+1);
   for(const j of active(r,130))j.state.xMult=1;
   if(boss)for(const j of active(r,105))j.state.xMult=1;
+  rolledTargets(r);
   r.jokers=r.jokers.filter(j=>{
     if(j.disabled)return true;
     if(j.order===80)return --j.state.counter>0;

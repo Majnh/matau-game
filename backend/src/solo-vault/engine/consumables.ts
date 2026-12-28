@@ -2,7 +2,7 @@ import type {ConsumableInstance as Item,Enhancement,PlayingCard as Card,Rank,Sui
 
 import {active} from "./state";
 import {addCard} from "./state";
-import {available,card,acquire,edition,enhancements,newJoker,discoverItem,planetPool} from "./items";
+import {available,card,acquire,edition,enhancements,newJoker,discoverItem,pickConsumableKey,planetPool} from "./items";
 import {chance,pick,roll} from "./rng";
 import {copyCard,destroy,give,legal,level,space,type Run} from "./state";
 import {planets} from "./catalog-planets";
@@ -33,8 +33,9 @@ export function use(r:Run,item:Item,ids:number[]=[]){
       legal(space(r));
       const planet=key==="The High Priestess";
       for(let i=0;i<2&&space(r);i++){
+        const set=planet?"planet":"tarot";
         const pool=(planet?planetPool(r,planets):tarots).filter(k=>available(r,k,[key]));
-        give(r,planet?"planet":"tarot",pick(r,"create",pool));
+        give(r,set,pickConsumableKey(r,"create",set,pool));
       }break;
     }
     case "The Hermit":r.money+=Math.min(20,Math.max(0,r.money));break;
@@ -74,7 +75,11 @@ export function use(r:Run,item:Item,ids:number[]=[]){
       const j=key==="Hex"?plain():pick(r,"ankh",r.jokers);
       r.jokers=r.jokers.filter(x=>x===j||x.eternal);
       if(key==="Hex")j.edition="polychrome";
-      else acquire(r,{...structuredClone(j),id:++r.serial,edition:j.edition==="negative"?undefined:j.edition});
+      else {
+        const copy={...structuredClone(j),id:++r.serial,edition:j.edition==="negative"?undefined:j.edition};
+        if(copy.perishableRoundsLeft!==undefined){copy.perishableRoundsLeft=5;copy.disabled=false}
+        acquire(r,copy);
+      }
       break;
     }
     case "Immolate":{

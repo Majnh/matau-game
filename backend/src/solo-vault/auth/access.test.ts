@@ -73,6 +73,7 @@ it("runs single-use email decisions, accounts and isolated CAS saves in workerd 
       expect(await conflict.json()).toEqual({error:message});
     }
     expect((await call("admin",undefined,user)).status).toBe(403);
+    expect(await (await call("save",undefined,user)).json()).toMatchObject({revision:0,profile:{decks:[0]},run:null});
     const start={revision:0,command:{type:"start"}};
     const jump={revision:0,command:{type:"start",master:true,ante:8,boss:25}};
     expect((await call("action",jump,user)).status).toBe(403);

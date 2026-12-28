@@ -26,13 +26,7 @@ export function newAnte(r:Run,forced?:string){
   r.bossDisabled=false;r.bossRerolled=false;r.played=[];
   r.extraVouchers=[];
   if(forced){legal(allowed(r,forced)&&bosses.some(b=>b.key===forced));r.bossKey=forced}else nextBoss(r);
-  const tag=()=>pick(r,"tag",tags.filter(k=>{
-    if(!allowed(r,k)||r.ante<=1&&laterTags.has(k))return false;
-    if(r.master||r.challengeId!==undefined)return true;
-    if(k==="Rare")return r.known.includes("j_blueprint");
-    if(["Foil","Holographic","Negative","Polychrome"].includes(k))return !!r.progress[k==="Holographic"?"holo":k.toLowerCase()];
-    return true;
-  }));
+  const tag=()=>pick(r,"tag",tags.filter(k=>allowed(r,k)&&!(r.ante<=1&&laterTags.has(k))));
   r.upcomingTags=[tag(),tag()];
   target(r);
 }
