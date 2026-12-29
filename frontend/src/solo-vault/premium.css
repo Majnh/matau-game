@@ -12,30 +12,21 @@
 .sea-nav,.sea-library{max-width:1080px;margin:auto}
 .sea-nav{display:flex;align-items:center;justify-content:space-between;padding:24px 0;font-weight:800;border-bottom:1px solid #82eaff50}
 .sea-nav button,.sea-filters button{background:#0d447e;border:1px solid #60c9ff88;border-radius:12px;padding:8px 18px;box-shadow:0 4px #021535}
-.sea-login{min-height:calc(100dvh - 150px);display:grid;place-items:center;padding-block:32px}
-.sea-panel,.sea-library .arc-vip-section {
+.sea-library .arc-vip-section {
   background:linear-gradient(155deg,#11559e,#082753 68%);
   border:2px solid #5ecfff;
   box-shadow:inset 0 4px #adfaff33,0 8px #031a40,0 24px 56px #0006;
   border-radius:26px;
 }
-.sea-panel{padding:clamp(20px,4vw,36px);width:min(100%,450px);min-width:0}
 .sea-brand{display:inline-flex;align-items:center;gap:8px;color:#8ef4ff;letter-spacing:.15em;font-size:13px;font-weight:900}
 .sea-portal h1{font:900 clamp(27px,5vw,52px)/1.2 var(--font-display);text-shadow:0 4px #021f54;margin:12px 0}
-.sea-panel h1{font-size:clamp(26px,5vw,35px)}
-.sea-panel p{color:#d6eeff;line-height:1.6;font-size:14px}
-.sea-panel label{display:block;font-weight:800;margin-top:20px}
-.sea-panel input{display:block;width:100%;background:#031d41;border:2px solid #367bb9;box-shadow:inset 0 4px #001536;border-radius:12px;margin-top:6px;padding:12px;font-size:16px;font-weight:500}
-.sea-panel input:focus{outline:2px solid #7aeeff}
-.sea-primary,.sea-library .arc-vip-play,.sea-filters button[aria-pressed=true] {
+.sea-library .arc-vip-play,.sea-filters button[aria-pressed=true] {
   background:linear-gradient(#92ffff,#22caff);
   color:#062859;
   border:2px solid #b1faff;
   box-shadow:0 5px #0078b8,0 9px #031b37;
 }
-.sea-primary{width:100%;display:flex;justify-content:center;align-items:center;gap:8px;padding:12px;margin-top:24px;border-radius:14px}
-.sea-link{display:block;margin:20px auto 0;font-size:14px;color:#b7efff}
-.sea-link:hover,.sea-nav a:hover{text-decoration:underline}
+.sea-nav a:hover{text-decoration:underline}
 .sea-portal button:disabled{opacity:.65;cursor:wait}
 .sea-portal button:active,.sea-library .arc-vip-play:active{transform:translateY(4px);box-shadow:none}
 .sea-library{padding-top:clamp(36px,8vh,88px)}

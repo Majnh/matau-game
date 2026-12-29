@@ -1,21 +1,20 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { Crown, Mail, KeyRound } from "lucide-react";
-import { useI18n } from "../i18n/use-i18n";
 import { soloLogin, soloEmailPassword, SoloApiError } from "./api/soloClient";
 import { useSoloStore } from "./store/soloStore";
-import { SoloGate } from "./SoloGate";
 
-export function EmailGate() {
-  const { locale, setLocale } = useI18n();
-  const vi = locale === "vi";
+interface EmailGateProps {
+  vi: boolean;
+  initialEmail: string;
+  onBack: () => void;
+}
+
+export function EmailGate({ vi, initialEmail, onBack }: EmailGateProps) {
   const setSession = useSoloStore(s => s.setSession);
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(initialEmail);
   const [password, setPassword] = useState("");
-  const [step, setStep] = useState<"email" | "sent" | "password" | "legacy">("email");
+  const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const entering = step === "sent" || step === "password";
-
   const [cooldown, setCooldown] = useState(0);
   useEffect(() => {
     if (!cooldown) return;
@@ -29,12 +28,12 @@ export function EmailGate() {
     setBusy(true);
     setError("");
     try {
-      if (entering && event) setSession(await soloLogin(email, password));
+      if (sent && event) setSession(await soloLogin(email, password));
       else {
         await soloEmailPassword(email.trim());
         setPassword("");
         setCooldown(60);
-        setStep("sent");
+        setSent(true);
       }
     } catch (err) {
       setError(err instanceof SoloApiError && err.status === 429
@@ -47,49 +46,38 @@ export function EmailGate() {
     }
   }
 
-  if (step === "legacy") return <>
-    <button className="sea-link mt-4" onClick={() => setStep("email")}>← Email</button>
-    <SoloGate lang={locale} onChangeLang={setLocale}/>
-  </>;
+  const input = "solo-inset mt-1.5 w-full px-3.5 py-2.5 text-base font-bold outline-none focus:border-[#009dff]";
   return (
-    <div className="sea-login">
-      <form onSubmit={submit} className="sea-panel">
-        <span className="sea-brand"><Crown size={20}/> MATAU PREMIUM</span>
-        <h1>{vi ? "Game cao cấp" : "Premium games"}</h1>
-        <p>{step === "sent"
-          ? vi ? "Nếu đã được duyệt, hãy kiểm tra hộp thư và thư rác. Mật khẩu dùng một lần có hiệu lực 15 phút. Email mới cần Admin duyệt trước khi nhận mật khẩu."
-            : "If approved, check your inbox and spam folder. One-time passwords expire in 15 minutes. New accounts need admin approval first."
-          : vi ? "Email mới cần Admin duyệt lần đầu." : "New accounts need admin approval before the first sign-in."}</p>
-        <label>Email
-          <input required type="email" autoComplete="username" placeholder="player@example.com"
-            value={email} maxLength={254} readOnly={step === "sent" || busy} onChange={e => setEmail(e.target.value)}/>
-        </label>
-        {entering && <label>{vi ? "Mật khẩu" : "Password"}
-          <input autoFocus required type="password" autoComplete={step === "sent" ? "one-time-code" : "current-password"}
-            maxLength={256} value={password} onChange={e => setPassword(e.target.value)}/>
-        </label>}
-        {error && <div role="alert" className="mt-3 text-rose-200">{error}</div>}
-        <button className="sea-primary" disabled={busy} type="submit">
-          {entering ? <KeyRound size={19}/> : <Mail size={19}/>}
-          {busy ? "…" : entering ? vi ? "Đăng nhập" : "Sign in" : vi ? "Gửi mật khẩu qua email" : "Email me a password"}
+    <form onSubmit={submit} className="space-y-4">
+      <p className="text-sm text-slate-200">
+        {sent
+          ? vi ? "Nếu tài khoản đã được duyệt, hãy kiểm tra cả thư rác. Mật khẩu có hiệu lực 15 phút."
+            : "If approved, check your inbox and spam folder. The password expires in 15 minutes."
+          : vi ? "Nhập email đã được duyệt để nhận mật khẩu dùng một lần."
+            : "Enter your approved email to get a one-time password."}
+      </p>
+      <label className="block text-sm font-bold text-slate-200">Email
+        <input required type="email" autoComplete="username" placeholder="player@example.com" className={input}
+          value={email} maxLength={254} readOnly={sent || busy} onChange={e => setEmail(e.target.value)}/>
+      </label>
+      {sent && <label className="block text-sm font-bold text-slate-200">
+        {vi ? "Mật khẩu dùng một lần" : "One-time password"}
+        <input autoFocus required type="password" autoComplete="one-time-code" className={input}
+          maxLength={256} value={password} onChange={e => setPassword(e.target.value)}/>
+      </label>}
+      {error && <div role="alert" className="text-rose-200">{error}</div>}
+      <button className="solo-btn solo-btn-blue w-full py-2.5 text-base uppercase" disabled={busy} type="submit">
+        {busy ? "…" : sent ? vi ? "Đăng nhập" : "Sign in" : vi ? "Gửi mật khẩu" : "Send password"}
+      </button>
+      <div className="flex justify-between gap-2 text-sm font-bold text-sky-300">
+        <button type="button" disabled={busy} className="cursor-pointer hover:underline" onClick={onBack}>
+          {vi ? "← Đăng nhập" : "← Sign in"}
         </button>
-        {step === "sent" && <button type="button" className="sea-link" disabled={busy || cooldown > 0}
+        {sent && <button type="button" className="cursor-pointer disabled:opacity-60" disabled={busy || cooldown > 0}
           onClick={() => void submit()}>
-          {vi ? "Gửi lại mật khẩu" : "Resend password"}{cooldown > 0 && ` (${cooldown}s)`}
+          {vi ? "Gửi lại" : "Resend"}{cooldown > 0 && ` (${cooldown}s)`}
         </button>}
-        {entering ? (
-          <button type="button" className="sea-link" disabled={busy}
-            onClick={() => { setStep("email"); setPassword(""); setError(""); }}>
-            {vi ? "Đổi email" : "Change email"}
-          </button>
-        ) : <>
-          <button type="button" className="sea-link" onClick={() => { setStep("password"); setError(""); }}
-            disabled={busy}>{vi ? "Tôi đã có mật khẩu" : "I have a password"}</button>
-          <button type="button" className="sea-link" disabled={busy} onClick={() => setStep("legacy")}>
-            {vi ? "Dùng tên đăng nhập cũ" : "Use existing username"}
-          </button>
-        </>}
-      </form>
-    </div>
+      </div>
+    </form>
   );
 }

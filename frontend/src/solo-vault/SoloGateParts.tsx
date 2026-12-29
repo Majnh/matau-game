@@ -129,19 +129,18 @@ export function GateBottomDock({
 
 export function PremiumHeader({ vi }: { vi: boolean }) {
   return (
-        <header className="mb-8 text-center">
+        <header className="mb-6 text-center [text-shadow:0_3px_2px_#000a]">
           <div className="text-sm font-black tracking-widest text-amber-300">MATAU</div>
           <h1 className="my-2 text-3xl font-black">{vi ? "Game cao cấp" : "Premium games"}</h1>
-          <p className="text-sm text-slate-200">{vi ? "Đăng nhập để xem toàn bộ thư viện." : "Sign in to see the full library."}</p>
         </header>
   );
 }
 
 export function PremiumLinks({ vi, onChangeLang }: { vi: boolean; onChangeLang: (lang: SoloLocale) => void }) {
   return (
-        <div className="mt-8 flex gap-8 font-bold">
+        <div className="mt-8 flex gap-8 font-bold [text-shadow:0_2px_2px_#000]">
           <a href="/">{vi ? "← Sảnh chính" : "← Main lobby"}</a>
-          <button type="button" onClick={() => onChangeLang(vi ? "en" : "vi")}>{vi ? "English" : "Tiếng Việt"}</button>
+          <button className="cursor-pointer hover:underline" type="button" onClick={() => onChangeLang(vi ? "en" : "vi")}>{vi ? "English" : "Tiếng Việt"}</button>
         </div>
   );
 }

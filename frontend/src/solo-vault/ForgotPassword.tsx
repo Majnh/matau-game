@@ -64,7 +64,7 @@ export function ForgotPassword({ lang, onBack }: { lang: SoloLocale; onBack: (re
   }
 
   return (
-    <section className="space-y-3 pt-7">
+    <section className="space-y-4">
       <h2 className="text-lg font-bold">{vi ? "Đặt lại mật khẩu" : "Reset password"}</h2>
       {enterCode ? (
         <form key="reset" onSubmit={reset} className="grid gap-2.5 text-sm">
