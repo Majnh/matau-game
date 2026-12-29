@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { loadSoloSession, SoloApiError, soloCheckSession } from "../api/soloClient";
 import { useSoloStore } from "./soloStore";
 
-export function usePremiumAccess() {
+function useVerifiedSession() {
   const session = useSoloStore(s => s.session);
   const signOut = useSoloStore(s => s.signOut);
   const [verified, verify] = useState("");
@@ -71,4 +71,18 @@ export function usePremiumAccess() {
     retry: () => retry(n => n + 1),
     signOut,
   };
+}
+
+const AccessContext = createContext<ReturnType<typeof useVerifiedSession> | null>(null);
+
+// One session check, expiry timer and set of storage listeners per page.
+export function PremiumAccessProvider({ children }: { children: ReactNode }) {
+  const access = useVerifiedSession();
+  return <AccessContext.Provider value={access}>{children}</AccessContext.Provider>;
+}
+
+export function usePremiumAccess() {
+  const access = useContext(AccessContext);
+  if (!access) throw new Error("Missing PremiumAccessProvider");
+  return access;
 }

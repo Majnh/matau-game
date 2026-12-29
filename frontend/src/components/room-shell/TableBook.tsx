@@ -1,5 +1,6 @@
 import { BUY_IN_AMOUNTS, vnd, signedVnd as signed } from "../../contracts/playing";
 import { useState } from "react";
+import { Check, Copy, Download } from "lucide-react";
 import { useI18n } from "../../i18n/use-i18n";
 import type { RoomCommand, RoomPublicState } from "../../contracts";
 import "./book.css";
@@ -10,6 +11,7 @@ export function TableBook({ room, me, host, send }: Props) {
   const { locale } = useI18n();
   const vi = locale === "vi";
   const [confirm, ask] = useState(false);
+  const [copiedSummary, setCopiedSummary] = useState(false);
   const { book: b } = room;
   if (!room.manifest?.pointTable) return null;
 
@@ -28,6 +30,32 @@ export function TableBook({ room, me, host, send }: Props) {
   const net = b?.accounts.reduce((n, a) => n + a.net, 0);
   const betweenHands = !closed && room.phase !== "IN_MATCH";
   const payout = b?.accounts.filter((a) => a.net > 0).reduce((n, a) => n + a.net, 0) ?? 0;
+
+  function buildSummaryText() {
+    if (!b) return "";
+    return [
+      `MaTau Game · ${room.roomCode} (${b.rounds} ${vi ? "ván" : "hands"})`,
+      ...b.accounts.map(
+        (a, i) =>
+          `#${i + 1} ${a.name.replace(/[\r\n|]/g, " ")}: ${signed(a.net)} (${vi ? "Còn" : "Bal"} ${vnd(a.balance)}${
+            a.borrowed > 0 ? `, ${vi ? "Vay" : "Top-up"} +${vnd(a.borrowed)}` : ""
+          })`
+      ),
+      `Σ = ${vnd(net ?? 0)}`,
+    ].join("\n");
+  }
+
+  async function copySummary() {
+    const text = buildSummaryText();
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedSummary(true);
+      setTimeout(() => setCopiedSummary(false), 1800);
+    } catch {
+      // Ignore clipboard failures in restricted frames
+    }
+  }
 
   function download() {
     if (!b || !closed) return;
@@ -57,13 +85,13 @@ export function TableBook({ room, me, host, send }: Props) {
   return (
     <section className="point-book" aria-label={vi ? "Sổ tiền bàn" : "Table ledger"}>
       <div className="book-line">
-        <b>🪙 {vi ? "Tiền bàn (1 ăn 1)" : "Table Chips (1:1)"}</b>
-        <span>
+        <b>📒 {vi ? "Sổ Ghi Điểm Phòng" : "Table Score Ledger"}</b>
+        <span className="book-pill">
           {self && !closed
-            ? `${vi ? "Hiện có: " : "Balance: "}${vnd(self.balance)}${
-                self.borrowed > 0 ? ` (${vi ? "đã lấy thêm " : "borrowed "}+${vnd(self.borrowed)})` : ""
+            ? `${vi ? "Quỹ: " : "Bal: "}${vnd(self.balance)}${
+                self.borrowed > 0 ? ` (+${vnd(self.borrowed)})` : ""
               }`
-            : `${vi ? "Vốn đầu: " : "Starting: "}${vnd(startStack)}`}
+            : `${vi ? "Vốn đầu: " : "Stack: "}${vnd(startStack)}`}
         </span>
         {canEditBuyIn ? (
           <select
@@ -80,21 +108,21 @@ export function TableBook({ room, me, host, send }: Props) {
         ) : null}
       </div>
 
-      {/* Take extra / borrow chips anytime in WAITING or SETTLEMENT — logged publicly to ledger! */}
+      {/* Take extra / borrow chips anytime in WAITING or SETTLEMENT — logged publicly to ledger */}
       {betweenHands && isSeatedHuman ? (
-        <div className="book-line" style={{ marginTop: 6 }}>
-          <span style={{ fontSize: 12, color: "#ffd600" }}>
+        <div className="book-topup" data-broke={self && self.balance <= 0 ? "true" : undefined}>
+          <span className="book-topup-label">
             {self && self.balance <= 0
-              ? vi ? "💸 Hết tiền — Vay thêm (ghi sổ):" : "💸 Out of chips — Borrow (logged):"
-              : vi ? "➕ Lấy thêm tiền (ghi vào sổ):" : "➕ Take extra chips (logged):"}
+              ? (vi ? "💸 Hết vốn — Bấm lấy thêm (ghi sổ):" : "💸 Out of chips — Top-up (logged):")
+              : (vi ? "💡 Lấy thêm vốn (Top-up, tự ghi sổ):" : "💡 Extra chips (Top-up, logged):")}
           </span>
-          <div style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>
+          <div className="book-chip-row">
             {BUY_IN_AMOUNTS.map((amt) => (
               <button
                 key={amt}
                 type="button"
                 data-refill={amt}
-                style={{ marginTop: 0, padding: "4px 8px", minHeight: 28, fontSize: 12 }}
+                className="book-refill-btn"
                 onClick={() => send({ type: "refill", amount: amt })}
               >
                 +{vnd(amt)}
@@ -105,19 +133,22 @@ export function TableBook({ room, me, host, send }: Props) {
       ) : null}
 
       {betweenHands && Boolean(waiting?.length) ? (
-        <p>{vi ? "⏳ Chờ lấy thêm tiền: " : "⏳ Needs refill: "}{waiting!.map((a) => a.name).join(", ")}</p>
+        <p className="book-warn">
+          {vi ? "⏳ Chờ lấy thêm vốn: " : "⏳ Waiting for top-up: "}
+          {waiting!.map((a) => a.name).join(", ")}
+        </p>
       ) : null}
 
       {b && (b.rounds > 0 || b.log.length > 0 || closed) ? (
         <details key={String(b.closedAt)} open={closed || room.phase === "SETTLEMENT" || b.log.some((l) => l.kind === "loan")}>
           <summary>
-            {closed ? (vi ? "Đã chốt sổ" : "Closed ledger") : vi ? "📖 Sổ ghi tiền & vay thêm" : "📖 Public Table Ledger"} · {b.rounds} {vi ? "ván" : "hands"}
+            <span>{closed ? (vi ? "Đã chốt sổ" : "Closed ledger") : (vi ? "Tự động cộng dồn" : "Cumulative ledger")}</span>
+            <span className="book-rounds">{b.rounds} {vi ? "ván" : "hands"}</span>
           </summary>
 
-          {/* Public Loan Announcements so everyone knows immediately when anyone takes extra money */}
           {b.log.some((x) => x.kind === "loan") ? (
-            <p style={{ color: "#fde047" }}>
-              📝 {vi ? "Nhật ký lấy thêm: " : "Extra chips taken: "}
+            <p className="book-loan-note">
+              📝 {vi ? "Nhật ký lấy thêm: " : "Top-up log: "}
               {b.log
                 .filter((x) => x.kind === "loan")
                 .map((x) => `${b.accounts.find((a) => a.id === x.id)?.name ?? "?"} (+${vnd(x.amount)})`)
@@ -128,8 +159,13 @@ export function TableBook({ room, me, host, send }: Props) {
           {b.accounts.map((a, i) => (
             <details key={a.id} className="book-account">
               <summary>
-                #{i + 1} {a.name} ({vi ? "Còn " : "Bal "}{vnd(a.balance)}
-                {a.borrowed > 0 ? ` · ${vi ? "Vay " : "Loan "}+${vnd(a.borrowed)}` : ""})
+                <span>
+                  #{i + 1} {a.name}
+                  <small>
+                    {" "}({vi ? "Còn " : "Bal "}{vnd(a.balance)}
+                    {a.borrowed > 0 ? ` · ${vi ? "Vay " : "Top-up "}+${vnd(a.borrowed)}` : ""})
+                  </small>
+                </span>
                 <strong className={a.net < 0 ? "negative" : ""}>{signed(a.net)}</strong>
               </summary>
               <p>
@@ -140,36 +176,60 @@ export function TableBook({ room, me, host, send }: Props) {
               {b.log
                 .filter((x) => x.id === a.id)
                 .map((x, j) => (
-                  <div className="book-line" key={j}>
+                  <div className="book-line book-log-row" key={j}>
                     <span>
-                      {x.kind === "loan" ? (vi ? "➕ Lấy thêm trước ván" : "➕ Borrowed before hand") : vi ? "Ván" : "Hand"} {x.round}
+                      {x.kind === "loan" ? (vi ? "➕ Lấy thêm trước ván" : "➕ Top-up before hand") : vi ? "Ván" : "Hand"} {x.round}
                     </span>
-                    <b>{x.kind === "loan" ? `+${vnd(x.amount)}` : signed(x.amount)}</b>
+                    <b className={x.kind !== "loan" && x.amount < 0 ? "negative" : ""}>
+                      {x.kind === "loan" ? `+${vnd(x.amount)}` : signed(x.amount)}
+                    </b>
                   </div>
                 ))}
             </details>
           ))}
+
           <div className="book-check">
             Σ {signed(payout)} {signed((net ?? 0) - payout)} = {vnd(net ?? 0)} {net === 0 ? "✓" : "!"}
           </div>
-          {closed ? (
-            <div className="book-line">
-              <p>{new Date(b.closedAt!).toLocaleString(vi ? "vi-VN" : "en-US")}</p>
-              <button onClick={download} data-download>{vi ? "Tải sổ" : "Download"}</button>
-            </div>
-          ) : null}
-          {betweenHands && host && hasHistory ? (
-            !confirm ? (
-              <button data-close-book onClick={() => ask(true)}>{vi ? "Chốt sổ" : "Close ledger"}</button>
-            ) : (
+
+          <div className="book-actions">
+            <button type="button" className="book-action-btn" onClick={() => void copySummary()}>
+              {copiedSummary ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+              {copiedSummary ? (vi ? "Đã chép tổng kết" : "Summary copied") : (vi ? "Copy bảng tổng kết gửi nhóm" : "Copy room summary")}
+            </button>
+
+            {closed ? (
               <div className="book-line">
-                <button onClick={() => ask(false)}>{vi ? "Hủy" : "Cancel"}</button>
-                <button data-confirm-book onClick={() => { send({ type: "closeBook" }); ask(false); }}>
-                  {vi ? "Xác nhận chốt" : "Confirm close"}
+                <p>{new Date(b.closedAt!).toLocaleString(vi ? "vi-VN" : "en-US")}</p>
+                <button type="button" className="book-action-btn book-action-mint" onClick={download} data-download>
+                  <Download size={14} aria-hidden="true" />
+                  {vi ? "Tải sổ" : "Download"}
                 </button>
               </div>
-            )
-          ) : null}
+            ) : null}
+
+            {betweenHands && host && hasHistory ? (
+              !confirm ? (
+                <button type="button" className="book-action-btn book-action-gold" data-close-book onClick={() => ask(true)}>
+                  {vi ? "Chốt sổ" : "Close ledger"}
+                </button>
+              ) : (
+                <div className="book-line">
+                  <button type="button" className="book-action-btn" onClick={() => ask(false)}>
+                    {vi ? "Hủy" : "Cancel"}
+                  </button>
+                  <button
+                    type="button"
+                    className="book-action-btn book-action-mint"
+                    data-confirm-book
+                    onClick={() => { send({ type: "closeBook" }); ask(false); }}
+                  >
+                    {vi ? "Xác nhận chốt" : "Confirm close"}
+                  </button>
+                </div>
+              )
+            ) : null}
+          </div>
         </details>
       ) : null}
     </section>

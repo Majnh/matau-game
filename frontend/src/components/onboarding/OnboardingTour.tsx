@@ -1,50 +1,46 @@
 import { useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight, Layers, ShieldCheck, Sliders, Sparkles, X } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useI18n, useUiPrefs } from "../../i18n/use-i18n";
-import { ArcadeButton } from "../balatro-ui/ArcadeButton";
-import { RivetedPanel } from "../balatro-ui/RivetedPanel";
+import { AuroraDialog } from "../aurora/AuroraDialog";
 
-const STEP_META = [
+const STEPS = [
   {
-    titleKey: "tour1Title" as const,
-    bodyKey: "tour1Body" as const,
-    accentHex: "#00C2FF",
-    icon: Layers,
-    visualColors: ["#2563EB", "#6B0F1A", "#0F4C3A", "#7C2D12"],
+    viTitle: "Bước 1 · Sảnh Chính",
+    viBody: "Chọn 7 game bài & boardgame 3–8 người chơi miễn phí ngay trên trình duyệt.",
+    enTitle: "Step 1 · Main Lobby",
+    enBody: "Pick from 7 card & boardgames for 3–8 players free right in your browser.",
   },
   {
-    titleKey: "tour2Title" as const,
-    bodyKey: "tour2Body" as const,
-    accentHex: "#FFD600",
-    icon: Sliders,
-    visualColors: ["#FFD600", "#FF9900"],
+    viTitle: "Bước 2 · Mời bạn 1 chạm",
+    viBody: "Tạo phòng, gửi link hoặc nhập mã phòng để vào bàn (hoặc Tập chơi với Bot AI).",
+    enTitle: "Step 2 · 1-Tap Invite",
+    enBody: "Create a room, share the code/link with friends, or practice with Bot AI.",
   },
   {
-    titleKey: "tour3Title" as const,
-    bodyKey: "tour3Body" as const,
-    accentHex: "#10B981",
-    icon: ShieldCheck,
-    visualColors: ["#10B981", "#0284C7"],
+    viTitle: "Bước 3 · Đổi game tại phòng",
+    viBody: "Chủ phòng đổi trò chơi & chỉnh luật ngay tại phòng chờ mà không cần lập phòng mới.",
+    enTitle: "Step 3 · Live Game Switch",
+    enBody: "The host can switch games and tweak rules right in the waiting room.",
   },
   {
-    titleKey: "tour4Title" as const,
-    bodyKey: "tour4Body" as const,
-    accentHex: "#9333EA",
-    icon: Sparkles,
-    visualColors: ["#9333EA", "#FF4747", "#00C2FF"],
+    viTitle: "Bước 4 · Sảnh Game Cao Cấp",
+    viBody: "Đăng nhập 1 lần ở góc trên phải để mở khóa Balatro & đồng bộ tiến độ đa thiết bị.",
+    enTitle: "Step 4 · Premium VIP Lobby",
+    enBody: "Sign in once at the top right to unlock Balatro & sync progress across devices.",
   },
 ] as const;
 
 /**
  * First-time 4-Step Interactive Onboarding Tour (`matau_onboarded_v1` in localStorage).
- * Includes prominent Skip button right from Step 1; once skipped or finished,
- * persists permanently and never auto-opens again (re-openable via `?` button).
+ * Includes prominent permanent Skip from Step 1; once skipped or finished,
+ * persists permanently and never auto-opens again (re-openable via Header / Settings).
  */
 export function OnboardingTour() {
   const tourOpen = useUiPrefs((s) => s.tourOpen);
   const dismissTourPermanently = useUiPrefs((s) => s.dismissTourPermanently);
   const { locale, setLocale, t } = useI18n();
   const [stepIdx, setStepIdx] = useState(0);
+  const vi = locale === "vi";
 
   useEffect(() => {
     if (tourOpen) setStepIdx(0);
@@ -53,139 +49,74 @@ export function OnboardingTour() {
   useEffect(() => {
     if (!tourOpen) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") dismissTourPermanently();
-      if (e.key === "ArrowRight" && stepIdx < 3) setStepIdx((i) => i + 1);
+      if (e.key === "ArrowRight" && stepIdx < STEPS.length - 1) setStepIdx((i) => i + 1);
       if (e.key === "ArrowLeft" && stepIdx > 0) setStepIdx((i) => i - 1);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [tourOpen, stepIdx, dismissTourPermanently]);
+  }, [tourOpen, stepIdx]);
 
   if (!tourOpen) return null;
 
-  const step = STEP_META[stepIdx] ?? STEP_META[0];
-  const Icon = step.icon;
-  const isLast = stepIdx === STEP_META.length - 1;
+  const isLast = stepIdx === STEPS.length - 1;
+  const title = vi ? "✨ Tour Hướng Dẫn Lần Đầu (4 Bước)" : "✨ First-Time Quick Tour (4 Steps)";
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="onboarding-step-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 overscroll-contain backdrop-blur-xs"
-    >
-      <RivetedPanel accentHex={step.accentHex} className="w-full max-w-lg p-6 space-y-5">
-        {/* Top bar: Tour badge + Quick Language Pill + Prominent Skip from Step 1 */}
-        <div className="flex items-center justify-between gap-2">
-          <span
-            className="rounded-lg px-2.5 py-1 font-display text-xs font-bold text-[#081024]"
-            style={{ backgroundColor: step.accentHex }}
+    <AuroraDialog title={title} wide onClose={dismissTourPermanently}>
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+        <span className="aurora-pill">
+          {vi ? "Nhớ nút Bỏ qua" : "Remembers Skip"}
+        </span>
+        <button
+          type="button"
+          className="glass-btn !min-h-8 !px-3 !py-1 !text-xs"
+          onClick={() => setLocale(vi ? "en" : "vi")}
+        >
+          {vi ? "🇻🇳 VI ⇄ EN" : "🇬🇧 EN ⇄ VI"}
+        </button>
+      </div>
+
+      <p className="aurora-intro !mb-3">
+        {vi
+          ? "Hiện đúng 1 lần duy nhất cho người mới vào MaTau Game, bấm Bỏ qua sẽ lưu vĩnh viễn:"
+          : "Shown once for new players on MaTau Game; clicking Skip saves permanently:"}
+      </p>
+
+      <div className="aurora-step-list">
+        {STEPS.map((step, idx) => (
+          <button
+            key={step.enTitle}
+            type="button"
+            className="aurora-step-card"
+            data-active={idx === stepIdx}
+            onClick={() => setStepIdx(idx)}
           >
-            {t("tourBadge")} · {stepIdx + 1}/4
-          </span>
+            <strong>{vi ? step.viTitle : step.enTitle}</strong>
+            <span>{vi ? step.viBody : step.enBody}</span>
+          </button>
+        ))}
+      </div>
 
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setLocale(locale === "vi" ? "en" : "vi")}
-              className="rounded-lg border border-white/20 bg-white/5 px-2.5 py-1 text-xs font-bold text-white hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD600] cursor-pointer"
-            >
-              {locale === "vi" ? "🇻🇳 VI ⇄ EN" : "🇬🇧 EN ⇄ VI"}
-            </button>
-            <button
-              type="button"
-              onClick={dismissTourPermanently}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#FF4747]/50 bg-[#FF4747]/15 px-3 py-1 font-display text-xs font-bold text-[#FF9E9E] hover:bg-[#FF4747]/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD600] cursor-pointer"
-            >
-              <X className="h-3.5 w-3.5" aria-hidden="true" />
-              {t("skip")}
-            </button>
-          </div>
-        </div>
-
-        {/* Visual Mini-Stage Illustration */}
-        <div
-          className="relative flex h-32 items-center justify-center overflow-hidden rounded-xl border-2 border-white/15 p-4 theme-morph"
-          style={{
-            background: `radial-gradient(circle at 50% 45%, ${step.accentHex}38 0%, #090E21 88%)`,
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+        <button type="button" className="glass-btn w-full" onClick={dismissTourPermanently}>
+          {vi ? "Bỏ qua vĩnh viễn" : "Skip forever"}
+        </button>
+        <button
+          type="button"
+          className="mint-cta w-full"
+          onClick={() => {
+            if (isLast) dismissTourPermanently();
+            else setStepIdx((i) => i + 1);
           }}
         >
-          <div className="flex items-center gap-3">
-            <div
-              className="flex h-16 w-16 items-center justify-center rounded-2xl border-2 border-white/30 shadow-lg"
-              style={{ backgroundColor: `${step.accentHex}33` }}
-            >
-              <Icon className="h-8 w-8 text-white" aria-hidden="true" />
-            </div>
-            <div className="flex gap-1.5">
-              {step.visualColors.map((hex) => (
-                <div
-                  key={hex}
-                  className="h-14 w-10 rounded-lg border-2 border-[#F5F2E8]/85 shadow-md flex items-center justify-center font-display text-xs font-bold"
-                  style={{ backgroundColor: hex }}
-                >
-                  ✦
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Step Copy */}
-        <div className="space-y-2">
-          <h2 id="onboarding-step-title" className="font-display text-xl font-bold text-white text-balance">
-            {t(step.titleKey)}
-          </h2>
-          <p className="text-sm leading-relaxed text-[#F5F2E8]/88">
-            {t(step.bodyKey)}
-          </p>
-        </div>
-
-        {/* Progress Dots + Navigation Controls */}
-        <div className="flex items-center justify-between gap-3 pt-2 border-t border-white/10">
-          <div className="flex items-center gap-1.5">
-            {STEP_META.map((s, idx) => (
-              <button
-                key={s.titleKey}
-                type="button"
-                aria-label={`Step ${idx + 1}`}
-                onClick={() => setStepIdx(idx)}
-                className={`h-2.5 rounded-full transition-[width,background-color] duration-200 cursor-pointer ${
-                  idx === stepIdx ? "w-7 bg-[#FFD600]" : "w-2.5 bg-white/25 hover:bg-white/45"
-                }`}
-              />
-            ))}
-          </div>
-
-          <div className="flex items-center gap-2.5">
-            {stepIdx > 0 ? (
-              <ArcadeButton
-                variant="slate"
-                size="sm"
-                icon={<ChevronLeft className="h-4 w-4" aria-hidden="true" />}
-                onClick={() => setStepIdx((i) => i - 1)}
-              >
-                {t("prev")}
-              </ArcadeButton>
-            ) : null}
-
-            {isLast ? (
-              <ArcadeButton variant="gold" size="md" onClick={dismissTourPermanently}>
-                {t("startPlaying")}
-              </ArcadeButton>
-            ) : (
-              <ArcadeButton
-                variant="cyan"
-                size="md"
-                icon={<ChevronRight className="h-4 w-4" aria-hidden="true" />}
-                onClick={() => setStepIdx((i) => i + 1)}
-              >
-                {t("next")}
-              </ArcadeButton>
-            )}
-          </div>
-        </div>
-      </RivetedPanel>
-    </div>
+          {isLast
+            ? t("startPlaying")
+            : vi
+            ? `Tiếp theo (${stepIdx + 1}/4)`
+            : `Next (${stepIdx + 1}/4)`}
+          <ArrowRight size={15} />
+        </button>
+      </div>
+    </AuroraDialog>
   );
 }

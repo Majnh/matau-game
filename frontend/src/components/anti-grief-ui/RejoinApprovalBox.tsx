@@ -1,10 +1,8 @@
 import { useEffect, useRef } from "react";
-import { Check, Eye, UserCheck, X } from "lucide-react";
+import { BellRing, Check, Eye, X } from "lucide-react";
 import type { PendingRejoinRequest } from "../../contracts";
 import { soundEngine } from "../../audio/sound-engine";
 import { useI18n } from "../../i18n/use-i18n";
-import { ArcadeButton } from "../balatro-ui/ArcadeButton";
-import { RivetedPanel } from "../balatro-ui/RivetedPanel";
 
 interface RejoinApprovalBoxProps {
   requests: readonly PendingRejoinRequest[];
@@ -13,8 +11,8 @@ interface RejoinApprovalBoxProps {
 }
 
 /**
- * Compact top-right notification stack for the Host to review `PendingRejoinRequest`
- * in 1 tap: Restore Old Seat / Move to Spectator / Reject.
+ * Compact top-right #08 Frosted Aurora Glass notification stack (champagne-gold rim)
+ * for the Host to review `PendingRejoinRequest` in 1 tap.
  */
 export function RejoinApprovalBox({
   requests,
@@ -36,57 +34,52 @@ export function RejoinApprovalBox({
   return (
     <aside
       aria-live="polite"
-      className="fixed top-16 right-4 z-40 flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-2.5"
+      className="fixed top-20 right-4 z-40 flex w-84 max-w-[calc(100vw-2rem)] flex-col gap-2.5"
     >
       {requests.map((req) => (
-        <RivetedPanel
-          key={req.requestId}
-          accentHex="#FFD600"
-          className="p-3.5 space-y-2.5 border-[#FFD600]/80 bg-[#161E3D]/98"
-        >
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0">
-              <span className="inline-flex items-center gap-1 rounded-md bg-[#FFD600] px-2 py-0.5 font-display text-[10px] font-bold text-[#1A1200]">
-                <UserCheck className="h-3 w-3" aria-hidden="true" />
-                {t("rejoinHeader")}
+        <div key={req.requestId} className="aurora-rejoin p-3.5 space-y-3">
+          <div className="min-w-0 space-y-1">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F6DC94]/45 bg-[#F6DC94]/16 px-2.5 py-0.5 text-[10.5px] font-extrabold text-[#F6DC94]">
+              <BellRing className="h-3 w-3" aria-hidden="true" />
+              {t("rejoinHeader")}
+            </span>
+            <p className="truncate text-sm font-bold text-[#F4F8FC]">
+              {req.requestedName}{" "}
+              <span className="font-normal text-xs text-[#B8C7D9]">
+                {t("rejoinDesc", { seat: req.previousSeatIndex + 1 })}
               </span>
-              <p className="mt-1 truncate text-sm font-bold text-white">
-                {req.requestedName}{" "}
-                <span className="font-normal text-xs text-[#F5F2E8]/80">
-                  {t("rejoinDesc", { seat: req.previousSeatIndex + 1 })}
-                </span>
-              </p>
-            </div>
+            </p>
           </div>
 
-          <div className="grid grid-cols-3 gap-1.5">
-            <ArcadeButton
-              variant="emerald"
-              size="sm"
+          <div className="grid grid-cols-[1.2fr_1fr_auto] gap-1.5">
+            <button
+              type="button"
               disabled={!canApproveSeat}
-              icon={<Check className="h-3.5 w-3.5" aria-hidden="true" />}
+              className="wr-btn wr-btn-mint"
               onClick={() => onReview(req.requestId, "seat")}
             >
+              <Check className="h-3.5 w-3.5" aria-hidden="true" />
               {t("approveSeat")}
-            </ArcadeButton>
-            <ArcadeButton
-              variant="cyan"
-              size="sm"
-              icon={<Eye className="h-3.5 w-3.5" aria-hidden="true" />}
+            </button>
+            <button
+              type="button"
+              className="wr-btn"
               onClick={() => onReview(req.requestId, "spectator")}
             >
+              <Eye className="h-3.5 w-3.5" aria-hidden="true" />
               {t("approveSpectator")}
-            </ArcadeButton>
-            <ArcadeButton
-              variant="red"
-              size="sm"
-              icon={<X className="h-3.5 w-3.5" aria-hidden="true" />}
+            </button>
+            <button
+              type="button"
+              aria-label={t("rejectRejoin")}
+              title={t("rejectRejoin")}
+              className="wr-btn wr-btn-danger px-2.5"
               onClick={() => onReview(req.requestId, "reject")}
             >
-              {t("rejectRejoin")}
-            </ArcadeButton>
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
           </div>
-        </RivetedPanel>
+        </div>
       ))}
     </aside>
   );

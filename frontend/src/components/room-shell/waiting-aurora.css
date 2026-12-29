@@ -1,0 +1,421 @@
+/* #08 Frosted Aurora Glass — Waiting Room ONLY ([data-lobby]) & Shared Rejoin Toast.
+ * NEVER applies when [data-playing] is active so every game keeps its native board & theme. */
+
+.aurora-shell .mt-room[data-lobby] {
+  max-width: none;
+  gap: 18px;
+  padding: 14px 0 0;
+}
+
+.aurora-shell[data-low-motion="true"] .mt-room[data-lobby] :is(.arc-switch button, .mt-caption, .mt-guard-chip, .point-book),
+.aurora-modal[data-low-motion="true"] .point-book {
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+}
+
+/* Shared #08 Waiting Room glass utilities */
+.mt-room[data-lobby] .wr-glass-bar,
+.mt-room[data-lobby] .wr-glass-panel {
+  border-radius: 16px;
+  border: 1px solid var(--glass-rim);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  background: var(--glass-panel-bg);
+}
+.mt-room[data-lobby] .wr-glass-bar {
+  background: var(--glass-bar-bg);
+}
+
+.mt-room[data-lobby] .wr-btn,
+.aurora-rejoin .wr-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f4f8fc;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 140ms, border-color 140ms, filter 140ms;
+}
+.mt-room[data-lobby] .wr-btn:hover:not(:disabled),
+.aurora-rejoin .wr-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.36);
+}
+.mt-room[data-lobby] .wr-btn:disabled,
+.aurora-rejoin .wr-btn:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+
+.mt-room[data-lobby] .wr-btn-mint,
+.aurora-rejoin .wr-btn-mint {
+  border-color: rgba(191, 255, 231, 0.72);
+  background: linear-gradient(180deg, #91f8d3, #73ecc4) #88f5cc;
+  color: #0c2524;
+  box-shadow: 0 0 20px rgba(136, 245, 204, 0.34);
+  font-weight: 800;
+}
+.mt-room[data-lobby] .wr-btn-mint:hover:not(:disabled),
+.aurora-rejoin .wr-btn-mint:hover:not(:disabled) {
+  filter: brightness(1.06);
+  background: linear-gradient(180deg, #91f8d3, #73ecc4) #88f5cc;
+}
+
+.mt-room[data-lobby] .wr-btn-gold {
+  border-color: rgba(246, 220, 148, 0.45);
+  background: rgba(246, 220, 148, 0.13);
+  color: #f6dc94;
+}
+.mt-room[data-lobby] .wr-btn-danger,
+.aurora-rejoin .wr-btn-danger {
+  border-color: rgba(255, 133, 148, 0.4);
+  background: rgba(255, 133, 148, 0.12);
+  color: #ff9eaa;
+}
+.mt-room[data-lobby] .wr-btn-danger:hover:not(:disabled),
+.aurora-rejoin .wr-btn-danger:hover:not(:disabled) {
+  background: rgba(255, 133, 148, 0.22);
+  border-color: rgba(255, 133, 148, 0.6);
+}
+
+/* Waiting Room Invite & Control Bar (RemoteGuideBanner) */
+.mt-room[data-lobby] .arc-invite {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 15px;
+  border: 1px solid var(--glass-rim);
+  background: var(--glass-bar-bg);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  font-size: 13px;
+}
+.mt-room[data-lobby] .arc-invite-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.mt-room[data-lobby] .arc-invite-code {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 5px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: var(--glass-input-bg);
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+.mt-room[data-lobby] .arc-invite-code strong {
+  font-family: var(--font-mono);
+  color: var(--cta-mint);
+  letter-spacing: 0.04em;
+}
+.mt-room[data-lobby] .arc-invite-group button {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-primary);
+  font-size: 12.5px;
+  font-weight: 700;
+  transition: background-color 140ms, border-color 140ms;
+}
+.mt-room[data-lobby] .arc-invite-group button:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.36);
+}
+
+/* Live Game Switcher Bar (Frosted Pills + Mint Active Rim) */
+.mt-room[data-lobby] .wr-switch-wrap {
+  display: grid;
+  gap: 7px;
+}
+.mt-room[data-lobby] .wr-switch-label {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding-left: 2px;
+}
+.mt-room[data-lobby] .arc-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.mt-room[data-lobby] .arc-switch button {
+  flex: 0 1 auto;
+  min-width: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  padding: 5px 12px 5px 6px;
+  color: var(--text-muted);
+  font-size: 12.5px;
+  font-weight: 700;
+  gap: 7px;
+  transition: background-color 140ms, border-color 140ms, color 140ms, box-shadow 140ms;
+}
+.mt-room[data-lobby] .arc-switch button:hover:not(:disabled) {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.13);
+  border-color: rgba(255, 255, 255, 0.34);
+}
+.mt-room[data-lobby] .arc-switch button[aria-pressed="true"] {
+  color: var(--cta-mint);
+  border-color: rgba(136, 245, 204, 0.78);
+  background: rgba(136, 245, 204, 0.16);
+  box-shadow: 0 0 16px rgba(136, 245, 204, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+.mt-room[data-lobby] .arc-switch .arc-art {
+  width: 26px;
+  max-width: 26px;
+  border-radius: 50%;
+}
+.mt-room[data-lobby] .arc-switch button span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mt-room[data-lobby] .arc-select {
+  border-radius: 13px;
+  border: 1px solid var(--glass-rim);
+  background: var(--glass-panel-bg);
+  backdrop-filter: var(--glass-filter);
+  -webkit-backdrop-filter: var(--glass-filter);
+  padding: 6px 10px;
+}
+.mt-room[data-lobby] .arc-select select {
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 13.5px;
+}
+.mt-room[data-lobby] .arc-select select option {
+  background: #141e33;
+  color: #f4f8fc;
+}
+
+/* Waiting Room Left HUD (Seats + Room Info) */
+.mt-room[data-lobby] .mt-waiting-hud {
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: fit-content;
+}
+.mt-room[data-lobby] .wr-seat-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(16, 24, 42, 0.44);
+  transition: border-color 140ms, background-color 140ms;
+}
+.mt-room[data-lobby] .wr-seat-card[data-ready="true"] {
+  border-color: rgba(136, 245, 204, 0.42);
+  background: rgba(136, 245, 204, 0.08);
+}
+.mt-room[data-lobby] .wr-seat-card > button:disabled { opacity: 1; }
+.mt-room[data-lobby] .wr-seat-pill {
+  flex: none;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 750;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text-muted);
+}
+.mt-room[data-lobby] .wr-seat-pill[data-ready="true"] {
+  border-color: rgba(136, 245, 204, 0.55);
+  background: rgba(136, 245, 204, 0.16);
+  color: var(--cta-mint);
+}
+
+/* Waiting Stage Footer Buttons (ONLY while data-lobby is active, NEVER while playing!) */
+.mt-room[data-lobby] .mt-caption {
+  border-radius: 12px;
+  border: 1px solid var(--glass-rim);
+  background: rgba(18, 28, 46, 0.62);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  color: var(--text-primary);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 8px 20px rgba(5, 8, 24, 0.35);
+}
+.mt-room[data-lobby] .mt-actions .mt-key {
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.1);
+  color: #f4f8fc;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 8px 20px rgba(5, 8, 24, 0.35);
+  text-shadow: none;
+  text-transform: none;
+  font-family: var(--font-sans);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.mt-room[data-lobby] .mt-actions .mt-key[data-action="start"] {
+  border-color: rgba(191, 255, 231, 0.78);
+  background: linear-gradient(180deg, #91f8d3, #73ecc4) #88f5cc;
+  color: #0c2524;
+  box-shadow: 0 0 24px rgba(136, 245, 204, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+.mt-room[data-lobby] .mt-actions .mt-key[data-action="ready"].green {
+  border-color: rgba(136, 245, 204, 0.62);
+  background: rgba(136, 245, 204, 0.18);
+  color: #88f5cc;
+}
+
+/* Rejoin Approval Toast — Soft Champagne Gold Rim (#08 Frosted Glass) */
+.aurora-rejoin {
+  border-radius: 16px;
+  border: 1px solid rgba(246, 220, 148, 0.56);
+  background: linear-gradient(145deg, rgba(44, 52, 76, 0.88), rgba(20, 29, 48, 0.92));
+  box-shadow:
+    inset 0 1px 0 rgba(246, 220, 148, 0.38),
+    0 0 24px rgba(246, 220, 148, 0.14),
+    0 16px 38px rgba(5, 8, 24, 0.56);
+  -webkit-backdrop-filter: blur(24px) saturate(165%);
+  backdrop-filter: blur(24px) saturate(165%);
+  color: #f4f8fc;
+}
+
+/* Waiting Room Guard Bar Chips */
+.mt-guard-bar[data-waiting] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.mt-guard-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 5px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f4f8fc;
+  font-size: 12.5px;
+  font-weight: 700;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+.mt-guard-chip[data-gold] {
+  border-color: rgba(246, 220, 148, 0.45);
+  background: rgba(246, 220, 148, 0.13);
+  color: #f6dc94;
+}
+
+/* Settlement Modal Aurora Extensions */
+.aurora-modal.settlement-modal {
+  width: min(940px, 95vw);
+}
+.aurora-modal.settlement-modal[data-single="true"] {
+  width: min(680px, 95vw);
+}
+.settlement-winner {
+  border: 1px solid rgba(136, 245, 204, 0.52);
+  background: linear-gradient(
+    125deg,
+    rgba(136, 245, 204, 0.22) 0%,
+    rgba(130, 118, 224, 0.22) 56%,
+    rgba(73, 198, 158, 0.16) 100%
+  );
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 10px 26px rgba(73, 198, 158, 0.16);
+}
+.settlement-row {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+}
+.settlement-seed {
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(14, 22, 38, 0.54);
+  padding: 12px 14px;
+}
+
+/* Host Settings Recommended Box */
+.host-rec-card {
+  border-radius: 14px;
+  border: 1px solid rgba(136, 245, 204, 0.42);
+  background: linear-gradient(135deg, rgba(73, 198, 158, 0.16), rgba(98, 92, 184, 0.16));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  padding: 14px;
+}
+.host-setting-card {
+  border-radius: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(16, 24, 40, 0.46);
+  padding: 12px 14px;
+}
+.host-chip-btn {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.07);
+  color: #b8c7d9;
+  font-size: 12.5px;
+  font-weight: 700;
+  transition: background-color 140ms, border-color 140ms, color 140ms;
+}
+.host-chip-btn[aria-pressed="true"] {
+  border-color: rgba(136, 245, 204, 0.72);
+  background: rgba(136, 245, 204, 0.18);
+  color: #f4f8fc;
+  box-shadow: 0 0 12px rgba(136, 245, 204, 0.18);
+}
+
+@media (min-width: 1024px) and (max-height: 960px) {
+  .mt-room[data-lobby] .mt-table { height: clamp(260px, 35dvh, 320px); }
+}
+@media (max-width: 760px) {
+  .mt-room[data-lobby] > aside:has(.aurora-rejoin) { top: 118px; }
+  .mt-room[data-lobby] .arc-switch {
+    display: none;
+  }
+  .mt-room[data-lobby] .arc-invite {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+  .mt-room[data-lobby] .arc-invite button svg { display: none; }
+  .mt-room[data-lobby] .mt-table { height: clamp(224px, 28dvh, 260px); }
+  .mt-room[data-lobby] .arc-invite-group { display: contents; }
+  .mt-room[data-lobby] .arc-invite :is(button, .arc-invite-code, .mt-guard-chip) {
+    padding-inline: 8px;
+    font-size: 12px;
+  }
+  .mt-room[data-lobby] .arc-invite-code > span:first-child { display: none; }
+  .mt-room[data-lobby] .arc-invite-code:has(svg) { display: none; }
+  .mt-room[data-lobby] .arc-invite .mt-guard-bar { display: contents; }
+  .mt-room[data-lobby] .mt-play-area > .point-book .book-line { gap: 5px; }
+  .mt-room[data-lobby] .mt-play-area > .point-book .book-pill { padding-inline: 5px; font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aurora-shell:has(.mt-room[data-lobby]) {
+    --glass-filter: blur(8px);
+  }
+}

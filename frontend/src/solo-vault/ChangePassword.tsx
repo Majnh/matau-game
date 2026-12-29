@@ -1,4 +1,6 @@
 import { useId, useRef, useState, type FormEvent } from "react";
+import { KeyRound } from "lucide-react";
+import { AuroraDialog } from "../components/aurora/AuroraDialog";
 import { returnToLobbyIfBlocked, SoloApiError, soloChangePassword, type SoloSession } from "./api/soloClient";
 import type { SoloLocale } from "./i18n/solo-i18n";
 import { useSoloStore } from "./store/soloStore";
@@ -10,11 +12,12 @@ const fields = [
   { key: "confirm", vi: "Nhập lại mật khẩu mới", en: "Confirm new password", autocomplete: "new-password" },
 ] as const;
 
-export function ChangePassword({ session, lang, compact = false }: {
-  session: SoloSession; lang: SoloLocale; compact?: boolean;
+export function ChangePassword({ session, lang, compact = false, aurora = false, onDismiss }: {
+  session: SoloSession; lang: SoloLocale; compact?: boolean; aurora?: boolean; onDismiss?: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  const [openAurora, setOpenAurora] = useState(false);
   const [saving, setSaving] = useState(false);
   const [changed, setChanged] = useState(false);
   const [error, setError] = useState("");
@@ -26,6 +29,10 @@ export function ChangePassword({ session, lang, compact = false }: {
     : `The new password must be at least ${MIN_LENGTH} characters.`;
 
   function closeDialog() {
+    if (aurora) {
+      if (!saving) setOpenAurora(false);
+      return;
+    }
     const element = dialog.current;
     element?.querySelector("form")?.reset();
     element?.close();
@@ -57,6 +64,7 @@ export function ChangePassword({ session, lang, compact = false }: {
       const store = useSoloStore.getState();
       if (store.session?.token === session.token) store.setSession(updated);
       setChanged(true);
+      form.reset();
       closeDialog();
     } catch (err) {
       if (useSoloStore.getState().session?.token !== session.token || returnToLobbyIfBlocked(err)) return;
@@ -74,6 +82,72 @@ export function ChangePassword({ session, lang, compact = false }: {
     }
   }
 
+  const useAuroraForm = aurora || Boolean(onDismiss);
+  const passwordForm = (
+    <form onSubmit={submit} className="grid gap-3">
+      {!onDismiss && !aurora && <h3 id={titleId} className="text-lg font-bold text-amber-200">{title}</h3>}
+      <p className="text-xs text-[#B8C7D9]">{minimumLengthMessage}</p>
+      {fields.map((field) => (
+        <label key={field.key} className="grid gap-1 text-sm">
+          <span className={useAuroraForm ? "text-xs font-semibold text-[#B8C7D9]" : ""}>{vi ? field.vi : field.en}</span>
+          <input
+            type="password"
+            name={field.key}
+            autoComplete={field.autocomplete}
+            required
+            minLength={field.key === "current" ? undefined : MIN_LENGTH}
+            maxLength={256}
+            className={useAuroraForm ? "w-full" : "rounded-lg border border-slate-600 bg-[#0E151B] px-3 py-2 text-white"}
+          />
+        </label>
+      ))}
+      {error && <p role="alert" className="text-xs text-rose-300">{error}</p>}
+      <div className="flex flex-wrap gap-2 pt-1">
+        <button
+          type="submit"
+          disabled={saving || gameBusy}
+          className={useAuroraForm ? "mint-cta flex-1" : "solo-btn solo-btn-green px-3 py-1.5 text-sm"}
+        >
+          {saving ? (vi ? "Đang lưu…" : "Saving…") : (vi ? "Lưu mật khẩu" : "Save password")}
+        </button>
+        <button
+          type="button"
+          disabled={saving}
+          onClick={onDismiss ?? closeDialog}
+          className={useAuroraForm ? "glass-btn" : "solo-btn solo-btn-slate px-3 py-1.5 text-sm"}
+        >
+          {vi ? "Hủy" : "Cancel"}
+        </button>
+      </div>
+    </form>
+  );
+
+  if (onDismiss) return changed
+    ? <p role="status" className="text-sm font-bold text-[#88F5CC]">{vi ? "Đã đổi mật khẩu." : "Password changed."}</p>
+    : passwordForm;
+
+  if (aurora) {
+    return (
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          onClick={() => { setChanged(false); setError(""); setOpenAurora(true); }}
+          className="glass-btn"
+        >
+          <KeyRound size={14} aria-hidden="true" />
+          {title}
+        </button>
+        {changed && <p role="status" className="text-xs font-bold text-[#88F5CC]">{vi ? "Đã đổi mật khẩu." : "Password changed."}</p>}
+        {openAurora && (
+          <AuroraDialog title={`🔑 ${title}`} onClose={closeDialog}>
+            {passwordForm}
+          </AuroraDialog>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-wrap items-center gap-2">
       <button type="button" aria-haspopup="dialog"
@@ -88,29 +162,7 @@ export function ChangePassword({ session, lang, compact = false }: {
           if (!saving) closeDialog();
         }}
         className="solo-panel m-auto max-h-[calc(100dvh-2rem)] w-11/12 max-w-md overflow-y-auto p-4 text-white backdrop:bg-black/75">
-        <form onSubmit={submit} className="grid gap-2.5">
-          <h3 id={titleId} className="text-lg font-bold text-amber-200">{title}</h3>
-          <p className="text-xs text-slate-300">
-            {minimumLengthMessage}
-          </p>
-          {fields.map((field) => (
-            <label key={field.key} className="grid gap-1 text-sm">
-              <span>{vi ? field.vi : field.en}</span>
-              <input type="password" name={field.key} autoComplete={field.autocomplete} required
-                minLength={field.key === "current" ? undefined : MIN_LENGTH} maxLength={256}
-                className="rounded-lg border border-slate-600 bg-[#0E151B] px-3 py-2 text-white" />
-            </label>
-          ))}
-          {error && <p role="alert" className="text-xs text-red-200">{error}</p>}
-          <div className="flex flex-wrap gap-2">
-            <button type="submit" disabled={saving || gameBusy} className="solo-btn solo-btn-green px-3 py-1.5 text-sm">
-              {saving ? (vi ? "Đang lưu…" : "Saving…") : (vi ? "Lưu mật khẩu" : "Save password")}
-            </button>
-            <button type="button" disabled={saving} onClick={closeDialog} className="solo-btn solo-btn-slate px-3 py-1.5 text-sm">
-              {vi ? "Hủy" : "Cancel"}
-            </button>
-          </div>
-        </form>
+        {passwordForm}
       </dialog>
     </div>
   );

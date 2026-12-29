@@ -1,6 +1,5 @@
-import { BUY_IN_AMOUNTS, vnd } from "../../contracts/playing";
-import { useEffect, useState } from "react";
-import { ArrowRight, Bot, Club, Crown, Gamepad2, LayoutGrid, Pencil, Play, Search, Spade, Users, X } from "lucide-react";
+import { useState } from "react";
+import { ArrowRight, Pencil, Search } from "lucide-react";
 import type { GameManifest, RoomProfile } from "../../contracts";
 import { ENV } from "../../config/env";
 import { useI18n } from "../../i18n/use-i18n";
@@ -8,9 +7,10 @@ import { getAvatarPreset } from "../../themes/master-theme";
 import { generateRoomCode } from "../../utils/crypto-id";
 import { SeatProfileModal } from "../room-shell/SeatProfileModal";
 import { QuickRulesModal } from "../room-shell/QuickRulesModal";
-import { Cover } from "./Cover";
 import { LobbyPremium } from "../../solo-vault/PremiumShelf";
 import { premiumGames } from "../../solo-vault/premiumGames";
+import { Cover } from "./Cover";
+import { QuickLaunchModal } from "./QuickLaunchModal";
 import "./arcade.css";
 
 interface Props {
@@ -19,88 +19,90 @@ interface Props {
   backendOnline: boolean;
   profile: RoomProfile;
   onChangeProfile: (profile: RoomProfile) => void;
-  onEnterRoom: (room: { roomCode: string; initialSlug: string; practice?: boolean; unit?: number; spectator?: boolean }) => void;
+  onEnterRoom: (room: {
+    roomCode: string;
+    initialSlug: string;
+    practice?: boolean;
+    unit?: number;
+    spectator?: boolean;
+  }) => void;
 }
 
+type CategoryTab = "all" | "cards" | "boardgame";
+
+const CARD_SLUGS = new Set(["sam-loc", "phom", "poker", "xi-rach"]);
+const ORDER = ["lat-mat", "sam-loc", "phom", "poker", "xi-rach", "xep-so", "ban-tiec-combo"];
 const fold = (s: string) =>
   s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/[^a-z0-9]/g, "");
-const category = (g: GameManifest) => (g.pointTable ? 3 : g.slug === "lat-mat" ? 1 : 2);
-const order = ["lat-mat", "sam-loc", "phom", "poker", "xi-rach", "xep-so", "ban-tiec-combo"];
+const isCardGame = (g: GameManifest) => Boolean(g.pointTable || CARD_SLUGS.has(g.slug));
 
 export function LobbyScreen({ catalog, backendOnline, profile, onChangeProfile, onEnterRoom }: Props) {
-  const { locale, pick, t } = useI18n();
+  const { locale, pick } = useI18n();
   const vi = locale === "vi";
-  const [name, edit] = useState(false);
-  const [query, search] = useState("");
-  const [tab, setTab] = useState(0);
-  const [game, open] = useState<GameManifest | null>(null);
-  const [rulesGame, openRules] = useState<GameManifest | null>(null);
+  const [editingProfile, setEditingProfile] = useState(false);
+  const [query, setQuery] = useState("");
+  const [tab, setTab] = useState<CategoryTab>("all");
+  const [game, setGame] = useState<GameManifest | null>(null);
+  const [rulesGame, setRulesGame] = useState<GameManifest | null>(null);
   const [buyIn, setBuyIn] = useState<number>(100);
   const [code, setCode] = useState("");
-  const [spectator, watch] = useState(false);
+  const [spectator, setSpectator] = useState(false);
+
   const avatar = getAvatarPreset(profile.avatarId);
-  const tabs = [
-    vi ? "Tất cả" : "All",
-    "Boardgame",
-    vi ? "Game" : "Games",
-    vi ? "Tú lơ khơ" : "Playing cards",
-    ...(ENV.SOLO_ENABLED ? [vi ? "Game Cao Cấp" : "Premium games"] : []),
+  const sortedCatalog = [...catalog].sort((a, b) => ORDER.indexOf(a.slug) - ORDER.indexOf(b.slug));
+  const cardCount = sortedCatalog.filter(isCardGame).length;
+  const boardCount = sortedCatalog.length - cardCount;
+
+  const tabs: { id: CategoryTab; label: string; count: number }[] = [
+    { id: "all", label: vi ? "Tất cả" : "All", count: sortedCatalog.length },
+    { id: "cards", label: vi ? "♠️ Bài Tây" : "♠️ Playing Cards", count: cardCount },
+    { id: "boardgame", label: vi ? "🎭 Boardgame" : "🎭 Boardgames", count: boardCount },
   ];
-  const icons = [LayoutGrid, Club, Gamepad2, Spade, Crown];
-  const matchingPremium = premiumGames.filter(game =>
-    fold([game.title, game.keywords, "solo premium games game cao cap vip tai khoan"].join(" ")).includes(fold(query)));
-  const showPremium = ENV.SOLO_ENABLED && (tab === 0 || tab === 4) && matchingPremium.length > 0;
 
-  const filtered =
-    tab === 4
-      ? []
-      : catalog
-          .filter((g) => {
-            const aliases = g.slug === "xi-rach" ? "xi dach blackjack" : g.slug === "phom" ? "ta la" : g.slug === "poker" ? "texas holdem" : g.slug;
-            return (!tab || category(g) === tab) && fold([g.title.vi, g.title.en, g.slug, aliases, tabs[category(g)]].join(" ")).includes(fold(query));
-          })
-          .sort((a, b) => order.indexOf(a.slug) - order.indexOf(b.slug));
+  const filtered = sortedCatalog.filter((g) => {
+    const matchTab = tab === "all" || (tab === "cards" ? isCardGame(g) : !isCardGame(g));
+    if (!matchTab) return false;
+    if (!query.trim()) return true;
+    const aliases =
+      g.slug === "xi-rach" ? "xi dach blackjack"
+      : g.slug === "phom" ? "ta la"
+      : g.slug === "poker" ? "texas holdem"
+      : g.slug === "lat-mat" ? "coup lat mat"
+      : g.slug;
+    const catWord = isCardGame(g) ? "bai tay playing cards tu lo kho" : "boardgame";
+    return fold([g.title.vi, g.title.en, g.slug, aliases, catWord].join(" ")).includes(fold(query));
+  });
 
-  useEffect(() => {
+  const matchingPremium = premiumGames.filter((p) =>
+    !query.trim() || fold([p.title, p.keywords, "solo premium vip game cao cap"].join(" ")).includes(fold(query))
+  );
+  const showPremium = ENV.SOLO_ENABLED && matchingPremium.length > 0;
+
+  const enterSelectedGame = (practice: boolean) => {
     if (!game) return;
-    const close = (e: KeyboardEvent) => { if (e.key === "Escape") open(null); };
-    window.addEventListener("keydown", close);
-    return () => window.removeEventListener("keydown", close);
-  }, [game]);
-
-  const enter = (practice: boolean) =>
-    game &&
     onEnterRoom({
       roomCode: generateRoomCode(),
       initialSlug: game.slug,
       unit: game.pointTable ? buyIn : undefined,
       practice,
     });
+  };
 
   return (
     <div className="arc-lobby">
-      <div className="arc-profile-line">
-        <button className="arc-profile" onClick={() => edit(true)}>
-          <span style={{ background: avatar.bgHex }}>{avatar.emoji}</span>
-          <b>{profile.displayName}</b>
-          <Pencil size={14} />
-        </button>
-        <button className="arc-create" onClick={() => { setBuyIn(100); open(filtered[0] ?? catalog[0]!); }}>
-          ＋ {vi ? "Tạo phòng" : "Create room"}
-        </button>
-      </div>
-
-      <div className="arc-toolbar">
+      <div className="arc-command glass-bar">
         <label className="arc-search">
-          <Search size={20} />
+          <Search size={17} aria-hidden="true" />
           <input
             type="search"
-            placeholder={vi ? "Tìm game…" : "Search games…"}
+            placeholder={vi ? "Tìm game: Coup, Sâm Lốc, Phỏm…" : "Search games: Coup, Poker…"}
             value={query}
-            onChange={(e) => { search(e.target.value); setTab(0); }}
+            onChange={(e) => { setQuery(e.target.value); setTab("all"); }}
           />
         </label>
+
         <form
+          className="arc-code-form"
           onSubmit={(e) => {
             e.preventDefault();
             if (code.length >= 4) onEnterRoom({ initialSlug: "lat-mat", roomCode: code, spectator });
@@ -108,112 +110,114 @@ export function LobbyScreen({ catalog, backendOnline, profile, onChangeProfile, 
         >
           <input
             value={code}
-            placeholder={vi ? "Mã phòng" : "Room code"}
+            placeholder={vi ? "Nhập mã phòng…" : "Room code…"}
             aria-label={vi ? "Mã phòng" : "Room code"}
             maxLength={10}
             inputMode="numeric"
             onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}
           />
-          <button disabled={code.length < 4}>
-            {vi ? "Vào phòng" : "Join"} <ArrowRight size={16} />
+          <button
+            type="submit"
+            className="arc-join-btn"
+            data-ready={code.length >= 4}
+            disabled={code.length < 4}
+          >
+            {vi ? "Vào" : "Join"} <ArrowRight size={14} />
           </button>
-          <label>
-            <input type="checkbox" checked={spectator} onChange={(e) => watch(e.target.checked)} />
-            {vi ? "Khán giả" : "Watch"}
+          <label className="arc-watch-check" title={vi ? "Vào ghế Khán giả" : "Join as Spectator"}>
+            <input type="checkbox" checked={spectator} onChange={(e) => setSpectator(e.target.checked)} />
+            <span>{vi ? "Xem" : "Watch"}</span>
           </label>
         </form>
+
+        <div className="arc-profile-line">
+          <button type="button" className="arc-profile" onClick={() => setEditingProfile(true)}>
+            <span className="arc-online-dot" aria-hidden="true" />
+            <span className="arc-avatar-mini" style={{ background: avatar.bgHex }} aria-hidden="true">
+              {avatar.emoji}
+            </span>
+            <b>{profile.displayName}</b>
+            <Pencil size={13} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            className="arc-create mint-cta"
+            onClick={() => { setBuyIn(100); setGame(filtered[0] ?? sortedCatalog[0] ?? null); }}
+          >
+            ＋ {vi ? "Tạo phòng" : "Create room"}
+          </button>
+        </div>
       </div>
 
-      <nav className="arc-tabs">
-        {tabs.map((label, i) => {
-          const Icon = icons[i]!;
-          return (
-            <button key={i} aria-pressed={tab === i} onClick={() => { setTab(i); search(""); }}>
-              <Icon size={16} />
-              {label}
+      <div className="arc-filter-bar">
+        <nav className="arc-tabs" aria-label={vi ? "Lọc thể loại game" : "Game categories"}>
+          {tabs.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              aria-pressed={tab === item.id}
+              onClick={() => { setTab(item.id); setQuery(""); }}
+            >
+              {item.label} ({item.count})
             </button>
-          );
-        })}
-      </nav>
+          ))}
+        </nav>
+        <p className="arc-filter-hint">
+          {vi ? "Chơi trực tiếp trên trình duyệt · Không cần đăng nhập" : "Play in browser · No sign-in required"}
+        </p>
+      </div>
 
       {filtered.length > 0 && (
         <div className="arc-shelf">
           {filtered.map((g) => (
-            <button key={g.slug} data-title={g.slug} className="arc-box" onClick={() => { setBuyIn(100); open(g); }}>
+            <button
+              key={g.slug}
+              type="button"
+              data-title={g.slug}
+              className="arc-box"
+              onClick={() => { setBuyIn(100); setGame(g); }}
+            >
               <Cover slug={g.slug} />
-              <span className="arc-count"><Users size={13} />{g.minPlayers}–{g.maxPlayers}</span>
-              <strong>{pick(g.title)}</strong>
-              <span className="arc-play"><Play size={17} fill="currentColor" /></span>
+              <span className="arc-cat">
+                {isCardGame(g) ? (vi ? "Bài Tây" : "Cards") : "Boardgame"}
+              </span>
+              <span className="arc-count">
+                {g.minPlayers}–{g.maxPlayers} {vi ? "người" : "P"}
+              </span>
+              <span className="arc-card-foot glass-footer">
+                <strong>{pick(g.title)}</strong>
+                <span>{vi ? "Chơi ngay →" : "Play now →"}</span>
+              </span>
             </button>
           ))}
         </div>
       )}
 
-      {showPremium && <LobbyPremium games={matchingPremium}/>}
+      {showPremium && <LobbyPremium games={matchingPremium} />}
 
-      {!filtered.length && !showPremium && <p>{vi ? "Không tìm thấy game" : "No games found"}</p>}
-      {!backendOnline && <p>{vi ? "Đang kết nối máy chủ…" : "Connecting…"}</p>}
-
-      {game && (
-        <div className="arc-shade" onClick={() => open(null)}>
-          <section role="dialog" aria-modal="true" className="arc-modal" onClick={(e) => e.stopPropagation()}>
-            <button className="arc-close" aria-label={t("close")} onClick={() => open(null)}><X /></button>
-            <div className="arc-heading">
-              <Cover slug={game.slug} />
-              <div>
-                <h2>{pick(game.title)}</h2>
-                {game.minPlayers}–{game.maxPlayers} {vi ? "người" : "players"}
-              </div>
-            </div>
-            <select
-              className="arc-choice"
-              aria-label={vi ? "Chọn game" : "Game"}
-              value={game.slug}
-              onChange={(e) => open(catalog.find((g) => g.slug === e.target.value)!)}
-            >
-              {catalog.map((g) => (
-                <option key={g.slug} value={g.slug}>{pick(g.title)}</option>
-              ))}
-            </select>
-
-            {game.pointTable && (
-              <fieldset>
-                <legend>{vi ? "Tiền vốn vào bàn (Mệnh giá 1 ăn 1, không quy đổi)" : "Starting Stack (1:1 direct value)"}</legend>
-                {BUY_IN_AMOUNTS.map((amt) => (
-                  <button key={amt} type="button" aria-pressed={buyIn === amt} onClick={() => setBuyIn(amt)}>
-                    🪙 {vnd(amt)}
-                  </button>
-                ))}
-                <p>
-                  {vi
-                    ? `Mỗi người nhận ${vnd(buyIn)} tiền vốn. Vào bàn hoặc hết tiền lấy thêm sẽ tự ghi vào Sổ bàn cho mọi người biết.`
-                    : `Everyone starts with ${vnd(buyIn)} chips. Any extra top-ups are logged publicly in the Table Ledger.`}
-                </p>
-              </fieldset>
-            )}
-
-            <div className="arc-launch">
-              <button disabled={!backendOnline} onClick={() => enter(false)} data-create>
-                <Users size={17} />{vi ? "Tạo phòng" : "Create room"}
-              </button>
-              <button disabled={!backendOnline} onClick={() => enter(true)} data-practice>
-                <Bot size={18} />{vi ? "Chơi với bot" : "Play bots"}
-              </button>
-            </div>
-
-            <button
-              type="button"
-              style={{ width: "100%", marginTop: 8, padding: "8px 12px", borderRadius: 10, background: "#1e293b", color: "#ffd600", fontWeight: 700 }}
-              onClick={() => openRules(game)}
-            >
-              📖 {vi ? "Xem luật chơi chi tiết" : "Read Detailed Rules"}
-            </button>
-          </section>
-        </div>
+      {!filtered.length && !showPremium && (
+        <p className="arc-empty">{vi ? "Không tìm thấy game phù hợp." : "No matching games found."}</p>
+      )}
+      {!backendOnline && (
+        <p className="arc-empty">{vi ? "Đang kết nối máy chủ…" : "Connecting to server…"}</p>
       )}
 
-      {rulesGame ? <QuickRulesModal open manifest={rulesGame} onClose={() => openRules(null)} /> : null}
-      <SeatProfileModal open={name} current={profile} onSave={onChangeProfile} onClose={() => edit(false)} />
+      {game && (
+        <QuickLaunchModal
+          game={game}
+          catalog={sortedCatalog}
+          buyIn={buyIn}
+          backendOnline={backendOnline}
+          onSelectGame={(next) => { setBuyIn(100); setGame(next); }}
+          onChangeBuyIn={setBuyIn}
+          onEnter={enterSelectedGame}
+          onOpenRules={(target) => setRulesGame(target)}
+          onClose={() => setGame(null)}
+        />
+      )}
+
+      {rulesGame && <QuickRulesModal open manifest={rulesGame} onClose={() => setRulesGame(null)} />}
+      <SeatProfileModal open={editingProfile} current={profile} onSave={onChangeProfile} onClose={() => setEditingProfile(false)} />
     </div>
   );
 }

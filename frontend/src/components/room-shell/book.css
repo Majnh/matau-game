@@ -1,12 +1,218 @@
-.point-book{background:#091331eb;border:1px solid #627cb6;border-radius:12px;padding:10px 13px;font-size:13px;
- color:#eef1ff;margin-bottom:8px;overflow-wrap:anywhere}
-.book-line{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
-.point-book select,.point-book button{background:#263e72;border-radius:8px;padding:7px 11px;font-weight:bold;cursor:pointer}
-.point-book button{background:#ffde75;color:#201528;margin-top:6px;min-height:36px}
-.point-book summary{cursor:pointer;font-weight:800;padding:7px 0;color:#ffdb76}
-.point-book details{margin-top:5px;border-top:1px solid #394362}
-.point-book .book-account summary{color:#efefff}
-.book-account strong{float:right;color:#5ff7c6}
-.book-account strong.negative{color:#ff8298}
-.point-book p{font-size:12px;color:#afc7fd;margin:5px 0}
-.book-check{font:700 16px var(--font-mono);color:#91ffe1;text-align:right}
+/* #08 Frosted Aurora Glass — Room Score Ledger & Top-Up (TableBook) */
+.point-book {
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: linear-gradient(155deg, rgba(164, 186, 214, 0.16), rgba(26, 38, 60, 0.64));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 10px 28px rgba(5, 8, 24, 0.34);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+  padding: 12px 14px;
+  font-size: 13px;
+  color: #f4f8fc;
+  margin-bottom: 8px;
+  overflow-wrap: anywhere;
+}
+.book-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.book-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(136, 245, 204, 0.38);
+  background: rgba(136, 245, 204, 0.12);
+  color: #88f5cc;
+  font-size: 12px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+}
+.point-book select {
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(18, 28, 44, 0.62);
+  color: #f4f8fc;
+  padding: 5px 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.point-book select option {
+  background: #141e33;
+  color: #f4f8fc;
+}
+
+.book-topup {
+  margin-top: 9px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(14, 22, 38, 0.45);
+  display: grid;
+  gap: 7px;
+}
+.book-topup[data-broke="true"] {
+  border-color: rgba(255, 133, 148, 0.55);
+  background: rgba(255, 133, 148, 0.12);
+}
+.book-topup-label {
+  font-size: 12px;
+  font-weight: 650;
+  color: #f6dc94;
+}
+.book-topup[data-broke="true"] .book-topup-label {
+  color: #ff9eaa;
+}
+.book-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.book-refill-btn {
+  min-height: 30px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(136, 245, 204, 0.48);
+  background: rgba(136, 245, 204, 0.14);
+  color: #88f5cc;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color 140ms, border-color 140ms, color 140ms;
+}
+.book-refill-btn:hover {
+  background: #88f5cc;
+  color: #0c2524;
+  border-color: #bffff0;
+}
+
+.book-warn {
+  color: #f6dc94;
+  font-size: 12px;
+  font-weight: 700;
+  margin: 7px 0 0;
+}
+.point-book details {
+  margin-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.11);
+}
+.point-book > details > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  font-weight: 750;
+  padding: 8px 0 4px;
+  color: #b8c7d9;
+  list-style: none;
+}
+.book-rounds {
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f4f8fc;
+  font-size: 11.5px;
+}
+.book-loan-note {
+  color: #f6dc94;
+  font-size: 12px;
+  margin: 6px 0;
+}
+.point-book .book-account {
+  margin-top: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+}
+.point-book .book-account summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  padding: 8px 2px;
+  font-weight: 700;
+  color: #f4f8fc;
+  list-style: none;
+}
+.point-book .book-account summary small {
+  color: #b8c7d9;
+  font-weight: 500;
+  font-size: 11.5px;
+}
+.book-account strong {
+  font-family: var(--font-mono);
+  color: #88f5cc;
+  font-weight: 800;
+}
+.book-account strong.negative,
+.book-log-row b.negative {
+  color: #ff8594;
+}
+.point-book p {
+  font-size: 12px;
+  color: #b8c7d9;
+  margin: 4px 0 6px;
+}
+.book-log-row {
+  padding: 3px 0;
+  font-size: 12px;
+  color: #b8c7d9;
+}
+.book-log-row b {
+  font-family: var(--font-mono);
+  color: #88f5cc;
+}
+.book-check {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.11);
+  font: 700 13.5px var(--font-mono);
+  color: #88f5cc;
+  text-align: right;
+}
+.book-actions {
+  margin-top: 10px;
+  display: grid;
+  gap: 7px;
+}
+.book-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 6px 13px;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f4f8fc;
+  font-size: 12.5px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: background-color 140ms, border-color 140ms, filter 140ms;
+}
+.book-action-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.36);
+}
+.book-action-mint {
+  border-color: rgba(191, 255, 231, 0.72);
+  background: linear-gradient(180deg, #91f8d3, #73ecc4) #88f5cc;
+  color: #0c2524;
+  box-shadow: 0 0 18px rgba(136, 245, 204, 0.3);
+}
+.book-action-mint:hover {
+  filter: brightness(1.06);
+  background: linear-gradient(180deg, #91f8d3, #73ecc4) #88f5cc;
+}
+.book-action-gold {
+  border-color: rgba(246, 220, 148, 0.45);
+  background: rgba(246, 220, 148, 0.13);
+  color: #f6dc94;
+}

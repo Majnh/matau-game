@@ -1,14 +1,17 @@
-import { BookOpen, LayoutGrid, Lock, Settings, Sparkles, Volume2, VolumeX } from "lucide-react";
+import { BookOpen, LayoutGrid, Settings, Sparkles, Volume2, VolumeX } from "lucide-react";
+import { AuroraHeader } from "../aurora/AuroraHeader";
 import { ENV } from "../../config/env";
 import { useI18n, useUiPrefs } from "../../i18n/use-i18n";
 
 interface TopHeaderBarProps {
+  lobby: boolean;
   debugQuad: boolean;
   onToggleDebugQuad: () => void;
   onGoHome: () => void;
 }
 
 export function TopHeaderBar({
+  lobby,
   debugQuad,
   onToggleDebugQuad,
   onGoHome,
@@ -20,6 +23,8 @@ export function TopHeaderBar({
   const setSoundEnabled = useUiPrefs((s) => s.setSoundEnabled);
   const openTour = useUiPrefs((s) => s.openTour);
   const setSettingsOpen = useUiPrefs((s) => s.setSettingsOpen);
+
+  if (lobby) return <AuroraHeader debugQuad={debugQuad} onExitDebug={onToggleDebugQuad} />;
 
   return (
     <header className="sticky top-0 z-30 border-b border-white/10 bg-[#080D1D]/85 backdrop-blur-md">
@@ -104,17 +109,6 @@ export function TopHeaderBar({
           >
             <Settings className="h-4 w-4" aria-hidden="true" />
           </button>
-
-          {ENV.SOLO_ENABLED && (
-            <a
-              href="/solo"
-              aria-label={locale === "vi" ? "Game cao cấp" : "Premium games"}
-              title={locale === "vi" ? "Game cao cấp" : "Premium games"}
-              className="rounded-xl border border-white/12 bg-[#101832]/80 p-1.5 text-white/55 hover:border-[#FFD600]/60 hover:text-[#FFD600] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD600]"
-            >
-              <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-            </a>
-          )}
         </div>
       </div>
     </header>

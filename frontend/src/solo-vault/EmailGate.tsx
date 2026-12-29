@@ -1,14 +1,15 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { soloLogin, soloEmailPassword, SoloApiError } from "./api/soloClient";
+import { soloLogin, soloEmailPassword, SoloApiError, type SoloSession } from "./api/soloClient";
 import { useSoloStore } from "./store/soloStore";
 
 interface EmailGateProps {
   vi: boolean;
   initialEmail: string;
   onBack: () => void;
+  onAuthenticated?: (session: SoloSession) => void;
 }
 
-export function EmailGate({ vi, initialEmail, onBack }: EmailGateProps) {
+export function EmailGate({ vi, initialEmail, onBack, onAuthenticated }: EmailGateProps) {
   const setSession = useSoloStore(s => s.setSession);
   const [email, setEmail] = useState(initialEmail);
   const [password, setPassword] = useState("");
@@ -28,7 +29,7 @@ export function EmailGate({ vi, initialEmail, onBack }: EmailGateProps) {
     setBusy(true);
     setError("");
     try {
-      if (sent && event) setSession(await soloLogin(email, password));
+      if (sent && event) (onAuthenticated ?? setSession)(await soloLogin(email, password));
       else {
         await soloEmailPassword(email.trim());
         setPassword("");

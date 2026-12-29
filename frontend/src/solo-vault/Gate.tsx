@@ -1,65 +1,114 @@
 import { lazy, useEffect, useState } from "react";
-import { useI18n } from "../i18n/use-i18n";
+import { AuroraHeader } from "../components/aurora/AuroraHeader";
+import { SettingsModal } from "../components/balatro-ui/SettingsModal";
+import { OnboardingTour } from "../components/onboarding/OnboardingTour";
+import { ENV } from "../config/env";
+import { useI18n, useUiPrefs } from "../i18n/use-i18n";
+import { AuthModal } from "./AuthModal";
 import { premiumGames } from "./premiumGames";
 import { PremiumShelf } from "./PremiumShelf";
-import { SoloGate } from "./SoloGate";
-import { BalatroCrtBackdrop } from "./shaders/BalatroCrtBackdrop";
-import { useSoloStore } from "./store/soloStore";
-import "./premium.css";
-import { usePremiumAccess } from "./store/usePremiumAccess";
+import { PremiumAccessProvider, usePremiumAccess } from "./store/usePremiumAccess";
+import { useSoloAccessCheck } from "./store/useSoloAccessCheck";
 import "./vault.css";
 
-const Admin = lazy(() => import("./SoloVaultApp"));
+const Admin = lazy(() => import("./SoloAdminPanel").then((m) => ({ default: m.SoloAdminPanel })));
+const adminRoute = /^\/(solo\/)?admin\/?$/.test(location.pathname);
 
 export default function Gate() {
-  if (/^\/(solo\/)?admin\/?$/.test(location.pathname)) return <Admin/>;
-  return <PremiumPortal/>;
+  return (
+    <PremiumAccessProvider>
+      {adminRoute ? <AdminRoute /> : <PremiumPortal />}
+    </PremiumAccessProvider>
+  );
 }
 
-function PremiumPortal() {
-  const { locale, setLocale } = useI18n();
+function SessionCheck() {
+  const { locale } = useI18n();
+  const lowMotion = useUiPrefs((s) => s.lowMotion);
+  const { failed, retry, signOut } = usePremiumAccess();
   const vi = locale === "vi";
-  const crtEnabled = useSoloStore(s => s.prefs.crtEnabled);
-  const access = usePremiumAccess();
-  const [filter, setFilter] = useState("");
-  const genres = new Map(premiumGames.map(g => [g.genre.en, g.genre[locale]]));
-  const games = premiumGames.filter(g => !filter || g.genre.en === filter);
-  const [slug, select] = useState(() => /^\/balatro\/?$/.test(location.pathname)
-    ? "balatro" : new URLSearchParams(location.search).get("game"));
-  const game = premiumGames.find(item => item.slug === slug);
-  useEffect(() => {
-    if (!access.pending && !access.member && slug) {
-      history.replaceState(null, "", "/solo");
-      select(null);
-    }
-    document.title = (access.member && game ? game.title : vi ? "Game cao cấp" : "Premium games") + " | MaTau";
-  }, [access.pending, access.member, slug, vi, game]);
+  return (
+    <div className="aurora-shell grid place-items-center" data-premium="true" data-low-motion={lowMotion}>
+      <div role="status" className="glass-panel grid gap-4 p-6 text-center">
+        {!failed ? (
+          <span>{vi ? "Đang kiểm tra tài khoản…" : "Checking account…"}</span>
+        ) : (
+          <>
+            <span>{vi ? "Không thể xác minh tài khoản." : "Couldn’t verify your account."}</span>
+            <button type="button" className="mint-cta" onClick={retry}>
+              {vi ? "Thử lại" : "Retry"}
+            </button>
+            <button type="button" className="glass-btn" onClick={signOut}>
+              {vi ? "Đăng xuất" : "Sign out"}
+            </button>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
 
-  if (access.member && game) return <game.App key={access.member.token} session={access.member}/>;
-  if (!access.member && !access.pending) {
+function AdminRoute() {
+  const { locale } = useI18n();
+  const { member, pending, signOut } = usePremiumAccess();
+  const lowMotion = useUiPrefs((s) => s.lowMotion);
+  useSoloAccessCheck(member, true);
+  useEffect(() => {
+    document.title = "Admin | " + ENV.BRAND_NAME;
+  }, []);
+
+  if (pending) return <SessionCheck />;
+  if (member) {
     return (
-      <main className="solo-vault-root isolate relative min-h-dvh overflow-x-hidden antialiased" data-lang={locale}>
-        <BalatroCrtBackdrop mood="gate" crtEnabled={crtEnabled} />
-        <SoloGate lang={locale} onChangeLang={setLocale} />
-      </main>
+      <div className="aurora-shell" data-premium="true" data-low-motion={lowMotion} data-lang={locale}>
+        <AuroraHeader premium />
+        <Admin key={member.token} session={member} lang={locale} onSignOut={signOut} />
+        <OnboardingTour />
+        <SettingsModal />
+      </div>
     );
   }
   return (
-    <main className="sea-portal">
-      <nav className="sea-nav">
-        <a href="/">← {vi ? "Sảnh chính" : "Main lobby"}</a>
-        <button onClick={() => setLocale(vi ? "en" : "vi")}>{vi ? "English" : "Tiếng Việt"}</button>
-      </nav>
-      <div className="sea-library">
-        <span className="sea-brand">MATAU PREMIUM</span>
-        <h1>{vi ? "Sảnh game cao cấp" : "Premium arcade"}</h1>
-        {access.member && <div className="sea-filters">
-          {[[ "", vi ? "Tất cả" : "All" ] as const, ...genres].map(([id, label]) => (
-            <button key={id} aria-pressed={filter === id} onClick={() => setFilter(id)}>{label}</button>
-          ))}
-        </div>}
-        <PremiumShelf access={access} games={games}/>
-      </div>
-    </main>
+    <div className="aurora-shell" data-premium="true" data-low-motion={lowMotion}>
+      <AuthModal open initialTab="admin" onClose={() => location.replace("/solo")} />
+    </div>
+  );
+}
+
+function PremiumPortal() {
+  const { locale } = useI18n();
+  const lowMotion = useUiPrefs((s) => s.lowMotion);
+  const { member, pending } = usePremiumAccess();
+  const [slug, select] = useState(() =>
+    /^\/balatro\/?$/.test(location.pathname)
+      ? "balatro"
+      : new URLSearchParams(location.search).get("game")
+  );
+  const game = premiumGames.find((item) => item.slug === slug);
+  const [login, setLogin] = useState(false);
+
+  useEffect(() => {
+    if (slug && !pending && (!member || !game)) {
+      history.replaceState(null, "", "/solo");
+      select(null);
+      setLogin(!member);
+    }
+    const title = member && game ? game.title : locale === "vi" ? "Sảnh Game Cao Cấp" : "Premium Games";
+    document.title = title + " | " + ENV.BRAND_NAME;
+  }, [pending, member, slug, locale, game]);
+
+  if (game && pending) return <SessionCheck />;
+  if (game && member) return <game.App key={member.token} session={member} />;
+
+  return (
+    <div className="aurora-shell" data-premium="true" data-low-motion={lowMotion}>
+      <AuroraHeader premium />
+      <main>
+        <PremiumShelf />
+      </main>
+      <AuthModal open={login && !member} onClose={() => setLogin(false)} />
+      <OnboardingTour />
+      <SettingsModal />
+    </div>
   );
 }

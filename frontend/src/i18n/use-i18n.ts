@@ -73,7 +73,7 @@ if (typeof document !== "undefined") {
 
 export const useUiPrefs = create<UiPrefsState>((set, get) => ({
   ...initial,
-  tourOpen: !readOnboarded(),
+  tourOpen: !readOnboarded() && (typeof location === "undefined" || location.pathname === "/"),
   settingsOpen: false,
   setLocale: (locale) => {
     if (typeof document !== "undefined") document.documentElement.lang = locale;

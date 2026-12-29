@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { PremiumAccessProvider } from "./solo-vault/store/usePremiumAccess";
 import { ENV } from "./config/env";
 import type { GameManifest, GameVisualTheme, RoomProfile } from "./contracts";
 const DynamicStage3D=lazy(()=>import("./components/balatro-ui/DynamicStage3D").then(m=>({default:m.DynamicStage3D})));
@@ -60,6 +61,7 @@ export function App() {
     return null;
   });
   const [roomTheme, setRoomTheme] = useState<GameVisualTheme | null>(null);
+  const [waiting, setWaiting] = useState(true);
 
   const { catalog, liveSlugs } = useMemo(
     () => mergeGameCatalog(liveManifests),
@@ -110,12 +112,15 @@ export function App() {
   };
 
   const stageTheme = activeRoom && roomTheme ? roomTheme : MATAU_LOBBY_THEME;
+  const showShell = !activeRoom || (!debugQuad && waiting);
 
-  return (
-    <div className="relative min-h-screen flex flex-col text-[#F5F2E8]">
-      {!lowMotion && <Suspense fallback={null}><DynamicStage3D theme={stageTheme}/></Suspense>}
+  const page = (
+    <div className={showShell ? "aurora-shell" : "relative min-h-screen flex flex-col text-[#F5F2E8]"}
+      data-low-motion={showShell ? lowMotion : undefined}>
+      {activeRoom && !lowMotion && <Suspense fallback={null}><DynamicStage3D theme={stageTheme}/></Suspense>}
 
       <TopHeaderBar
+        lobby={showShell}
         debugQuad={debugQuad}
         onToggleDebugQuad={toggleDebugQuad}
         onGoHome={() => {
@@ -152,6 +157,7 @@ export function App() {
           <RoomShell
             roomCode={activeRoom.roomCode}
             guestToken={getOrCreateGuestToken("primary")}
+            onWaitingChange={setWaiting}
             initialUnit={activeRoom.unit} practice={activeRoom.practice}
             initialSlug={activeRoom.initialSlug}
             profile={profile}
@@ -173,4 +179,5 @@ export function App() {
       <SettingsModal />
     </div>
   );
+  return ENV.SOLO_ENABLED ? <PremiumAccessProvider>{page}</PremiumAccessProvider> : page;
 }
