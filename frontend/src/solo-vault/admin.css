@@ -1,0 +1,64 @@
+.vault-admin {
+  width: min(1120px, 100%);
+  margin: auto;
+  padding: clamp(10px, 3vw, 32px) clamp(10px, 2vw, 22px) 44px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.vault-admin .solo-panel { padding: clamp(12px, 1.7vw, 20px); min-width: 0; }
+.vault-admin header, .vault-admin nav, .admin-actions, .admin-row, .admin-filter, .admin-create {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.vault-admin header, .admin-row { justify-content: space-between; }
+.vault-admin header { border-color: #f3b958; gap: 16px; }
+.vault-admin h1 { font-size: clamp(22px, 3vw, 30px); line-height: 1.2; font-weight: 900; margin-top: 6px; }
+.vault-admin h2 { font-size: 20px; font-weight: 800; margin-bottom: 12px; }
+.vault-admin h2 span { color: #9bdfff; font-size: 16px; margin-left: 4px; }
+.admin-role {
+  display: inline-block;
+  border-radius: 5px;
+  background: #f3b958;
+  color: #231805;
+  padding: 2px 7px;
+  font-weight: 900;
+  font-size: 12px;
+  margin-right: 4px;
+}
+.admin-role[data-role="ADMIN"] { background: #93d9ff; }
+.vault-admin .solo-btn { min-height: 36px; padding: 6px 11px; font-size: 14px; text-decoration: none; }
+.admin-feedback:empty { display: none; }
+.admin-feedback { scroll-margin-block: 18px; }
+.admin-create { align-items: end; gap: 12px; }
+.admin-create label { flex: 1 1 180px; min-width: 0; font-weight: 700; color: #dce5eb; }
+.admin-create label:last-of-type:has(select) { flex: 0 1 130px; }
+.admin-create .solo-inset, .admin-filter .solo-inset {
+  min-width: 0;
+  padding: 7px 10px;
+  color: white;
+  font-size: 16px;
+  min-height: 42px;
+}
+.admin-create .solo-inset { display: block; width: 100%; margin-top: 4px; }
+.admin-create .solo-btn { min-height: 42px; }
+.admin-columns { display: grid; grid-template-columns: 1fr 1.2fr; gap: 16px; }
+.admin-row { padding: 10px 12px; margin-top: 9px; }
+.admin-row strong { font-size: 17px; }
+.admin-row p { color: #c1ced6; font-size: 14px; }
+.admin-filter { margin-bottom: 12px; }
+.admin-filter h2 { margin: 0 auto 0 0; }
+.admin-filter input { flex: 1 1 180px; max-width: 340px; }
+.vault-admin :focus-visible { outline: 2px solid #ffe299; outline-offset: 2px; }
+@media (max-width: 780px) {
+  .admin-columns { grid-template-columns: minmax(0, 1fr); }
+  .admin-create .solo-btn, .admin-actions button, .vault-admin nav > * { flex: 1 1 auto; }
+  .admin-actions, .vault-admin nav > div button { width: 100%; }
+  .vault-admin .solo-btn { min-height: 40px; }
+  .admin-filter h2 { width: 100%; }
+  .admin-filter input { max-width: none; }
+}

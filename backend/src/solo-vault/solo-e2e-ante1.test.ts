@@ -93,6 +93,7 @@ it("verifies the configured admin login, Master Unlock stage select, full Ante 1
     await db.exec(sql);
     await db.exec(readFileSync("migrations/0004_solo_alternate_saves.sql","utf8").replace(/\s+/g," ").trim());
 
+    await db.exec(readFileSync("migrations/0005_solo_owner.sql","utf8"));
     await api("request-access",{username:"solo_test",email:"player@example.org"});
     expect(inbox[0]?.to).toEqual(["admin@example.org"]);
     const link=inbox[0]!.html.match(/href="([^"]+action=approve)"/)![1]!.replaceAll("&amp;","&");
@@ -106,7 +107,7 @@ it("verifies the configured admin login, Master Unlock stage select, full Ante 1
       password,
     });
     expect(auth.username).toBe("e2e_admin");
-    expect(auth.role).toBe("ADMIN");
+    expect(auth.role).toBe("OWNER");
 
     const catalog = await api<SoloCatalog>("catalog", undefined, auth.token);
     expect(catalog.decks).toHaveLength(15);
@@ -284,9 +285,28 @@ it("verifies the configured admin login, Master Unlock stage select, full Ante 1
     expect(await rawRun()).toBe(sandboxRun);
     expect(await rawProfile()).toBe(sandboxProfile);
 
+    // Each slot has its own run, but switching must keep the last selected language.
+    let active=reopened;
+    for(const language of ["en","vi"] as const){
+      const changed=await api<SoloSnapshot>("action",{
+        revision:active.revision,command:{type:"profile",language}
+      },auth.token);
+      const progress=await api<SoloSnapshot>("action",{
+        revision:changed.revision,command:{type:"profile",unlockAll:false}
+      },auth.token);
+      expect(progress.profile).toEqual({...fragile.profile,language});
+      expect(await rawRun()).toBe(savedRun);
+      active=await api<SoloSnapshot>("action",{
+        revision:progress.revision,command:{type:"profile",unlockAll:true}
+      },auth.token);
+      expect(active.profile).toEqual({...sandbox.profile,language});
+      expect(await rawRun()).toBe(sandboxRun);
+      expect(await api<SoloSnapshot>("save",undefined,auth.token)).toEqual(active);
+    }
+
     // Simulate a legacy profile that unlocked before separate saves existed.
     await db.prepare("DELETE FROM solo_alternate_saves WHERE user_id=?").bind(adminId).run();
-    await api("action",{revision:reopened.revision,command:{type:"profile",unlockAll:false}},auth.token,400);
+    await api("action",{revision:active.revision,command:{type:"profile",unlockAll:false}},auth.token,400);
     expect(await rawRun()).toBe(sandboxRun);
     expect(await rawProfile()).toBe(sandboxProfile);
   } finally {

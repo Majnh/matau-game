@@ -1,6 +1,7 @@
 import { ENV } from "../../config/env";
 import type {
   AdminQueue,
+  SoloRole,
   SoloCatalog,
   SoloCommand,
   SoloSnapshot,
@@ -9,7 +10,7 @@ import type {
 export interface SoloSession {
   token: string;
   username: string;
-  role: "ADMIN" | "PLAYER";
+  role: SoloRole;
   expiresAt: number;
 }
 
@@ -98,7 +99,7 @@ export async function soloLogin(username: string, password: string): Promise<Sol
   const res = await requestJson<{
     token: string;
     expiresAt: number;
-    role: "ADMIN" | "PLAYER";
+    role: SoloRole;
     username: string;
   }>("login", {
     method: "POST",
@@ -121,7 +122,7 @@ export function soloResetPassword(code: string, newPassword: string): Promise<{ 
   return requestJson("reset-password", { body: { code, newPassword } });
 }
 
-export function soloCheckSession(token: string, signal: AbortSignal): Promise<{ ok: boolean }> {
+export function soloCheckSession(token: string, signal: AbortSignal): Promise<{ ok: boolean; role: SoloRole }> {
   return requestJson("session", { token, signal });
 }
 
@@ -172,11 +173,13 @@ export async function soloFetchAdminQueue(token: string): Promise<AdminQueue> {
   return requestJson<AdminQueue>("admin", { token });
 }
 
+export type AdminCommand =
+  | { action: "create"; username: string; email: string; role: "ADMIN" | "PLAYER" }
+  | { action: "approve" | "reject" | "ban" | "unban" | "reset" | "delete" | "promote" | "demote"; id: string };
+
 export async function soloManageAdmin(
   token: string,
-  payload:
-    | { action: "create"; username: string; email: string }
-    | { action: "approve" | "reject" | "ban" | "unban" | "reset" | "delete"; id: string }
+  payload: AdminCommand
 ): Promise<AdminActionResponse> {
   return requestJson<AdminActionResponse>("admin", {
     method: "POST",

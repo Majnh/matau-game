@@ -1,3 +1,4 @@
+import {hash} from "./security";
 import {readFileSync} from "node:fs";
 import {build} from "esbuild";
 import {convertV4MiniflareOptions,Miniflare,Response} from "miniflare";
@@ -31,11 +32,20 @@ it("runs single-use email decisions, accounts and isolated CAS saves in workerd 
       const sql=readFileSync("migrations/"+filename,"utf8").replace(/\s+/g," ").trim().replace(/; (?=CREATE )/g,";\n");
       await db.exec(sql);
     }
+    const originalId=crypto.randomUUID();
+    await db.prepare("INSERT INTO solo_users(id,username,email,password_hash,role,created_at) VALUES(?,?,?,?,'ADMIN',?)")
+      .bind(originalId,"solo_admin",admin,await hash(password),Date.now()).run();
+    await db.prepare("UPDATE solo_saves SET revision=17 WHERE user_id=?").bind(originalId).run();
+    await db.exec(readFileSync("migrations/0005_solo_owner.sql","utf8"));
+    expect(await db.prepare("SELECT revision FROM solo_saves WHERE user_id=?").bind(originalId).first("revision")).toBe(17);
     const login=async(username:string,password:string,ip?:string)=>{
       const r=await call("login",{username,password},"",ip);expect(r.status).toBe(200);
       return (await r.json() as {token:string}).token;
     };
     const root=await login("solo_admin",password);
+    expect((await (await call("admin",undefined,root)).json() as AdminQueue).staff)
+      .toEqual([{id:originalId,role:"OWNER",username:"solo_admin"}]);
+    expect(await (await call("session",undefined,root)).json()).toMatchObject({role:"OWNER"});
     expect(root.split(".")).toHaveLength(3);
     const claims=JSON.parse(Buffer.from(root.split(".")[1]!,"base64url").toString("utf8"));
     expect(claims).toMatchObject({iss:"matau-solo",exp:expect.any(Number)});
@@ -98,7 +108,7 @@ it("runs single-use email decisions, accounts and isolated CAS saves in workerd 
     expect((await call("action",jump,user)).status).toBe(403);
     const writes=await Promise.all([call("action",start,user),call("action",start,user)]);
     expect(writes.map(x=>x.status).sort()).toEqual([200,412]);
-    expect((await call("action",jump,root)).status).toBe(200);
+    expect((await call("action",{...jump,revision:17},root)).status).toBe(200);
     expect((await call("action",{revision:1,command:{type:"select"}},user)).status).toBe(200);
     expect(await (await call("save",undefined,user)).json()).toMatchObject({
       revision:2,profile:{discovered:["deck-0"]},run:{phase:"PLAYING_ROUND",ante:1}});
@@ -173,6 +183,43 @@ it("runs single-use email decisions, accounts and isolated CAS saves in workerd 
       (SELECT COUNT(*) FROM solo_password_resets WHERE user_id=?) AS resets`).bind(id,id,id).first();
     expect(remaining).toEqual({profiles:0,saves:0,resets:0});
 
+    const create=(username:string,role:string,token=root)=>call("admin",{
+      action:"create",username,email:username+"@example.org",role
+    },token);
+    const account=await (await create("helper","PLAYER")).json() as {password:string};
+    const old=await login("helper",account.password,"192.0.2.50");
+    const list=async(token:string)=>await (await call("admin",undefined,token)).json() as AdminQueue;
+    const helper=(await list(root)).users.find(u=>u.username==="helper")!.id;
+    const act=(action:string,id:string,token=root)=>call("admin",{action,id},token);
+    expect((await create("otherowner","OWNER")).status).toBe(400);
+    expect((await create("staff","ADMIN")).status).toBe(200);
+    expect((await act("ban",helper)).status).toBe(200);
+    expect((await act("promote",helper)).status).toBe(404);
+    await act("unban",helper);
+    const before=await login("helper",account.password,"192.0.2.50");
+    const promoted=await (await act("promote",helper)).json() as {password:string};
+    expect((await call("session",undefined,before)).status).toBe(401);
+    expect((await call("login",{username:"helper",password:account.password},"","192.0.2.51")).status).toBe(401);
+    const delegated=await login("helper",promoted.password,"192.0.2.50");
+    expect((await call("action",jump,delegated)).status).toBe(403);
+    const panel=await list(delegated);
+    expect(panel.viewerRole).toBe("ADMIN");
+    expect(panel.staff.map(u=>u.role)).toEqual(["OWNER","ADMIN","ADMIN"]);
+    expect(panel.users.some(u=>u.id===helper)).toBe(false);
+    expect((await create("visitor","PLAYER",delegated)).status).toBe(200);
+    expect((await create("forbidden","ADMIN",delegated)).status).toBe(403);
+    const visitor=(await list(root)).users.find(u=>u.username==="visitor")!.id;
+    for(const action of ["promote","demote","delete"])expect((await act(action,visitor,delegated)).status).toBe(403);
+    for(const action of ["ban","reset","unban"]){
+      expect((await act(action,visitor,delegated)).status).toBe(200);
+      for(const id of [helper,originalId])expect((await act(action,id,delegated)).status).toBe(404);
+    }
+    expect((await act("demote",originalId)).status).toBe(404);
+    expect((await act("demote",helper)).status).toBe(200);
+    expect((await call("admin",undefined,delegated)).status).toBe(401);
+    expect((await list(root)).users.find(u=>u.id===helper)?.role).toBe("PLAYER");
+    expect((await call("admin",undefined,old)).status).toBe(401);
+
     const replaceAdmin=(currentPassword:string,newPassword:string)=>
       call("change-password",{currentPassword,newPassword},root,otherIp);
     const adminNext="a7dmin";
@@ -183,7 +230,7 @@ it("runs single-use email decisions, accounts and isolated CAS saves in workerd 
     const changedAdmin=await replaceAdmin(password,adminNext);
     expect(changedAdmin.status).toBe(200);
     const updatedAdmin=await changedAdmin.json() as {token:string;role:string};
-    expect(updatedAdmin.role).toBe("ADMIN");
+    expect(updatedAdmin.role).toBe("OWNER");
     expect((await call("admin",undefined,root)).status).toBe(401);
     expect((await call("admin",undefined,updatedAdmin.token)).status).toBe(200);
     expect((await recover("login",{username:"solo_admin",password})).status).toBe(401);

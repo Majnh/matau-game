@@ -38,10 +38,10 @@ solo.use("*",async(c,next)=>{
 
   await next();
 });
-solo.use("/admin",async(c,next)=>{if(c.var.user.role!=="ADMIN")fail(403,"Admin only");await next();});
+solo.use("/admin",async(c,next)=>{if(c.var.user.role!=="OWNER"&&c.var.user.role!=="ADMIN")fail(403,"Admin only");await next();});
 solo.get("/admin",dashboard);
 solo.post("/admin",manage);
-solo.get("/session",c=>c.json({ok:true}));
+solo.get("/session",c=>c.json({ok:true,role:c.var.user.role}));
 solo.get("/catalog",c=>c.json(catalog));
 solo.post("/change-password",changePassword);
 solo.get("/save",save);

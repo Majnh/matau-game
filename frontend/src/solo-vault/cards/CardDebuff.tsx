@@ -1,18 +1,12 @@
-import { EDITION_COL, editionSliceStyle } from "./sprites";
-
-export function CardDebuff({ label, caption }: { label: string; caption?: string }) {
+export function CardDebuff({ label, keepCorners }: { label: string; keepCorners?: boolean }) {
   return (
-    <div className="solo-card-debuff" role="img" aria-label={label}>
-      <div aria-hidden="true" className="solo-card-debuff-desktop absolute inset-0">
-        <div className="absolute inset-0 opacity-95" style={editionSliceStyle(EDITION_COL.debuff)} />
-        <svg viewBox="0 0 71 95" className="absolute inset-0 h-full w-full">
-          <path d="M7 8 L64 87 M64 8 L7 87" stroke="#FE5F55" strokeWidth="9" strokeLinecap="square" />
-        </svg>
-      </div>
-      <div aria-hidden="true" className="solo-card-debuff-touch">
-        {caption && <span className="solo-card-debuff-caption">{caption}</span>}
-        <span className="solo-card-debuff-mark">×</span>
-      </div>
-    </div>
+    <svg viewBox="0 0 71 95" preserveAspectRatio="none" role="img" aria-label={label}
+      className="solo-card-debuff h-full w-full">
+      {/* Leave the two printed rank and suit indices at their original contrast. */}
+      <path fill="black" fillOpacity=".62"
+        d={keepCorners ? "M17 0H71V68H54V95H0V27H17Z" : "M0 0H71V95H0Z"} />
+      <path d={keepCorners ? "M22 29L49 66 M64 8L7 87" : "M7 8L64 87 M64 8L7 87"}
+        stroke="#FE5F55" strokeWidth="8" strokeLinecap="round" />
+    </svg>
   );
 }

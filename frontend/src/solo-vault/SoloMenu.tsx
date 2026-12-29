@@ -64,24 +64,24 @@ export function SoloMenu({
       </div>
 
       {/* Authentic Balatro Bottom Menu Dock (Ref 07) */}
-      <nav className="flex w-full max-w-5xl flex-wrap items-end justify-between gap-3">
+      <nav className="solo-menu-dock w-full max-w-6xl items-end gap-3">
         <div className="solo-panel flex flex-wrap items-center gap-2.5 px-3.5 py-2">
           <div>
             <div className="text-[11px] uppercase text-slate-300">{vi ? "Tài khoản" : "Account"}</div>
-            <div className="text-base font-bold text-[#f3b958]">{username}</div>
+            <div className="max-w-32 truncate text-base font-bold text-[#f3b958]" title={username}>{username}</div>
           </div>
           {session?.role === "PLAYER" && <ChangePassword session={session} lang={lang} compact />}
           <button type="button" onClick={signOut} className="solo-btn solo-btn-slate px-2.5 py-1 text-xs">
             {vi ? "Đăng xuất" : "Sign out"}
           </button>
-          {isAdmin && (
+          {(isAdmin || session?.role === "ADMIN") && (
             <a href="/admin" className="solo-btn solo-btn-gold px-2.5 py-1 text-xs no-underline">
-              ADMIN
+              {isAdmin ? "OWNER" : "ADMIN"}
             </a>
           )}
         </div>
 
-        <div className="solo-panel flex flex-wrap items-center justify-center gap-2.5 px-4 py-2.5">
+        <div className="solo-menu-actions solo-panel flex flex-wrap items-center justify-center gap-2.5 px-4 py-2.5">
           <button
             type="button"
             onClick={() => { balatroSfx.playButtonThock(); setPlayModalOpen(true); }}
@@ -104,7 +104,7 @@ export function SoloMenu({
             onClick={() => { balatroSfx.playButtonThock(); onOpenCollection(); }}
             className="solo-btn solo-btn-green px-4 py-2.5 text-base"
           >
-            COLLECTION ({snapshot.profile.discoveryPercent}%)
+            {vi ? "BỘ SƯU TẬP" : "COLLECTION"} ({snapshot.profile.discoveryPercent}%)
           </button>
         </div>
 

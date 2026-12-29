@@ -1,3 +1,4 @@
+import "./run-dialogs.css";
 import { challengeText } from "../i18n/challenges";
 import { useEffect, useState } from "react";
 import type { SoloCatalog, SoloCommand, SoloSnapshot } from "../../contracts/solo";
@@ -109,11 +110,11 @@ export function RunSetupModal({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-80 flex items-center justify-center bg-black/70 p-3 backdrop-blur-xs"
+      className="run-dialog fixed inset-0 z-80 flex items-center justify-center bg-black/70 p-3 backdrop-blur-xs"
       onClick={onClose}
     >
-      <div onClick={(e) => e.stopPropagation()} className="solo-panel flex max-h-[96dvh] w-full max-w-xl flex-col overflow-y-auto p-3.5 sm:p-5 text-white">
-        <div className="flex flex-wrap items-center justify-center gap-2 border-b-2 border-[#455458] pb-3">
+      <div onClick={(e) => e.stopPropagation()} className="solo-panel run-setup flex max-h-[96dvh] w-full max-w-xl flex-col overflow-y-auto p-3.5 sm:p-5 text-white">
+        <div className="run-tabs flex flex-wrap items-center justify-center gap-2 border-b-2 border-[#455458] pb-3">
           <button type="button" onClick={() => { balatroSfx.playButtonThock(); setRunTab("new"); }} className={`solo-btn px-4 py-1.5 text-base ${runTab === "new" ? "solo-btn-red" : "solo-btn-slate"}`}>NEW RUN</button>
           <button type="button" disabled={!hasSavedRun} onClick={() => { balatroSfx.playButtonThock(); setRunTab("continue"); }} className={`solo-btn px-4 py-1.5 text-base ${runTab === "continue" ? "solo-btn-green" : "solo-btn-slate"}`}>CONTINUE</button>
           <button type="button" onClick={() => { balatroSfx.playButtonThock(); setRunTab("challenges"); }} className={`solo-btn px-4 py-1.5 text-base ${runTab === "challenges" ? "solo-btn-orange" : "solo-btn-slate"}`}>CHALLENGES</button>
@@ -146,8 +147,8 @@ export function RunSetupModal({
             </div>
           </div>
         ) : (
-          <div className="my-3.5 space-y-3">
-            <div className="solo-inset flex items-center gap-3 p-3">
+          <div className="run-options my-3.5 space-y-3">
+            <div className="run-deck solo-inset flex items-center gap-3 p-3">
               <button type="button" onClick={() => cycleDeck(-1)} className="solo-btn solo-btn-red h-16 px-2.5 text-lg">◀</button>
               <div className="relative shrink-0">
                 <div className="h-[95px] w-[71px] rounded-[5px] shadow-[3px_6px_10px_rgba(0,0,0,0.7)]" style={enhancerSliceStyle(deckUnlocked ? DECK_BACK_POS[curDeck.key] ?? DECK_BACK_POS.red! : DECK_BACK_POS.locked!)} />
@@ -163,7 +164,7 @@ export function RunSetupModal({
             </div>
 
             {deckUnlocked && (
-              <div className="solo-inset space-y-2 p-3">
+              <div className="run-stakes solo-inset space-y-2 p-3">
                 <div className="flex items-center justify-center gap-2">
                   {catalog.stakes.map((st, sIdx) => {
                     const open = stakeUnlocked(sIdx);
@@ -191,7 +192,7 @@ export function RunSetupModal({
               </div>
             )}
 
-            <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+            <div className="run-flags flex flex-wrap items-center justify-between gap-2 text-sm">
               <label className="flex items-center gap-2 cursor-pointer">
                 <input type="checkbox" checked={seeded} onChange={(e) => setSeeded(e.target.checked)} className="h-4 w-4 accent-[#009dff]" />
                 <span>Seeded Run</span>
@@ -230,7 +231,7 @@ export function RunSetupModal({
           </div>
         )}
 
-        <div className="mt-4 flex items-center justify-center gap-3">
+        <div className="run-actions mt-4 flex items-center justify-center gap-3">
           <button type="button" disabled={busy || (runTab === "continue" && !hasSavedRun) || (runTab === "new" && (!deckUnlocked || (seeded && (!seedCode || seedTooLong)))) || (runTab === "challenges" && !challengesUnlocked)}
             onClick={startSelectedRun} className="solo-btn solo-btn-blue flex-1 py-2.5 text-xl">
             {busy ? "..." : "PLAY"}

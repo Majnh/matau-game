@@ -4,7 +4,7 @@ import { useSoloStore } from "./soloStore";
 
 export function useSoloAccessCheck(session: SoloSession | null, adminPage: boolean) {
   useEffect(() => {
-    if (!session || (adminPage && session.role === "ADMIN")) return;
+    if (!session) return;
     const token = session.token;
     const controller = new AbortController();
     let checking = false;

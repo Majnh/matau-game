@@ -40,7 +40,7 @@ export function SoloGate({
     setStatusMsg(null);
     try {
       const sess = await soloLogin(username, password);
-      if (adminOnly && sess.role !== "ADMIN") {
+      if (adminOnly && sess.role === "PLAYER") {
         setStatusMsg({
           ok: false,
           text: vi ? "Khu vực này chỉ dành cho Admin!" : "Restricted to the administrator!",

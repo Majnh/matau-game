@@ -1,3 +1,4 @@
+import "./run-dialogs.css";
 import { useEffect, useState } from "react";
 import type { SoloCatalog, SoloCommand, SoloRunView } from "../../contracts/solo";
 import { balatroSfx } from "../audio/balatroSfx";
@@ -79,7 +80,7 @@ export function EndRunOverlay({
     <div
       role="dialog"
       aria-modal="true"
-      className={`fixed inset-0 z-65 flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 p-3 sm:p-4 backdrop-blur-[2px] ${
+      className={`run-dialog fixed inset-0 z-65 flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 p-3 sm:p-4 backdrop-blur-[2px] ${
         isWin ? "bg-[#0d241c]/78" : "bg-[#7a1614]/65"
       }`}
     >
@@ -90,13 +91,13 @@ export function EndRunOverlay({
         </div>
       </div>
 
-      <div className="solo-panel max-h-[95dvh] overflow-y-auto w-full max-w-md p-3.5 sm:p-5 text-white">
+      <div className="solo-panel run-result max-h-[95dvh] overflow-y-auto w-full max-w-md p-3.5 sm:p-5 text-white">
         <h2 className={`text-center text-4xl font-black tracking-wider ${isWin ? "text-[#f3b958]" : "text-[#FE5F55]"}`}>
           {isWin ? "YOU WIN!" : "GAME OVER"}
         </h2>
 
-        <div className="mt-3 grid grid-cols-[1fr_132px] gap-2 text-sm">
-          <div className="space-y-1.5">
+        <div className="run-stats mt-3 grid grid-cols-[1fr_132px] gap-2 text-sm">
+          <div className="run-totals space-y-1.5">
             <StatRow label={vi ? "Tay bài cao nhất" : "Best Hand"} value={formatBalatroScore(run.runStats.bestHandScore)} chipKey={run.stakeKey} accent="#FE5F55" />
             <StatRow label={vi ? "Chơi nhiều nhất" : "Most Played"} value={run.runStats.mostPlayedHand} accent="#ffffff" />
             <StatRow label={vi ? "Lá đã đánh" : "Cards Played"} value={String(run.runStats.cardsPlayed)} accent="#009dff" />
@@ -106,7 +107,7 @@ export function EndRunOverlay({
             <StatRow label={vi ? "Khám phá mới" : "New Discoveries"} value={String(run.runStats.newDiscoveries)} accent="#caa0ef" />
           </div>
 
-          <div className="flex flex-col justify-between gap-1.5">
+          <div className="run-progress flex flex-col justify-between gap-1.5">
             <div className="solo-inset p-2 text-center">
               <div className="text-xs text-slate-300">Ante</div>
               <div className="text-xl font-bold text-[#ff9a00]">{run.ante}</div>
@@ -126,7 +127,7 @@ export function EndRunOverlay({
         </div>
 
         {run.seed && (
-          <div className="solo-inset mt-2.5 px-3 py-1.5 text-xs">
+          <div className="run-seed solo-inset mt-2.5 px-3 py-1.5 text-xs">
             <div className="flex items-center justify-between gap-2">
               <span className="min-w-0 text-slate-300">Seed <strong className="break-all select-all text-white">{run.seed}</strong></span>
               <button type="button" onClick={copySeed} className="solo-btn solo-btn-blue shrink-0 px-2.5 py-0.5 text-xs">
@@ -139,7 +140,7 @@ export function EndRunOverlay({
           </div>
         )}
 
-        <div className="mt-3.5 space-y-2">
+        <div className="run-actions mt-3.5 space-y-2">
           {isWin && (
             <button type="button" disabled={busy} onClick={() => { balatroSfx.playButtonThock(); void onDispatch({ type: "continueEndless" }); }} className="solo-btn solo-btn-blue w-full py-2.5 text-lg">
               {vi ? "Chơi Tiếp Endless Mode" : "Endless Mode"}

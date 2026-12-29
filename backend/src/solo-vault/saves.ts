@@ -67,7 +67,7 @@ export async function save(c:Ctx){
     .first<{run:string|null;profile:string;revision:number;otherProfile:string|null;otherRun:string|null}>();
   if(!row)fail(404,"Save missing");
   const prev=loadRun(row.run);
-  const profile=loadProfile(JSON.parse(row.profile),row.run!==null,role==="ADMIN");
+  const profile=loadProfile(JSON.parse(row.profile),row.run!==null,role==="OWNER");
   const hasAlternateSave=row.otherProfile!==null;
   const snapshot=(revision:number,p:SoloProfile,r:Run|null,hasOther=hasAlternateSave)=>{
     const progress=p.progress??{};
@@ -83,7 +83,7 @@ export async function save(c:Ctx){
     if(!prev||prev.phase==="GAME_OVER")fail(409,"No active run");
     return snapshot(row.revision,profile,prev);
   }
-  const admin=role==="ADMIN"&&username===c.var.config.SOLO_ADMIN_USERNAME;
+  const admin=role==="OWNER"&&username===c.var.config.SOLO_ADMIN_USERNAME;
   if(a.type==="startRun"&&!admin&&(a.master||a.ante!==undefined||a.bossKey!==undefined))fail(403,"Admin only");
   const switching=a.type==="profile"&&a.unlockAll!==undefined&&a.unlockAll!==Boolean(profile.unlockAll);
   if(switching&&a.unlockAll===false&&!hasAlternateSave)fail(400,"No progression backup was saved before unlocking");
@@ -92,17 +92,19 @@ export async function save(c:Ctx){
   const firstUnlock=switching&&!swapping;
   const targetProfileData=otherProfileData??row.profile;
   const targetRunData=swapping?row.otherRun:row.run;
-  const targetProfile=swapping?loadProfile(JSON.parse(targetProfileData),targetRunData!==null,role==="ADMIN"):profile;
+  const targetProfile=swapping?loadProfile(JSON.parse(targetProfileData),targetRunData!==null,role==="OWNER"):profile;
   const targetRun=swapping?loadRun(targetRunData):prev;
-  const command=a.type==="profile"&&!firstUnlock?{...a,unlockAll:undefined}:a;
+  // Language follows the account across slots. Progress and runs remain slot-specific.
+  const language=a.type==="profile" ? a.language ?? (swapping ? profile.language : undefined) : undefined;
+  const command=a.type==="profile"&&!firstUnlock?{...a,language,unlockAll:undefined}:a;
   const next=transition(targetRun,targetProfile,command,admin);
   let profileData=JSON.stringify(next.profile);
   const data=a.type==="profile"?targetRunData:JSON.stringify(next.run);
   if(a.type==="profile"&&!firstUnlock){
-    // A switch restores the original JSON verbatim. A settings command edits only its own fields.
+    // Preserve legacy fields and the exact save when no setting changes.
     const patch:Partial<SoloProfile>={};
     if(a.prefs)patch.prefs=next.profile.prefs;
-    if(a.language)patch.language=a.language;
+    if(language && (a.language || language!==targetProfile.language))patch.language=language;
     if(a.tutorialSkipped!==undefined)patch.tutorialSkipped=a.tutorialSkipped;
     profileData=Object.keys(patch).length?JSON.stringify({...JSON.parse(targetProfileData),...patch}):targetProfileData;
   }

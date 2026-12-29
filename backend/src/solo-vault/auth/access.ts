@@ -117,17 +117,36 @@ export async function emailDecision(c:Ctx){
 }
 export async function dashboard(c:Ctx){
   const db=c.env.DB;
-  const [requests,users]=await db.batch([
+  const [requests,users,staff]=await db.batch([
     db.prepare("SELECT id,username,email,note,expires_at FROM solo_access_requests WHERE status='PENDING' AND expires_at>? ORDER BY created_at").bind(Date.now()),
-    db.prepare("SELECT id,username,email,status FROM solo_users WHERE role='PLAYER' ORDER BY created_at DESC")
+    db.prepare("SELECT id,username,email,status,role FROM solo_users WHERE role='PLAYER' ORDER BY created_at DESC"),
+    db.prepare("SELECT id,username,CASE WHEN is_owner=1 THEN 'OWNER' ELSE role END AS role FROM solo_users WHERE role='ADMIN' ORDER BY is_owner DESC,username")
   ]);
-  return c.json({requests:requests!.results,users:users!.results});
+  return c.json({viewerRole:c.var.user.role,staff:staff!.results,requests:requests!.results,users:users!.results});
 }
 export async function manage(c:Ctx){
   const e=c.var.config;
-  const cmd=z.union([identity.extend({action:z.literal("create")}),z.object({
-    id:z.string().uuid(),action:z.enum(["approve","reject","ban","unban","reset","delete"])
+  const cmd=z.union([identity.extend({action:z.literal("create"),role:z.enum(["PLAYER","ADMIN"]).default("PLAYER")}).strict(),z.object({
+    id:z.string().uuid(),action:z.enum(["approve","reject","ban","unban","reset","delete","promote","demote"])
   })]).parse(c.var.input);
+  const privileged=cmd.action==="promote"||cmd.action==="demote"||cmd.action==="delete"||
+    (cmd.action==="create"&&cmd.role==="ADMIN");
+  if(privileged&&c.var.user.role!=="OWNER")fail(403,"Owner only");
+  if(cmd.action==="demote"){
+    const result=await e.DB.prepare("UPDATE solo_users SET role='PLAYER',version=version+1 WHERE id=? AND role='ADMIN' AND is_owner=0")
+      .bind(cmd.id).run();
+    if(!result.meta.changes)fail(404,"Admin missing");
+    return c.json({ok:true});
+  }
+  if(cmd.action==="promote"){
+    // A previous player password may have been issued by a different administrator.
+    const password=random();
+    const account=await e.DB.prepare(`UPDATE solo_users SET role='ADMIN',password_hash=?,version=version+1
+      WHERE id=? AND role='PLAYER' AND status='ACTIVE' RETURNING username,email`)
+      .bind(await hash(password),cmd.id).first<Account>();
+    if(!account)fail(404,"Active player missing");
+    return c.json(await credentials(e,account,password));
+  }
   if(cmd.action==="approve"||cmd.action==="reject")return c.json(await decide(e,cmd.id,cmd.action));
   if(cmd.action==="delete"){
     const result=await e.DB.prepare("DELETE FROM solo_users WHERE id=? AND role='PLAYER'").bind(cmd.id).run();
@@ -142,8 +161,8 @@ export async function manage(c:Ctx){
   }
   const password=random(),digest=await hash(password);
   const stmt=cmd.action==="create"?
-    e.DB.prepare("INSERT OR IGNORE INTO solo_users(id,username,email,password_hash,created_at) VALUES(?,?,?,?,?) RETURNING username,email")
-      .bind(crypto.randomUUID(),cmd.username,cmd.email,digest,Date.now()):
+    e.DB.prepare("INSERT OR IGNORE INTO solo_users(id,username,email,password_hash,role,created_at) VALUES(?,?,?,?,?,?) RETURNING username,email")
+      .bind(crypto.randomUUID(),cmd.username,cmd.email,digest,cmd.role,Date.now()):
     e.DB.prepare("UPDATE solo_users SET password_hash=?,version=version+1 WHERE id=? AND role='PLAYER' RETURNING username,email")
       .bind(digest,cmd.id);
   const u=await stmt.first<Account>();

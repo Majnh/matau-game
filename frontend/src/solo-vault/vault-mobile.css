@@ -6,48 +6,6 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-@media (pointer: coarse), (hover: none) {
-  .solo-card-debuff-desktop { display: none; }
-
-  .solo-card-debuff-touch {
-    display: block;
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    box-shadow: inset 0 0 0 2px #fe5f55;
-  }
-
-  .solo-card-debuff-mark {
-    position: absolute;
-    bottom: 3px;
-    left: 3px;
-    width: clamp(12px, 23%, 18px);
-    aspect-ratio: 1;
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    color: #fff;
-    background: #a82424;
-    font: 800 12px / 1 system-ui, sans-serif;
-  }
-
-  .solo-card-debuff-caption {
-    position: absolute;
-    top: 3px;
-    left: 3px;
-    padding: 1px 3px 2px;
-    border-radius: 3px;
-    color: #fff;
-    background: #20242a;
-    font: 800 13px / 1 system-ui, sans-serif;
-    letter-spacing: 0;
-  }
-}
-
-@media (orientation: portrait) and (max-width: 640px) and (pointer: coarse) {
-  .solo-hand-fan .solo-card-debuff-mark { inset: 3px 3px auto auto; }
-}
-
 @media (orientation: landscape) and (max-height: 540px) {
   html.solo-table-locked,
   html.solo-table-locked body {
@@ -214,22 +172,17 @@
   .solo-cashout { display: flex; flex-direction: column; padding: 8px 12px !important; max-height: 100%; }
   .solo-cashout-scroll { min-height: 0; overflow-y: auto; }
 
-  /* Main Menu Landscape fit — single symmetric bottom dock row */
+  /* Main menu landscape */
   .solo-menu-shell {
     height: 100dvh; min-height: 100dvh !important;
     padding: 8px max(12px, min(env(safe-area-inset-right, 0px), 20px)) 10px max(12px, min(env(safe-area-inset-left, 0px), 20px)) !important;
   }
   .solo-menu-shell img { max-height: 35dvh; width: auto !important; }
-  .solo-menu-shell nav { flex-wrap: nowrap !important; align-items: stretch !important; gap: 8px !important; }
-  .solo-menu-shell nav > .solo-panel { padding: 6px 10px !important; gap: 6px !important; flex-wrap: nowrap !important; }
-  .solo-menu-shell nav button, .solo-menu-shell nav a { padding: 6px 11px !important; font-size: 13px !important; min-width: 0 !important; white-space: nowrap; }
-
   /* Compact Portal Tooltip on Mobile Landscape */
   .solo-tooltip-wrap { max-width: 196px !important; min-width: 132px !important; }
   .solo-tooltip-box { padding: 3px 4px 4px !important; }
   .solo-tooltip-title { font-size: 12px !important; padding-bottom: 2px !important; }
   .solo-tooltip-desc { font-size: 11px !important; padding: 3px 6px !important; line-height: 1.2 !important; }
-  .solo-endrun-jimbo { display: none !important; }
 }
 
 @keyframes soloRotatePhone { 0%, 15% { transform: rotate(0deg); } 45%, 70% { transform: rotate(-90deg); } 90%, 100% { transform: rotate(0deg); } }
@@ -239,3 +192,32 @@
 .solo-card-snap { transition: transform 60ms cubic-bezier(0.22, 1.38, 0.36, 1); }
 .solo-card-selected { animation: none !important; }
 @media (pointer: coarse) { .solo-hand-fan .solo-idle-float { animation: none !important; } }
+
+/* Reserve space for all three menu groups in both locales. */
+.solo-menu-dock {
+  display: grid;
+  grid-template-columns: auto auto auto;
+  justify-content: space-between;
+}
+.solo-menu-dock > :first-child { justify-self: start; }
+.solo-menu-dock > :last-child { white-space: nowrap; }
+@media (min-width: 1080px) {
+  .solo-menu-actions > .solo-btn { padding-inline: 12px; }
+}
+@media (max-width: 1079px) {
+  .solo-menu-dock { grid-template-columns: 1fr auto; align-items: center; }
+  .solo-menu-actions { grid-area: 1 / 1 / 2 / -1; justify-self: center; }
+  .solo-menu-dock > .solo-panel { padding: 6px 9px; gap: 6px; }
+  .solo-menu-dock > .solo-panel > .solo-btn { padding: 7px 10px; font-size: 14px; min-width: 0; }
+}
+@media (max-width: 580px) {
+  .solo-menu-actions { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+  .solo-menu-dock > .solo-panel > .solo-btn { padding-inline: 4px; font-size: 12px; }
+}
+
+@media (min-width: 900px) and (max-width: 1079px) {
+  .solo-menu-dock { grid-template-columns: auto auto auto; align-items: end; gap: 6px; }
+  .solo-menu-actions { grid-area: auto; }
+  .solo-menu-dock > .solo-panel > .solo-btn { padding-inline: 7px; font-size: 13px; }
+  .solo-menu-dock [title] { max-width: 80px; }
+}

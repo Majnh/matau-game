@@ -4,7 +4,7 @@ import type { SoloLocale } from "../i18n/solo-i18n";
 import { useSoloStore } from "../store/soloStore";
 import { CardActionTabs, CardTooltip, type AttachedTabAction } from "./CardTooltip";
 import { CardDebuff } from "./CardDebuff";
-import { CARD_RANK_LABELS, CARD_SUIT_SYMBOLS, PlayingCardFace } from "./PlayingCardFace";
+import { PlayingCardFace } from "./PlayingCardFace";
 import { DECK_BACK_POS, EDITION_COL, editionSliceStyle, ENHANCEMENT_POS, enhancerSliceStyle, SEAL_POS } from "./sprites";
 import { useHoverTilt } from "./useHoverTilt";
 
@@ -210,9 +210,7 @@ export function BalatroPlayingCard({
         {card.debuffed && (
           <CardDebuff
             label={`${title} · ${lang === "vi" ? "Bị vô hiệu hóa" : "Debuffed"}`}
-            caption={!card.faceDown && !isStone
-              ? `${CARD_RANK_LABELS[card.rank] ?? card.rank}${CARD_SUIT_SYMBOLS[card.suit]}`
-              : undefined}
+            keepCorners={!card.faceDown && !isStone}
           />
         )}
       </div>

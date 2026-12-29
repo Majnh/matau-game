@@ -4,8 +4,10 @@
  * Run `npm run sync` from the repository root after modifying contracts.
  */
 
-export type SoloUser={id:string;username:string;email:string;status:"ACTIVE"|"BANNED"};
-export type AdminQueue={users:SoloUser[];requests:{id:string;username:string;email:string;note:string;expires_at:number}[]};
+export type SoloRole="OWNER"|"ADMIN"|"PLAYER";
+export type SoloUser={role:"PLAYER";id:string;username:string;email:string;status:"ACTIVE"|"BANNED"};
+export type SoloStaff={id:string;username:string;role:"OWNER"|"ADMIN"};
+export type AdminQueue={staff:SoloStaff[];viewerRole:"OWNER"|"ADMIN";users:SoloUser[];requests:{id:string;username:string;email:string;note:string;expires_at:number}[]};
 export type SoloPrefs={gameSpeed:1|2|4;volume:number;musicVolume?:number;crtEnabled:boolean;highContrastCards:boolean};
 export type SoloProfile={
   prefs?:SoloPrefs;unlockAll?:boolean;

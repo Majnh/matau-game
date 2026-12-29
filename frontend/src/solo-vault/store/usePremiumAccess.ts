@@ -36,11 +36,16 @@ export function usePremiumAccess() {
       if (checking) return;
       checking = true;
       try {
-        await soloCheckSession(token, controller.signal);
-        if (!controller.signal.aborted) {
-          verify(token);
-          fail(false);
+        const { role } = await soloCheckSession(token, controller.signal);
+        const current = useSoloStore.getState();
+        if (controller.signal.aborted || current.session?.token !== token) return;
+        // Existing sessions issued before the owner migration still cache ADMIN.
+        if (role && role !== current.session.role) {
+          current.setSession({ ...current.session, role });
+          return;
         }
+        verify(token);
+        fail(false);
       } catch (error) {
         if (controller.signal.aborted || useSoloStore.getState().session?.token !== token) return;
         if (error instanceof SoloApiError && [401, 403].includes(error.status)) signOut();

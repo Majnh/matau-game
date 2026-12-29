@@ -78,7 +78,7 @@ export default function SoloVaultApp() {
   };
 
   const lang: SoloLocale = snapshot?.profile.language ?? locale;
-  const isAdmin = Boolean(session && session.role === "ADMIN");
+  const isAdmin = Boolean(session && session.role === "OWNER");
   const handleChangeLang = (nextLang: SoloLocale) => {
     setLocale(nextLang);
     if (session && snapshot && snapshot.profile.language !== nextLang) void dispatchCommand({ type: "profile", language: nextLang });

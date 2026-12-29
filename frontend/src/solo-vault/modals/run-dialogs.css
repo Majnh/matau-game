@@ -1,0 +1,89 @@
+/* Keep the controls reachable when the keyboard or browser chrome reduces the viewport. */
+@media (max-height: 620px), (max-width: 640px) {
+  .run-dialog {
+    padding: 6px max(8px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  }
+  .run-dialog .solo-endrun-jimbo { display: none; }
+  .run-dialog .solo-panel {
+    max-height: 100%;
+    padding: 10px;
+    overscroll-behavior: contain;
+  }
+  .run-tabs {
+    gap: 5px;
+    flex-wrap: nowrap;
+    padding-bottom: 9px;
+  }
+  .run-tabs button {
+    padding: 5px clamp(3px, 1.5vw, 14px);
+    font-size: clamp(11px, 3.2vw, 15px);
+    min-height: 36px;
+  }
+  .run-options {
+    margin: 6px 0 0;
+    display: grid;
+    gap: 6px;
+  }
+  .run-options > *, .run-actions > *, .run-totals > * { margin: 0; }
+  .run-options > .solo-inset { padding: 7px; gap: 6px; min-width: 0; }
+  .run-options select { min-width: 0; }
+  .run-deck > .relative > :first-child { width: 48px; height: 64px; }
+  .run-options .solo-btn { min-width: 34px; min-height: 36px; padding: 2px; }
+  .run-stakes > :first-child { gap: 3px; }
+  .run-stakes button[title] { width: min(10%, 32px); height: auto; aspect-ratio: 1; }
+  .run-flags label { min-height: 32px; font-size: 12px; }
+  .run-flags input[type=checkbox] { width: 18px; height: 18px; }
+  .run-flags input[aria-label] { min-width: 100px; font-size: 16px; }
+  .run-actions {
+    position: sticky;
+    bottom: -10px;
+    background: #2b3538;
+    padding: 6px 0 7px;
+    margin: 0 0 -6px;
+    display: flex;
+    gap: 8px;
+  }
+  .run-actions button { font-size: 15px; line-height: 1.1; padding-block: 5px; min-height: 40px; }
+  .run-result .run-actions button { flex: 1; }
+  .run-result h2 { font-size: 26px; line-height: 1.1; }
+  .run-stats { margin-top: 6px; grid-template-columns: 1fr; gap: 5px; }
+  .run-totals { display: grid; gap: 3px; }
+  .run-totals > div { font-size: 13px; padding: 3px 7px; gap: 4px; }
+  .run-progress { display: grid; grid-template-columns: 1fr 1fr 2fr; gap: 4px; }
+  .run-progress > div { padding: 3px; }
+  .run-progress .rounded-full { display: none; }
+  .run-seed { margin-top: 5px; padding: 4px 7px; }
+  .run-seed button { min-height: 32px; }
+}
+@media (orientation: landscape) and (max-height: 620px) {
+  .run-dialog .solo-panel { max-width: 740px; padding: 7px 10px; }
+  .run-options { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+  .run-options > :not(.run-deck, .run-stakes) { grid-column: 1 / -1; }
+  .run-options:not(:has(.run-stakes)) .run-deck { grid-column: 1 / -1; }
+  .run-stakes { display: flex; flex-direction: column; justify-content: center; }
+  .run-deck .text-lg { font-size: 15px; line-height: 1.2; }
+  .run-dialog .run-result {
+    max-width: 660px;
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 5px 8px;
+  }
+  .run-result h2, .run-result .run-actions { grid-column: 1 / -1; }
+  .run-stats { display: contents; }
+  .run-totals { grid-row: span 2; }
+  .run-totals > div { padding-block: clamp(1px, 2dvh - 5.5px, 5px); line-height: 1.3; }
+  .run-progress { grid-template-columns: 1fr 1fr; }
+  .run-progress > :last-child { grid-column: span 2; }
+  .run-seed { margin: 0; display: grid; align-content: center; }
+  .run-actions { bottom: -7px; }
+}
+
+@media (orientation: landscape) and (min-height: 370px) and (max-height: 620px) and (min-width: 720px) {
+  .run-options { gap: 10px; margin-top: 10px; }
+  .run-options > .solo-inset { padding: 10px; }
+  .run-deck > .relative > :first-child { width: 60px; height: 80px; }
+  .run-options .solo-btn { min-width: 40px; min-height: 40px; }
+  .run-dialog .run-options .solo-tooltip-desc { font-size: 13px !important; }
+  .run-actions button { min-height: 44px; font-size: 16px; }
+  .run-tabs button { min-height: 40px; }
+}

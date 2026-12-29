@@ -1,3 +1,4 @@
+import type { SoloRole } from "../../contracts/solo";
 import { timingSafeEqual } from "node:crypto";
 import { HTTPException } from "hono/http-exception";
 import type { Context } from "hono";
@@ -11,7 +12,7 @@ export interface Secrets {
 }
 declare global { interface Env extends Partial<Secrets> {} }
 export type Config=Pick<Env,"DB"|"ENVIRONMENT">&Secrets;
-export type User={id:string;username:string;email:string;version:number;role:"ADMIN"|"PLAYER";status:"ACTIVE"|"BANNED"};
+export type User={id:string;username:string;email:string;version:number;role:SoloRole;status:"ACTIVE"|"BANNED"};
 export type Scope={Bindings:Env;Variables:{config:Config;user:User;input:unknown}};
 export type Ctx=Context<Scope>;
 export function fail(status:400|401|403|404|409|412|429|503,message:string):never {
@@ -52,8 +53,8 @@ export async function hash(password:string,salt=random()){
   return salt+"."+encode(out);
 }
 export async function bootstrap(e:Config){
-  const admin=await e.DB.prepare("SELECT username,email FROM solo_users WHERE role='ADMIN'").first<User>();
-  if(!admin)await e.DB.prepare("INSERT OR IGNORE INTO solo_users(id,username,email,password_hash,role,created_at) VALUES(?,?,?,?,'ADMIN',?)")
+  const admin=await e.DB.prepare("SELECT username,email FROM solo_users WHERE is_owner=1").first<User>();
+  if(!admin)await e.DB.prepare("INSERT OR IGNORE INTO solo_users(id,username,email,password_hash,role,is_owner,created_at) VALUES(?,?,?,?,'ADMIN',1,?)")
     .bind(crypto.randomUUID(),e.SOLO_ADMIN_USERNAME,e.SOLO_ADMIN_EMAIL,await hash(e.SOLO_ADMIN_PASSWORD),Date.now()).run();
   else if(admin.username!==e.SOLO_ADMIN_USERNAME||admin.email!==e.SOLO_ADMIN_EMAIL)fail(503,"Admin mismatch");
 }
@@ -73,7 +74,7 @@ export async function login(c:Ctx){
   const e=c.var.config;
   const input=z.object({username:z.union([name,identity.shape.email]),password:z.string().min(1).max(256)}).parse(c.var.input);
   const slot=await reserve(c,"login",5);
-  const u=await e.DB.prepare("SELECT * FROM solo_users WHERE username=? OR email=?").bind(input.username,input.username).first<User&{password_hash:string}>();
+  const u=await e.DB.prepare("SELECT id,username,email,password_hash,version,status,CASE WHEN is_owner=1 THEN 'OWNER' ELSE role END AS role FROM solo_users WHERE username=? OR email=?").bind(input.username,input.username).first<User&{password_hash:string}>();
   if(u?.role==="PLAYER" && u.status==="ACTIVE" && input.username===u.email){
     const tokenHash="login:"+await mac(e,"email-login/"+input.password.trim());
     const used=await e.DB.prepare(`DELETE FROM solo_password_resets
@@ -133,7 +134,7 @@ async function readSession(e:Config,token:string){
 export async function session(c:Ctx){
   const e=c.var.config,token=c.req.header("Authorization")?.match(/^Bearer ([\w.-]{1,512})$/)?.[1]||"";
   const {id,version}=await readSession(e,token);
-  const user=await e.DB.prepare("SELECT id,username,email,role,status,version FROM solo_users WHERE id=?")
+  const user=await e.DB.prepare("SELECT id,username,email,CASE WHEN is_owner=1 THEN 'OWNER' ELSE role END AS role,status,version FROM solo_users WHERE id=?")
     .bind(id).first<User>();
   if(!user)fail(403,"Balatro account deleted");
   if(user.status==="BANNED")fail(403,"Balatro account locked");

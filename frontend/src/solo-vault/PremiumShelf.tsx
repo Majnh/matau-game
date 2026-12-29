@@ -21,7 +21,7 @@ export function PremiumShelf({ access, games = premiumGames, lobby }: {
           <div className="flex flex-wrap items-center gap-3 text-sm text-amber-100">
             {lobby && <a className="arc-vip-admin" href="/solo">{vi ? "Vào sảnh cao cấp" : "Premium lobby"}</a>}
             <strong className="break-all">{member.username}</strong>
-            {member.role === "ADMIN" && <a href="/admin" className="arc-vip-admin">{vi ? "Quản trị" : "Admin"}</a>}
+            {member.role !== "PLAYER" && <a href="/admin" className="arc-vip-admin">{vi ? "Quản trị" : "Admin"}</a>}
             <button onClick={signOut} className="cursor-pointer underline">{vi ? "Đăng xuất" : "Sign out"}</button>
           </div>
         ) : <span className="text-sm text-amber-100">{vi ? "Một tài khoản cho mọi game cao cấp" : "One account for all premium games"}</span>}
