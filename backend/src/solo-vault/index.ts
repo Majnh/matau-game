@@ -3,7 +3,7 @@ import {HTTPException} from "hono/http-exception";
 import {bodyLimit} from "hono/body-limit";
 import {ZodError} from "zod";
 import {bootstrap,changePassword,config,fail,login,session,type Scope} from "./auth/security";
-import {dashboard,emailDecision,manage,requestAccess} from "./auth/access";
+import {dashboard,emailDecision,emailPassword,manage,requestAccess} from "./auth/access";
 import {forgotPassword,resetPassword} from "./auth/reset";
 import {catalog} from "./engine/state";
 import {save} from "./saves";
@@ -24,10 +24,11 @@ solo.use("*",bodyLimit({maxSize:8192}),async(c,next)=>{
     if(!c.req.header("content-type")?.startsWith("application/json"))fail(400,"JSON required");
     c.set("input",await c.req.json());
   }
-  if(c.req.path.endsWith("/login")||c.req.path.endsWith("/request-access"))await bootstrap(e);
+  if(c.req.path.endsWith("/email-password")||c.req.path.endsWith("/login")||c.req.path.endsWith("/request-access"))await bootstrap(e);
   await next();
 });
 solo.post("/login",login);
+solo.post("/email-password",emailPassword);
 solo.post("/request-access",requestAccess);
 solo.post("/forgot-password",forgotPassword);
 solo.post("/reset-password",resetPassword);

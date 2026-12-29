@@ -96,8 +96,8 @@ export function SoloMenu({
           >
             {vi ? "CÀI ĐẶT" : "OPTIONS"}
           </button>
-          <a href="/" className="solo-btn solo-btn-red px-4 py-2.5 text-base no-underline">
-            QUIT
+          <a href="/solo" className="solo-btn solo-btn-red px-4 py-2.5 text-base no-underline">
+            {vi ? "THƯ VIỆN" : "LIBRARY"}
           </a>
           <button
             type="button"

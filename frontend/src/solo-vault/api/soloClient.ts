@@ -184,3 +184,7 @@ export async function soloManageAdmin(
     body: payload,
   });
 }
+
+export function soloEmailPassword(email: string) {
+  return requestJson<{ ok: boolean }>("email-password", { body: { email } });
+}

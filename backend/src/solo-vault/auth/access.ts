@@ -15,15 +15,18 @@ export async function send(e:Config,to:string,subject:string,html:string){
   }catch{return false;}
 }
 export async function requestAccess(c:Ctx){
-  const e=c.var.config;
   const {username,email,note}=identity.extend({note:z.string().trim().max(500).default("")}).parse(c.var.input);
+  return queueAccess(c,username,email,note);
+}
+async function queueAccess(c:Ctx,username:string,email:string,note:string){
+  const e=c.var.config;
   await reserve(c,"request",3);
   const id=crypto.randomUUID(),nonce=random(),now=Date.now(),expires=now+172800000;
   const result=await e.DB.batch([
     e.DB.prepare("UPDATE solo_access_requests SET status='REJECTED',decision_token_hash=NULL WHERE status='PENDING' AND expires_at<=?").bind(now),
     e.DB.prepare(`INSERT OR IGNORE INTO solo_access_requests(id,username,email,note,decision_token_hash,expires_at,created_at)
-      SELECT ?,?,?,?,?,?,? WHERE NOT EXISTS(SELECT 1 FROM solo_users WHERE username=? OR email=?)`)
-      .bind(id,username,email,note,await mac(e,"nonce/"+nonce),expires,now,username,email)
+      SELECT ?,?,?,?,?,?,? WHERE NOT EXISTS(SELECT 1 FROM solo_users WHERE username=? OR email=?) AND NOT EXISTS(SELECT 1 FROM solo_access_requests WHERE email=? AND status='PENDING')`)
+      .bind(id,username,email,note,await mac(e,"nonce/"+nonce),expires,now,username,email,email)
   ]);
   if(result[1]?.meta.changes){
     const link=async(action:string)=>{
@@ -34,7 +37,7 @@ export async function requestAccess(c:Ctx){
     const yes=await link("approve"),no=await link("reject");
     if(!e.RESEND_API_KEY&&e.ENVIRONMENT==="development")
       console.info("[MATAU][ROOM:system][GAME:solo] local",yes,no);
-    else if(!await send(e,e.SOLO_APPROVER_EMAIL,"Balatro · "+username,
+    else if(!await send(e,e.SOLO_APPROVER_EMAIL,"MaTau Premium · "+username,
       '<h2>'+username+' · '+esc(email)+'</h2><p>'+esc(note)+'</p><p>48h</p>'+
       '<p><a style="background:#136846;color:white;padding:12px" href="'+esc(yes)+'">✅ ĐỒNG Ý & CẤP MẬT KHẨU / Approve</a></p><br>'+
       '<p><a style="background:#982443;color:white;padding:12px" href="'+esc(no)+'">❌ TỪ CHỐI / Reject</a></p>'))
@@ -42,12 +45,43 @@ export async function requestAccess(c:Ctx){
   }
   return c.json({status:"PENDING"},202);
 }
+export async function emailPassword(c:Ctx){
+  const e=c.var.config;
+  const {email}=identity.pick({email:true}).strict().parse(c.var.input);
+  if(!e.RESEND_API_KEY||!e.SOLO_MAIL_FROM)fail(503,"Email unavailable");
+  await reserve(c,"email-login",5);
+  const code=random().slice(0,10);
+  // Keep login credentials separate from reset codes in the existing expiring-token table.
+  const tokenHash="login:"+await mac(e,"email-login/"+code);
+  const now=Date.now();
+  const [,created]=await e.DB.batch([
+    e.DB.prepare("DELETE FROM solo_password_resets WHERE expires_at<=?").bind(now),
+    e.DB.prepare(`INSERT INTO solo_password_resets(token_hash,user_id,user_version,created_at,expires_at)
+      SELECT ?,u.id,u.version,?,? FROM solo_users u WHERE u.email=? AND u.role='PLAYER' AND u.status='ACTIVE'
+      AND NOT EXISTS(SELECT 1 FROM solo_password_resets r WHERE r.user_id=u.id AND r.user_version=u.version
+        AND r.token_hash LIKE 'login:%' AND r.created_at>?)`)
+      .bind(tokenHash,now,now+15*60000,email,now-60000)
+  ]);
+  if(created?.meta.changes){
+    c.executionCtx.waitUntil(send(e,email,"MaTau Premium · Sign in",
+      "<h2>MaTau Premium</h2><p>Mật khẩu dùng một lần / One-time password</p><code>"+code+"</code>"+
+      "<p>Có hiệu lực 15 phút. Không chia sẻ mật khẩu. / Valid for 15 minutes. Never share this password.</p>")
+      .then(async sent=>{
+        if(!sent)await e.DB.prepare("DELETE FROM solo_password_resets WHERE token_hash=?").bind(tokenHash).run();
+      }));
+  }else if(!await e.DB.prepare("SELECT 1 FROM solo_users WHERE email=?").bind(email).first()){
+    const username="player_"+crypto.randomUUID().slice(0,8);
+    await queueAccess(c,username,email,"");
+  }
+  return c.json({ok:true},202);
+}
+
 type Account={username:string;email:string};
 async function credentials(e:Config,u:Account,password:string){
-  const mailed=await send(e,u.email,"MaTau · Balatro",
-    "<h2>Balatro</h2><p>Tên đăng nhập / Username: "+u.username+
+  const mailed=await send(e,u.email,"MaTau Premium",
+    "<h2>MaTau Premium</h2><p>Email: "+esc(u.email)+
     "</p><p>Mật khẩu tạm / Temporary password</p><code>"+password+"</code>"+
-    "<p>Sau khi đăng nhập, vào Cài đặt → Đổi mật khẩu. / After signing in, go to Settings → Change password.</p>");
+    "<p>Đăng nhập bằng email và mật khẩu trên. / Sign in with your email and the password above.</p>");
   return {username:u.username,password,mailed};
 }
 async function decide(e:Config,id:string,action:"approve"|"reject",nonce?:string){
@@ -79,7 +113,7 @@ export async function emailDecision(c:Ctx){
       "Đã duyệt. Đặt lại mật khẩu trong trang Admin để cấp cho người chơi. / Approved. Reset the password in Admin to share it with the player.")+"</p>";
   return c.html('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">'+
     '<style>body{margin:12vh auto;text-align:center;background:#10162b;color:white;font:18px system-ui}code{color:#ffda75}</style>'+
-    '<h1>Balatro</h1>'+msg);
+    '<h1>MaTau Premium</h1>'+msg);
 }
 export async function dashboard(c:Ctx){
   const db=c.env.DB;

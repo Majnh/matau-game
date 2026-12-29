@@ -186,3 +186,5 @@
   .arc-vip-actions{grid-column:1/-1;flex-direction:row;min-width:0}
   .arc-vip-play{flex:1;font-size:13px;padding:10px 12px}
 }
+.arc-vip-card + .arc-vip-card{margin-top:14px}
+.arc-vip-play:active{transform:translateY(4px);box-shadow:none}

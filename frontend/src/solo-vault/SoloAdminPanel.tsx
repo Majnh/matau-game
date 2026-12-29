@@ -50,7 +50,7 @@ export function SoloAdminPanel({ session, lang, onSignOut }: SoloAdminPanelProps
               {vi ? "Về Sảnh Chính" : "Main Hub"}
             </a>
             <a href="/solo" className="solo-btn solo-btn-blue px-4 py-2 text-sm no-underline">
-              {vi ? "Về Balatro" : "Go to Balatro"}
+              {vi ? "Về thư viện" : "Go to library"}
             </a>
           </div>
         </div>
@@ -129,12 +129,12 @@ export function SoloAdminPanel({ session, lang, onSignOut }: SoloAdminPanelProps
               ADMIN · {session.username}
             </span>
             <h1 className="mt-1 font-display text-2xl font-black text-white">
-              {vi ? "Quản trị Balatro" : "Balatro Admin"}
+              {vi ? "Quản trị game cao cấp" : "Premium Admin"}
             </h1>
             <p className="mt-0.5 text-xs text-slate-300">
               {vi
-                ? "Duyệt yêu cầu và quản lý tài khoản Balatro."
-                : "Review access requests and manage Balatro accounts."}
+                ? "Duyệt yêu cầu và quản lý tài khoản game cao cấp."
+                : "Review access requests and manage premium accounts."}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -145,7 +145,7 @@ export function SoloAdminPanel({ session, lang, onSignOut }: SoloAdminPanelProps
               ⌂ {vi ? "Sảnh Chính" : "Main Hub"}
             </a>
             <a href="/solo" className="solo-btn solo-btn-blue px-4 py-2 text-xs no-underline">
-              ▶ {vi ? "Vào Balatro" : "Play Balatro"}
+              ▶ {vi ? "Thư viện" : "Library"}
             </a>
             <ChangePassword session={session} lang={lang} compact />
             <button type="button" onClick={onSignOut} className="solo-btn solo-btn-red px-3 py-2 text-xs">

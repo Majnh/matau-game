@@ -19,7 +19,7 @@ export async function forgotPassword(c: Ctx) {
     db.prepare("DELETE FROM solo_password_resets WHERE expires_at<=?").bind(now),
     db.prepare(`INSERT INTO solo_password_resets(token_hash,user_id,user_version,created_at,expires_at)
       SELECT ?,u.id,u.version,?,? FROM solo_users u WHERE u.email=? AND u.role='PLAYER' AND u.status='ACTIVE'
-      AND NOT EXISTS(SELECT 1 FROM solo_password_resets r WHERE r.user_id=u.id AND r.user_version=u.version AND r.created_at>?)`)
+      AND NOT EXISTS(SELECT 1 FROM solo_password_resets r WHERE r.user_id=u.id AND r.user_version=u.version AND r.token_hash NOT LIKE 'login:%' AND r.created_at>?)`)
       .bind(tokenHash, now, now + resetLifetime, email, now - resendDelay),
   ]);
   if (created?.meta.changes) c.executionCtx.waitUntil(deliverCode(config, email, code, tokenHash));
@@ -27,8 +27,8 @@ export async function forgotPassword(c: Ctx) {
 }
 
 async function deliverCode(config: Config, email: string, code: string, tokenHash: string) {
-  const sent = await send(config, email, "Balatro · Password reset",
-    "<h2>Balatro</h2><p>Mã đặt lại mật khẩu / Password reset code</p><code>" + code + "</code>" +
+  const sent = await send(config, email, "MaTau Premium · Password reset",
+    "<h2>MaTau Premium</h2><p>Mã đặt lại mật khẩu / Password reset code</p><code>" + code + "</code>" +
     "<p>Mã có hiệu lực 15 phút và dùng một lần. / The code expires in 15 minutes and can only be used once.</p>");
   if (!sent) await config.DB.prepare("DELETE FROM solo_password_resets WHERE token_hash=?").bind(tokenHash).run();
 }
@@ -55,8 +55,8 @@ export async function resetPassword(c: Ctx) {
       .bind(reset.user_id, reset.user_version),
   ]);
   if (!updated?.meta.changes) fail(400, "Invalid or expired reset code");
-  c.executionCtx.waitUntil(send(config, reset.email, "Balatro · Password changed",
-    "<h2>Balatro</h2><p>Mật khẩu của bạn đã được đặt lại. / Your password has been reset.</p>" +
+  c.executionCtx.waitUntil(send(config, reset.email, "MaTau Premium · Password changed",
+    "<h2>MaTau Premium</h2><p>Mật khẩu của bạn đã được đặt lại. / Your password has been reset.</p>" +
     "<p>Nếu bạn không thực hiện thao tác này, hãy liên hệ quản trị viên. / If you did not request this change, contact the administrator.</p>"));
   return c.json({ ok: true });
 }

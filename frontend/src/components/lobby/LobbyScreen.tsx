@@ -1,6 +1,6 @@
 import { BUY_IN_AMOUNTS, vnd } from "../../contracts/playing";
 import { useEffect, useState } from "react";
-import { ArrowRight, Bot, Club, Crown, Gamepad2, KeyRound, LayoutGrid, Lock, Pencil, Play, Search, ShieldCheck, Spade, Users, X } from "lucide-react";
+import { ArrowRight, Bot, Club, Crown, Gamepad2, LayoutGrid, Pencil, Play, Search, Spade, Users, X } from "lucide-react";
 import type { GameManifest, RoomProfile } from "../../contracts";
 import { ENV } from "../../config/env";
 import { useI18n } from "../../i18n/use-i18n";
@@ -9,6 +9,8 @@ import { generateRoomCode } from "../../utils/crypto-id";
 import { SeatProfileModal } from "../room-shell/SeatProfileModal";
 import { QuickRulesModal } from "../room-shell/QuickRulesModal";
 import { Cover } from "./Cover";
+import { LobbyPremium } from "../../solo-vault/PremiumShelf";
+import { premiumGames } from "../../solo-vault/premiumGames";
 import "./arcade.css";
 
 interface Props {
@@ -42,13 +44,12 @@ export function LobbyScreen({ catalog, backendOnline, profile, onChangeProfile, 
     "Boardgame",
     vi ? "Game" : "Games",
     vi ? "Tú lơ khơ" : "Playing cards",
-    ...(ENV.SOLO_ENABLED ? [vi ? "Game Cao Cấp" : "Premium VIP"] : []),
+    ...(ENV.SOLO_ENABLED ? [vi ? "Game Cao Cấp" : "Premium games"] : []),
   ];
   const icons = [LayoutGrid, Club, Gamepad2, Spade, Crown];
-  const showBalatroVip = ENV.SOLO_ENABLED && (
-    tab === 4 ||
-    (tab === 0 &&
-      fold("balatro solo vault game cao cap vip joker poker roguelike tai khoan").includes(fold(query))));
+  const matchingPremium = premiumGames.filter(game =>
+    fold([game.title, game.keywords, "solo premium games game cao cap vip tai khoan"].join(" ")).includes(fold(query)));
+  const showPremium = ENV.SOLO_ENABLED && (tab === 0 || tab === 4) && matchingPremium.length > 0;
 
   const filtered =
     tab === 4
@@ -148,50 +149,9 @@ export function LobbyScreen({ catalog, backendOnline, profile, onChangeProfile, 
         </div>
       )}
 
-      {showBalatroVip && (
-        <section className="arc-vip-section" aria-label={vi ? "Game Cao Cấp" : "Premium VIP Games"}>
-          <div className="arc-vip-head">
-            <span className="arc-vip-badge">
-              <Crown size={14} />
-              {vi ? "GAME CAO CẤP · VIP VAULT" : "PREMIUM VIP · ACCOUNT PROTECTED"}
-            </span>
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-200">
-              <Lock size={13} />
-              {vi ? "Yêu cầu Tài khoản & Mật khẩu được duyệt" : "Requires Approved Account & Password"}
-            </span>
-          </div>
-          <div className="arc-vip-card">
-            <Cover slug="balatro" />
-            <div className="space-y-1.5">
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 className="font-display text-2xl sm:text-3xl font-black tracking-tight text-[#FFE699]">
-                  Balatro
-                </h2>
-                <span className="rounded-md border border-cyan-400/50 bg-cyan-950/70 px-2 py-0.5 text-[11px] font-extrabold text-cyan-200">
-                  1P ROGUELIKE · CLOUD SAVE
-                </span>
-              </div>
-              <p className="text-xs sm:text-sm leading-relaxed text-slate-200">
-                {vi
-                  ? "Siêu phẩm Poker Roguelike xây bộ 150 Joker, 15 Bộ bài, 8 Cược Stake & 20 Thử thách. Lưu ván tự động theo tài khoản riêng (có thể gửi yêu cầu cấp mật khẩu ngay tại cổng)."
-                  : "Deckbuilding Poker Roguelike with 150 Jokers, 15 Decks, 8 Stakes & 20 Challenges. Cloud auto-save locked to your private approved account."}
-              </p>
-            </div>
-            <div className="arc-vip-actions">
-              <a href="/balatro" className="arc-vip-play">
-                <KeyRound size={17} />
-                {vi ? "CHƠI BALATRO" : "PLAY BALATRO"}
-              </a>
-              <a href="/admin" className="arc-vip-admin">
-                <ShieldCheck size={14} />
-                {vi ? "Bảng Admin (/admin)" : "Admin Panel (/admin)"}
-              </a>
-            </div>
-          </div>
-        </section>
-      )}
+      {showPremium && <LobbyPremium games={matchingPremium}/>}
 
-      {!filtered.length && !showBalatroVip && <p>{vi ? "Không tìm thấy game" : "No games found"}</p>}
+      {!filtered.length && !showPremium && <p>{vi ? "Không tìm thấy game" : "No games found"}</p>}
       {!backendOnline && <p>{vi ? "Đang kết nối máy chủ…" : "Connecting…"}</p>}
 
       {game && (

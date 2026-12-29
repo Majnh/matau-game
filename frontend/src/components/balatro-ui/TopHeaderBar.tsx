@@ -108,8 +108,8 @@ export function TopHeaderBar({
           {ENV.SOLO_ENABLED && (
             <a
               href="/solo"
-              aria-label="Balatro"
-              title="Balatro"
+              aria-label={locale === "vi" ? "Game cao cấp" : "Premium games"}
+              title={locale === "vi" ? "Game cao cấp" : "Premium games"}
               className="rounded-xl border border-white/12 bg-[#101832]/80 p-1.5 text-white/55 hover:border-[#FFD600]/60 hover:text-[#FFD600] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD600]"
             >
               <Lock className="h-3.5 w-3.5" aria-hidden="true" />

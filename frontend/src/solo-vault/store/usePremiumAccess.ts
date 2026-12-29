@@ -1,0 +1,69 @@
+import { useEffect, useState } from "react";
+import { loadSoloSession, SoloApiError, soloCheckSession } from "../api/soloClient";
+import { useSoloStore } from "./soloStore";
+
+export function usePremiumAccess() {
+  const session = useSoloStore(s => s.session);
+  const signOut = useSoloStore(s => s.signOut);
+  const [verified, verify] = useState("");
+  const [failed, fail] = useState(false);
+  const [attempt, retry] = useState(0);
+
+  useEffect(() => {
+    function sync() {
+      const stored = loadSoloSession();
+      const state = useSoloStore.getState();
+      if (stored?.token !== state.session?.token) {
+        useSoloStore.setState({ session: stored, snapshot: null, catalog: null });
+      }
+    }
+    window.addEventListener("storage", sync);
+    window.addEventListener("pageshow", sync);
+    return () => {
+      window.removeEventListener("storage", sync);
+      window.removeEventListener("pageshow", sync);
+    };
+  }, []);
+
+  useEffect(() => {
+    verify("");
+    fail(false);
+    if (!session) return;
+    const { token, expiresAt } = session;
+    const controller = new AbortController();
+    let checking = false;
+    async function check() {
+      if (checking) return;
+      checking = true;
+      try {
+        await soloCheckSession(token, controller.signal);
+        if (!controller.signal.aborted) {
+          verify(token);
+          fail(false);
+        }
+      } catch (error) {
+        if (controller.signal.aborted || useSoloStore.getState().session?.token !== token) return;
+        if (error instanceof SoloApiError && [401, 403].includes(error.status)) signOut();
+        else fail(true);
+      } finally {
+        checking = false;
+      }
+    }
+    void check();
+    const timer = window.setTimeout(signOut, Math.min(2147483647, expiresAt - Date.now()));
+    window.addEventListener("focus", check);
+    return () => {
+      controller.abort();
+      window.clearTimeout(timer);
+      window.removeEventListener("focus", check);
+    };
+  }, [session, attempt, signOut]);
+
+  return {
+    member: session && verified === session.token ? session : null,
+    pending: !!session && verified !== session.token,
+    failed,
+    retry: () => retry(n => n + 1),
+    signOut,
+  };
+}

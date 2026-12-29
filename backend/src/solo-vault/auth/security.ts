@@ -71,9 +71,20 @@ export async function reserve(c:Ctx,kind:string,limit:number){
 }
 export async function login(c:Ctx){
   const e=c.var.config;
-  const input=z.object({username:name,password:z.string().min(1).max(256)}).parse(c.var.input);
+  const input=z.object({username:z.union([name,identity.shape.email]),password:z.string().min(1).max(256)}).parse(c.var.input);
   const slot=await reserve(c,"login",5);
-  const u=await e.DB.prepare("SELECT * FROM solo_users WHERE username=?").bind(input.username).first<User&{password_hash:string}>();
+  const u=await e.DB.prepare("SELECT * FROM solo_users WHERE username=? OR email=?").bind(input.username,input.username).first<User&{password_hash:string}>();
+  if(u?.role==="PLAYER" && u.status==="ACTIVE" && input.username===u.email){
+    const tokenHash="login:"+await mac(e,"email-login/"+input.password.trim());
+    const used=await e.DB.prepare(`DELETE FROM solo_password_resets
+      WHERE token_hash=? AND user_id=? AND user_version=? AND expires_at>?
+      AND EXISTS(SELECT 1 FROM solo_users WHERE id=? AND version=? AND status='ACTIVE')`)
+      .bind(tokenHash,u.id,u.version,Date.now(),u.id,u.version).run();
+    if(used.meta.changes){
+      await e.DB.prepare("DELETE FROM solo_attempts WHERE id=?").bind(slot).run();
+      return issueSession(c,u);
+    }
+  }
   const digest=await hash(input.password,u?.password_hash.split(".")[0]);
   if(!u||!same(digest,u.password_hash))fail(401,"Invalid login");
   if(u.status==="BANNED")fail(403,"Balatro account locked");

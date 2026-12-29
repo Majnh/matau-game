@@ -2,11 +2,7 @@ import { useState, type FormEvent } from "react";
 import { returnToLobbyIfBlocked, SoloApiError, soloLogin, soloRequestAccess } from "./api/soloClient";
 import { balatroSfx } from "./audio/balatroSfx";
 import type { SoloLocale } from "./i18n/solo-i18n";
-import {
-  BalatroLogoHeader,
-  GateBottomDock,
-  GateShowcasePanel,
-} from "./SoloGateParts";
+import { PremiumHeader, PremiumLinks, BalatroLogoHeader, GateBottomDock, GateShowcasePanel } from "./SoloGateParts";
 import { useSoloStore } from "./store/soloStore";
 import { ForgotPassword } from "./ForgotPassword";
 
@@ -14,7 +10,7 @@ interface SoloGateProps {
   lang: SoloLocale;
   adminOnly?: boolean;
   onChangeLang: (lang: SoloLocale) => void;
-  onOpenOptions: () => void;
+  onOpenOptions?: () => void;
 }
 
 export function SoloGate({
@@ -92,7 +88,9 @@ export function SoloGate({
 
   return (
     <div className="relative flex min-h-screen flex-col items-center justify-center px-4 py-6 text-white">
-      <BalatroLogoHeader />
+      {onOpenOptions ? <BalatroLogoHeader /> : (
+        <PremiumHeader vi={vi} />
+      )}
 
       <div className="w-full max-w-md">
         <div className="flex gap-1.5 pl-3">
@@ -103,7 +101,7 @@ export function SoloGate({
               setTab("login");
               setStatusMsg(null);
             }}
-            className={`rounded-t-xl border-2 border-b-0 px-5 py-2 text-sm sm:text-base font-bold tracking-wider uppercase cursor-pointer ${
+            className={`rounded-t-xl border-2 border-b-0 px-2 sm:px-5 py-2 text-xs sm:text-base font-bold tracking-wider uppercase cursor-pointer ${
               tab === "login" || tab === "forgot"
                 ? "border-[#f3b958] bg-[#0b63a8] text-white"
                 : "border-[#3c4b57] bg-[#18222b] text-slate-300 hover:text-white"
@@ -119,7 +117,7 @@ export function SoloGate({
                 setTab("request");
                 setStatusMsg(null);
               }}
-              className={`rounded-t-xl border-2 border-b-0 px-5 py-2 text-sm sm:text-base font-bold tracking-wider uppercase cursor-pointer ${
+              className={`rounded-t-xl border-2 border-b-0 px-2 sm:px-5 py-2 text-xs sm:text-base font-bold tracking-wider uppercase cursor-pointer ${
                 tab === "request"
                   ? "border-[#f3b958] bg-[#0b63a8] text-white"
                   : "border-[#3c4b57] bg-[#18222b] text-slate-300 hover:text-white"
@@ -132,7 +130,7 @@ export function SoloGate({
 
         <div className="relative rounded-2xl border-3 border-[#f3b958] bg-[#1d272b]/95 p-5 sm:p-6 shadow-[0_10px_0_#0d1316,0_22px_40px_rgba(0,0,0,0.75)]">
           <span className="absolute right-3 top-3 rounded bg-[#f3b958] px-2.5 py-0.5 text-xs font-bold tracking-wider text-[#1a1300] shadow">
-            {adminOnly ? "ADMIN VAULT" : "PRIVATE VAULT"}
+            {adminOnly ? "ADMIN VAULT" : "PREMIUM"}
           </span>
 
           {tab === "showcase" ? (
@@ -186,7 +184,7 @@ export function SoloGate({
                   disabled={busy}
                   className="solo-btn solo-btn-blue min-w-48 px-8 py-2.5 text-xl"
                 >
-                  {busy ? "..." : "PLAY"}
+                  {busy ? "..." : vi ? "ĐĂNG NHẬP" : "SIGN IN"}
                 </button>
               </div>
             </form>
@@ -246,12 +244,14 @@ export function SoloGate({
         </div>
       </div>
 
-      <GateBottomDock
+      {onOpenOptions ? <GateBottomDock
         lang={lang}
         onChangeLang={onChangeLang}
         onToggleShowcase={() => setTab(tab === "showcase" ? "login" : "showcase")}
         onOpenOptions={onOpenOptions}
-      />
+      /> : (
+        <PremiumLinks vi={vi} onChangeLang={onChangeLang} />
+      )}
     </div>
   );
 }
