@@ -30,12 +30,7 @@ export function VsStageSelect({ profile, lang, onStart, onBack }: VsStageSelectP
   const t = VS_COPY[lang];
   const [selected, setSelected] = useState<VsStageKey>("mad_forest");
   const [mods, setMods] = useState<VsStageModifiers>({
-    hyper: false,
-    hurry: false,
-    arcanas: false,
-    inverse: false,
-    endless: false,
-    limitBreak: false,
+    hyper: false, hurry: false, arcanas: false, inverse: false, endless: false, limitBreak: false,
   });
 
   const stage = VS_STAGE_MAP[selected] ?? VS_STAGES[0]!;
@@ -49,18 +44,13 @@ export function VsStageSelect({ profile, lang, onStart, onBack }: VsStageSelectP
   return (
     <>
       <header className="vs-topbar">
-        <div className="vs-topbar-group" />
-        <div className="vs-topbar-group vs-topbar-group--center">
-          <div className="vs-gold-pill">
-            <VsSpriteIcon spriteKey="coin_gold" size={22} fallback="🪙" />
-            <span>{Math.floor(profile.gold).toLocaleString()}</span>
-          </div>
+        <div className="vs-gold-pill">
+          <VsSpriteIcon spriteKey="coin_gold" size={24} fallback="🪙" />
+          <span>{Math.floor(profile.gold).toLocaleString()}</span>
         </div>
-        <div className="vs-topbar-group vs-topbar-group--right">
-          <button type="button" className="vs-btn vs-btn--red vs-btn--sm" onClick={onBack}>
-            {t.back}
-          </button>
-        </div>
+        <button type="button" className="vs-btn vs-btn--red vs-btn--sm" onClick={onBack}>
+          {t.back}
+        </button>
       </header>
 
       <div className="vs-screen-body">
@@ -71,75 +61,47 @@ export function VsStageSelect({ profile, lang, onStart, onBack }: VsStageSelectP
               {VS_STAGES.map((st) => {
                 const canPlay = profile.unlockedStages.includes(st.key);
                 const isSelected = selected === st.key;
+                const sec = mods.hurry && canPlay ? Math.floor(st.timeLimitSec / 2) : st.timeLimitSec;
+                const clock = `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
                 return (
                   <button
                     key={st.key}
                     type="button"
-                    className={
-                      isSelected
-                        ? "vs-stage-card vs-stage-card--selected"
-                        : !canPlay
-                          ? "vs-stage-card vs-stage-card--locked"
-                          : "vs-stage-card"
-                    }
+                    className={isSelected ? "vs-stage-card vs-stage-card--selected" : !canPlay ? "vs-stage-card vs-stage-card--locked" : "vs-stage-card"}
                     onClick={() => setSelected(st.key)}
                   >
-                    <div
-                      style={{
-                        width: 64,
-                        height: 64,
-                        border: "2px solid #e6c34e",
-                        background: "#131822",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                      }}
-                    >
-                      <VsSpriteIcon spriteKey={STAGE_TILE_SPRITE[st.key]} size={56} />
+                    <div style={{ width: 60, height: 60, border: "2px solid #e6cb5c", background: "#131822", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                      <VsSpriteIcon spriteKey={STAGE_TILE_SPRITE[st.key]} size={54} />
                     </div>
                     <div>
-                      <div style={{ fontWeight: 900, fontSize: 16, color: "#fff3b0" }}>
-                        {st.name[lang]} {!canPlay && <span style={{ fontSize: 12, color: "#fca5a5" }}>🔒</span>}
+                      <div style={{ fontWeight: 900, fontSize: 15.5, color: "#fff5b8" }}>
+                        {st.name[lang]}
                       </div>
-                      <div style={{ fontSize: 12.5, color: "#e5e9f5", marginTop: 3 }}>
+                      <div style={{ fontSize: 12.5, color: "#ffffff", marginTop: 2 }}>
                         {canPlay ? st.subtitle[lang] : st.unlockHint[lang]}
                       </div>
-                      <div
-                        style={{
-                          display: "flex",
-                          flexWrap: "wrap",
-                          alignItems: "center",
-                          gap: 8,
-                          marginTop: 6,
-                          fontSize: 11.5,
-                          color: "#f8fafc",
-                        }}
-                      >
+                      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, marginTop: 6, fontSize: 11.5, color: "#fff8dc" }}>
                         <span style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>
-                          <VsSpriteIcon spriteKey="pickup_clock" size={16} />
-                          {(() => {
-                            const sec = mods.hurry && canPlay ? Math.floor(st.timeLimitSec / 2) : st.timeLimitSec;
-                            return `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
-                          })()}
+                          <VsSpriteIcon spriteKey="pickup_clock" size={14} /> {clock}
                         </span>
                         <span style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>
-                          <VsSpriteIcon spriteKey="coin_gold" size={16} /> {st.goldBonus}
+                          <VsSpriteIcon spriteKey="coin_gold" size={14} /> {st.goldBonus}
                         </span>
                         <span style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>
-                          <VsSpriteIcon spriteKey="item_clover" size={16} /> {st.luckBonus}
+                          <VsSpriteIcon spriteKey="powerup_luck" size={14} /> {st.luckBonus}
                         </span>
-                        {st.floorItems.map((fi) => (
+                        {st.floorItems.slice(0, 8).map((fi) => (
                           <span
                             key={fi.itemKey}
                             title={VS_PASSIVES[fi.itemKey]?.name ?? fi.itemKey}
-                            style={{ background: "#161d2b", padding: 2, border: "1px solid #d4b85e", display: "inline-flex" }}
+                            style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", background: "#161d2b", padding: 2, border: "1px solid #c9b562" }}
                           >
-                            <VsSpriteIcon spriteKey={`item_${fi.itemKey}`} size={18} fallback={VS_PASSIVES[fi.itemKey]?.icon ?? "✦"} />
+                            <VsSpriteIcon spriteKey={`item_${fi.itemKey}`} size={16} fallback={VS_PASSIVES[fi.itemKey]?.icon ?? "✦"} />
                           </span>
                         ))}
                       </div>
                     </div>
-                    <div style={{ fontWeight: 900, fontSize: 12, color: canPlay ? "#86efac" : "#94a3b8" }}>
+                    <div style={{ fontWeight: 900, fontSize: 12, color: canPlay ? "#c6ffce" : "#d0d5e2" }}>
                       {canPlay ? (lang === "vi" ? "SẴN SÀNG" : "READY") : t.locked}
                     </div>
                   </button>
@@ -170,13 +132,8 @@ export function VsStageSelect({ profile, lang, onStart, onBack }: VsStageSelectP
               })}
             </div>
 
-            <button
-              type="button"
-              className="vs-btn vs-btn--green vs-btn--lg"
-              disabled={!isPlayable}
-              onClick={() => onStart(stage.key, mods)}
-            >
-              ▶ {t.startRun}
+            <button type="button" className="vs-btn vs-btn--green vs-btn--lg" disabled={!isPlayable} onClick={() => onStart(stage.key, mods)}>
+              {t.startRun}
             </button>
           </div>
         </div>

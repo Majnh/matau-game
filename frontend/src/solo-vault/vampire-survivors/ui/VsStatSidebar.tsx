@@ -10,7 +10,7 @@ interface VsStatSidebarProps {
 
 interface RowSpec {
   key: keyof VsHeroStats;
-  format: (v: number) => { text: string; tone: "pos" | "neg" | "zero" };
+  format: (v: number) => { text: string; tone: "pos" | "neg" | "zero" | "base" };
 }
 
 const pct = (v: number) => {
@@ -27,7 +27,13 @@ const flat = (v: number, digits = 0) => {
 
 const GROUPS: readonly (readonly RowSpec[])[] = [
   [
-    { key: "maxHp", format: (v) => ({ text: `${Math.round(v)}`, tone: v >= 100 ? "pos" : "neg" }) },
+    {
+      key: "maxHp",
+      format: (v) => {
+        const n = Math.round(v);
+        return { text: `${n}`, tone: n > 100 ? "pos" : n < 100 ? "neg" : "base" };
+      },
+    },
     { key: "recovery", format: (v) => flat(v, 1) },
     { key: "armor", format: (v) => flat(v) },
     { key: "moveSpeed", format: pct },
@@ -65,16 +71,16 @@ const GROUPS: readonly (readonly RowSpec[])[] = [
 
 export function VsStatSidebar({ stats, lang, title }: VsStatSidebarProps) {
   return (
-    <aside className="vs-panel vs-panel--dark vs-stat-sidebar">
+    <aside className="vs-stat-sidebar">
       {title && (
         <div
           style={{
             fontSize: 12,
             fontWeight: 900,
-            color: "#ffe87a",
+            color: "#ffef62",
             textAlign: "center",
             paddingBottom: 4,
-            borderBottom: "1px solid rgba(230,195,78,0.3)",
+            borderBottom: "1px solid rgba(232,207,104,0.45)",
             marginBottom: 4,
           }}
         >
@@ -93,7 +99,7 @@ export function VsStatSidebar({ stats, lang, title }: VsStatSidebarProps) {
                   <VsSpriteIcon spriteKey={`powerup_${row.key}`} size={16} fallback={meta.icon} />
                   <span>{meta[lang]}</span>
                 </span>
-                <span className={`vs-stat-val vs-stat-val--${formatted.tone}`}>
+                <span className={formatted.tone === "base" ? "vs-stat-val" : `vs-stat-val vs-stat-val--${formatted.tone}`}>
                   {formatted.text}
                 </span>
               </div>

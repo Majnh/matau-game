@@ -50,21 +50,24 @@ export function VsCompendiumModal({ profile, lang, initialTab, onClose }: VsComp
             className={tab === "collection" ? "vs-btn vs-btn--gold vs-btn--sm" : "vs-btn vs-btn--slate vs-btn--sm"}
             onClick={() => setTab("collection")}
           >
-            📜 {t.collection}
+            <VsSpriteIcon spriteKey="item_king_bible" size={16} />
+            <span>{t.collection}</span>
           </button>
           <button
             type="button"
             className={tab === "unlocks" ? "vs-btn vs-btn--gold vs-btn--sm" : "vs-btn vs-btn--slate vs-btn--sm"}
             onClick={() => setTab("unlocks")}
           >
-            🏆 {t.unlocks}
+            <VsSpriteIcon spriteKey="item_crown" size={16} />
+            <span>{t.unlocks}</span>
           </button>
           <button
             type="button"
             className={tab === "bestiary" ? "vs-btn vs-btn--gold vs-btn--sm" : "vs-btn vs-btn--slate vs-btn--sm"}
             onClick={() => setTab("bestiary")}
           >
-            💀 {t.bestiary}
+            <VsSpriteIcon spriteKey="item_skull_omaniac" size={16} />
+            <span>{t.bestiary}</span>
           </button>
         </div>
 

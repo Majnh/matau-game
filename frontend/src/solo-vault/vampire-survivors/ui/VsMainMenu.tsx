@@ -16,17 +16,6 @@ export interface VsMainMenuProps {
   onToggleMaster: () => void;
 }
 
-const SHOWCASE_HEROES = [
-  "hero_antonio",
-  "hero_imelda",
-  "hero_pasqualina",
-  "hero_gennaro",
-  "hero_arca",
-  "hero_porta",
-  "hero_poe",
-  "hero_krochi",
-];
-
 export function VsMainMenu({
   profile,
   role,
@@ -43,78 +32,75 @@ export function VsMainMenu({
 
   return (
     <>
+      {/* Exact 1:1 Centered Top Trio: [QUIT] [GOLD BAG | 557] [OPTIONS] */}
       <header className="vs-topbar">
-        <div className="vs-topbar-group">
-          <button type="button" className="vs-btn vs-btn--slate vs-btn--sm" onClick={onOpenOptions}>
-            {t.options}
-          </button>
+        <a href="/solo" className="vs-btn vs-btn--red vs-btn--sm">
+          {lang === "vi" ? "THOÁT" : "QUIT"}
+        </a>
+        <div className="vs-gold-pill" title={lang === "vi" ? "Vàng" : "Gold"}>
+          <VsSpriteIcon spriteKey="coin_gold" size={24} fallback="🪙" />
+          <span>{Math.floor(profile.gold).toLocaleString()}</span>
         </div>
-        <div className="vs-topbar-group vs-topbar-group--center">
-          <div className="vs-gold-pill" title={lang === "vi" ? "Vàng" : "Gold"}>
-            <VsSpriteIcon spriteKey="coin_gold" size={22} fallback="🪙" />
-            <span>{Math.floor(profile.gold).toLocaleString()}</span>
-          </div>
-        </div>
-        <div className="vs-topbar-group vs-topbar-group--right">
-          <a href="/solo" className="vs-btn vs-btn--red vs-btn--sm">
-            {t.backToVault}
-          </a>
-        </div>
+        <button type="button" className="vs-btn vs-btn--sm" onClick={onOpenOptions}>
+          {t.options}
+        </button>
       </header>
 
       <main className="vs-menu-stage">
         <div className="vs-logo-wrap">
-          <h1 className="vs-pixel-title vs-logo-main">VAMPIRE<br />SURVIVORS</h1>
-          <p className="vs-logo-sub">MaTau Vault · {lang === "vi" ? "Phiên bản Gothic" : "Gothic Edition"}</p>
+          <h1 className="vs-pixel-title vs-logo-main">
+            VAMPIRE
+            <br />
+            SURVIVORS
+          </h1>
         </div>
 
-        <div className="vs-menu-heroes" aria-hidden="true">
-          {SHOWCASE_HEROES.map((key, idx) => (
-            <div key={key} style={{ transform: `translateY(${idx % 2 === 0 ? 0 : -5}px)` }}>
-              <VsSpriteIcon spriteKey={key} size={46} />
-            </div>
-          ))}
-        </div>
+        {/* Exact 1:1 Center Pyramid: - [ START ] - above [COLLECTION] [POWER UP] [UNLOCKS] */}
+        <div className="vs-menu-center">
+          <div className="vs-start-wrap">
+            <span className="vs-start-tick" aria-hidden="true" />
+            <button type="button" className="vs-btn vs-start-btn" onClick={onStartSolo}>
+              {lang === "vi" ? "BẮT ĐẦU" : "START"}
+            </button>
+            <span className="vs-start-tick" aria-hidden="true" />
+          </div>
 
-        <div className="vs-menu-cta-row">
-          <button type="button" className="vs-btn vs-btn--green vs-btn--lg" onClick={onStartSolo}>
-            {t.startSolo}
-          </button>
-          <button type="button" className="vs-btn vs-btn--purple vs-btn--lg" onClick={onOpenCoop}>
+          <button type="button" className="vs-btn vs-btn--purple vs-btn--sm" onClick={onOpenCoop}>
             <span>{t.coopOnline}</span>
             <span className="vs-coop-badge">{t.coopLiveBadge}</span>
           </button>
+
+          <nav className="vs-menu-pyramid" aria-label={lang === "vi" ? "Trình đơn" : "Menu"}>
+            <button type="button" className="vs-btn vs-menu-side-btn" onClick={() => onOpenCompendium("collection")}>
+              {t.collection}
+            </button>
+            <button type="button" className="vs-btn vs-btn--green vs-powerup-cta" onClick={onOpenPowerUps}>
+              {t.powerup}
+            </button>
+            <button type="button" className="vs-btn vs-menu-side-btn" onClick={() => onOpenCompendium("unlocks")}>
+              {t.unlocks}
+            </button>
+          </nav>
+
+          <div className="vs-menu-pills">
+            <button type="button" className="vs-btn vs-btn--pill" onClick={() => onOpenCompendium("bestiary")}>
+              {t.bestiary}
+            </button>
+            {role === "OWNER" && (
+              <button
+                type="button"
+                className={profile.unlockAll ? "vs-btn vs-btn--purple vs-btn--pill" : "vs-btn vs-btn--red vs-btn--pill"}
+                disabled={busy}
+                title={t.masterTip}
+                onClick={onToggleMaster}
+              >
+                {profile.unlockAll ? t.masterOn : t.masterOff}
+              </button>
+            )}
+          </div>
         </div>
 
-        <nav className="vs-menu-bottom" aria-label={lang === "vi" ? "Trình đơn" : "Menu"}>
-          <button type="button" className="vs-btn vs-btn--gold" onClick={onOpenPowerUps}>
-            <VsSpriteIcon spriteKey="powerup_might" size={20} />
-            <span>{t.powerup}</span>
-          </button>
-          <button type="button" className="vs-btn" onClick={() => onOpenCompendium("collection")}>
-            <VsSpriteIcon spriteKey="item_king_bible" size={20} />
-            <span>{t.collection}</span>
-          </button>
-          <button type="button" className="vs-btn" onClick={() => onOpenCompendium("unlocks")}>
-            <VsSpriteIcon spriteKey="item_crown" size={20} />
-            <span>{t.unlocks}</span>
-          </button>
-          <button type="button" className="vs-btn" onClick={() => onOpenCompendium("bestiary")}>
-            <VsSpriteIcon spriteKey="item_skull_omaniac" size={20} />
-            <span>{t.bestiary}</span>
-          </button>
-          {role === "OWNER" && (
-            <button
-              type="button"
-              className={profile.unlockAll ? "vs-btn vs-btn--purple" : "vs-btn vs-btn--red"}
-              disabled={busy}
-              title={t.masterTip}
-              onClick={onToggleMaster}
-            >
-              {profile.unlockAll ? t.masterOn : t.masterOff}
-            </button>
-          )}
-        </nav>
+        <span className="vs-version-tag">v1.12 · MaTau</span>
       </main>
     </>
   );

@@ -104,6 +104,7 @@ export interface VsRenderEnemy {
 }
 
 export interface VsRenderProjectile {
+  id?: number;
   active: boolean;
   kind: VsWeaponEffectKind;
   x: number;
@@ -126,6 +127,7 @@ export interface VsRenderPickup {
   kind: VsPickupKind;
   x: number;
   y: number;
+  itemKey?: string;
   value?: number;
   bobOffset?: number;
 }

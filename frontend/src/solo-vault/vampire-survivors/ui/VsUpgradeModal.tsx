@@ -4,6 +4,7 @@ import { addArcana, breakLimit } from "../engine/upgrades";
 import { buildLevelUpChoices, recomputeStats } from "../engine/sim-progression";
 import type { VsSimState } from "../engine/sim-types";
 import type { VsLang } from "./vs-i18n";
+import { VsSpriteIcon } from "./VsSpriteIcon";
 
 interface Props {
   sim: VsSimState;
@@ -58,8 +59,9 @@ export function VsUpgradeModal({ sim, lang, resume, sync }: Props) {
               )
             : sim.weapons.map((w) => (
                 <div key={w.key} className="vs-panel vs-panel--dark" style={{ padding: 12 }}>
-                  <strong>
-                    {VS_WEAPONS[w.key]!.icon} {VS_WEAPONS[w.key]!.name}
+                  <strong style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                    <VsSpriteIcon spriteKey={`item_${w.key}`} size={20} fallback={VS_WEAPONS[w.key]!.icon} />
+                    <span>{VS_WEAPONS[w.key]!.name}</span>
                   </strong>
                   {(Object.keys(limits) as (keyof typeof limits)[]).map((stat) => {
                     const [v, e, step] = limits[stat];

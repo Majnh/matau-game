@@ -119,6 +119,7 @@ export function drawStageBackdrop(
 
 function drawEdgeArrow(
   ctx: CanvasRenderingContext2D,
+  atlas: VsSpriteAtlas | null,
   worldX: number,
   worldY: number,
   camX: number,
@@ -126,6 +127,7 @@ function drawEdgeArrow(
   viewW: number,
   viewH: number,
   color: string,
+  spriteKey: string | null,
   badge: string,
   pulse: number,
 ): void {
@@ -169,6 +171,10 @@ function drawEdgeArrow(
   ctx.fill();
   ctx.restore();
 
+  if (spriteKey && drawAtlasSprite(ctx, atlas, spriteKey, 0, 20, 0.72)) {
+    ctx.restore();
+    return;
+  }
   ctx.font = "bold 10px monospace";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
@@ -181,6 +187,7 @@ function drawEdgeArrow(
 
 export function drawOffscreenMarkers(
   ctx: CanvasRenderingContext2D,
+  atlas: VsSpriteAtlas | null,
   pickups: readonly VsRenderPickup[],
   pickupIds: Int32Array | undefined,
   pickupCount: number | undefined,
@@ -200,20 +207,19 @@ export function drawOffscreenMarkers(
       const color = getCoopPlayerColor(pl.id);
       const shortName = (pl.label ?? `P${pl.id + 1}`).slice(0, 8);
       const badge = pl.coffinProgress > 0 ? `⚰ ${shortName}` : `P${pl.id + 1} ${shortName}`;
-      drawEdgeArrow(ctx, pl.x, pl.y, camX, camY, viewW, viewH, pl.coffinProgress > 0 ? "#d8b4fe" : color, badge, pulse);
+      drawEdgeArrow(ctx, atlas, pl.x, pl.y, camX, camY, viewW, viewH, pl.coffinProgress > 0 ? "#d8b4fe" : color, pl.coffinProgress > 0 ? "coffin" : null, badge, pulse);
     }
   }
   const count = pickupIds ? (pickupCount ?? 0) : pickups.length;
   for (let i = 0; i < count; i++) {
     const p = pickupIds ? pickups[pickupIds[i]!] : pickups[i];
     if (!p?.active) continue;
-    // Network snapshots carry pickups only. Solo also supplies named markers.
     if (p.kind === "chest") {
-      drawEdgeArrow(ctx, p.x, p.y, camX, camY, viewW, viewH, "#ffd54f", "🎁", pulse);
+      drawEdgeArrow(ctx, atlas, p.x, p.y, camX, camY, viewW, viewH, "#ffd54f", "chest", "🎁", pulse);
     } else if (!markers?.length && p.kind === "coffin") {
-      drawEdgeArrow(ctx, p.x, p.y, camX, camY, viewW, viewH, "#d6a3ff", "⚰", pulse);
+      drawEdgeArrow(ctx, atlas, p.x, p.y, camX, camY, viewW, viewH, "#d6a3ff", "coffin", "⚰", pulse);
     } else if (!markers?.length && p.kind === "floor_item") {
-      drawEdgeArrow(ctx, p.x, p.y, camX, camY, viewW, viewH, "#5df2b5", "✦", pulse);
+      drawEdgeArrow(ctx, atlas, p.x, p.y, camX, camY, viewW, viewH, "#5df2b5", p.itemKey ? `item_${p.itemKey}` : null, "✦", pulse);
     }
   }
   if (!markers) return;
@@ -221,7 +227,8 @@ export function drawOffscreenMarkers(
     const m = markers[i];
     if (!m) continue;
     const color = m.kind === "chest" ? "#ffd54f" : m.kind === "coffin" ? "#d6a3ff" : "#5df2b5";
+    const spriteKey = m.kind === "floor_item" && m.label ? `item_${m.label}` : m.kind === "chest" ? "chest" : "coffin";
     const badge = m.kind === "floor_item" ? VS_PASSIVES[m.label ?? ""]?.icon ?? "✦" : m.kind === "chest" ? "🎁" : "⚰";
-    drawEdgeArrow(ctx, m.x, m.y, camX, camY, viewW, viewH, color, badge, pulse);
+    drawEdgeArrow(ctx, atlas, m.x, m.y, camX, camY, viewW, viewH, color, spriteKey, badge, pulse);
   }
 }
