@@ -1,4 +1,3 @@
-import { VS_PASSIVES } from "../data/catalog-weapons";
 import { drawAtlasSprite, drawAtlasTile, type VsSpriteAtlas } from "./atlas";
 import { getCoopPlayerColor } from "./coop-visuals";
 import type { VsRenderMarker, VsRenderPickup, VsRenderPlayer, VsStageKey } from "./types";
@@ -191,7 +190,7 @@ export function drawOffscreenMarkers(
   pickups: readonly VsRenderPickup[],
   pickupIds: Int32Array | undefined,
   pickupCount: number | undefined,
-  markers: readonly VsRenderMarker[] | undefined,
+  _markers: readonly VsRenderMarker[] | undefined,
   camX: number,
   camY: number,
   viewW: number,
@@ -200,6 +199,7 @@ export function drawOffscreenMarkers(
   players?: readonly VsRenderPlayer[],
 ): void {
   const pulse = 0.5 + 0.5 * Math.sin(runTime * 6.2);
+  // Co-op teammate / downed coffin direction indicators only
   if (players && players.length > 1) {
     for (let i = 0; i < players.length; i++) {
       const pl = players[i];
@@ -210,25 +210,12 @@ export function drawOffscreenMarkers(
       drawEdgeArrow(ctx, atlas, pl.x, pl.y, camX, camY, viewW, viewH, pl.coffinProgress > 0 ? "#d8b4fe" : color, pl.coffinProgress > 0 ? "coffin" : null, badge, pulse);
     }
   }
+  // Only show off-screen golden arrows for dropped Boss Treasure Chests (floor items stay on Pause Map, matching original VS!)
   const count = pickupIds ? (pickupCount ?? 0) : pickups.length;
   for (let i = 0; i < count; i++) {
     const p = pickupIds ? pickups[pickupIds[i]!] : pickups[i];
-    if (!p?.active) continue;
-    if (p.kind === "chest") {
+    if (p?.active && p.kind === "chest") {
       drawEdgeArrow(ctx, atlas, p.x, p.y, camX, camY, viewW, viewH, "#ffd54f", "chest", "🎁", pulse);
-    } else if (!markers?.length && p.kind === "coffin") {
-      drawEdgeArrow(ctx, atlas, p.x, p.y, camX, camY, viewW, viewH, "#d6a3ff", "coffin", "⚰", pulse);
-    } else if (!markers?.length && p.kind === "floor_item") {
-      drawEdgeArrow(ctx, atlas, p.x, p.y, camX, camY, viewW, viewH, "#5df2b5", p.itemKey ? `item_${p.itemKey}` : null, "✦", pulse);
     }
-  }
-  if (!markers) return;
-  for (let i = 0; i < markers.length; i++) {
-    const m = markers[i];
-    if (!m) continue;
-    const color = m.kind === "chest" ? "#ffd54f" : m.kind === "coffin" ? "#d6a3ff" : "#5df2b5";
-    const spriteKey = m.kind === "floor_item" && m.label ? `item_${m.label}` : m.kind === "chest" ? "chest" : "coffin";
-    const badge = m.kind === "floor_item" ? VS_PASSIVES[m.label ?? ""]?.icon ?? "✦" : m.kind === "chest" ? "🎁" : "⚰";
-    drawEdgeArrow(ctx, atlas, m.x, m.y, camX, camY, viewW, viewH, color, spriteKey, badge, pulse);
   }
 }

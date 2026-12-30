@@ -12,8 +12,9 @@
   background-size: cover;
   background-position: center;
   image-rendering: pixelated;
+  -webkit-font-smoothing: none;
   color: #f8f4e8;
-  font-family: "Courier Prime", "JetBrains Mono", "Be Vietnam Pro", monospace;
+  font-family: "Cousine", "Courier New", monospace;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -51,12 +52,14 @@
 
 .vs-panel-title {
   text-align: center;
-  font-size: clamp(19px, 2.3vw, 25px);
-  font-weight: 800;
-  letter-spacing: 0.03em;
+  font-family: "VT323", "Cousine", monospace;
+  font-size: clamp(26px, 3vw, 34px);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.04em;
   color: #ffffff;
   text-shadow: 2px 2px 0 #151828, -1px -1px 0 #151828;
-  padding: 10px 14px 6px;
+  padding: 8px 14px 6px;
 }
 
 /* Top Bar — Authentic Centered Cluster */
@@ -82,13 +85,15 @@
   gap: 12px;
   min-width: 174px;
   justify-content: space-between;
-  padding: 4px 14px 4px 10px;
+  padding: 3px 14px 3px 10px;
   background: #0d0a09;
   border: 2.5px solid #edd164;
   outline: 2px solid #090705;
   border-radius: 3px;
-  font-size: 19px;
-  font-weight: 900;
+  font-family: "VT323", "Cousine", monospace;
+  font-size: 26px;
+  line-height: 1;
+  font-weight: 400;
   color: #ffffff;
   font-variant-numeric: tabular-nums;
   text-shadow: 2px 2px 0 #000;
@@ -100,14 +105,15 @@
   align-items: center;
   justify-content: center;
   gap: 7px;
-  padding: 8px 18px;
-  font-family: inherit;
-  font-size: 14.5px;
-  font-weight: 900;
-  letter-spacing: 0.04em;
+  padding: 6px 18px;
+  font-family: "VT323", "Cousine", monospace;
+  font-size: 21px;
+  line-height: 1.05;
+  font-weight: 400;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   color: #ffffff;
-  text-shadow: 1.5px 1.5px 0 #10121e;
+  text-shadow: 2px 2px 0 #10121e;
   background: linear-gradient(180deg, #4b6ff6 0%, #3454d6 100%);
   border: 2.5px solid #f0d366;
   outline: 2px solid #16100a;
@@ -128,9 +134,9 @@
 .vs-btn--gold { background: linear-gradient(180deg, #e5a92c 0%, #a56c12 100%); }
 .vs-btn--purple { background: linear-gradient(180deg, #4b6ff6 0%, #2b45b8 100%); }
 .vs-btn--slate { background: linear-gradient(180deg, #646f92 0%, #434c6b 100%); }
-.vs-btn--lg { padding: 11px 28px; font-size: 18px; }
-.vs-btn--sm { padding: 6px 14px; font-size: 13px; }
-.vs-btn--pill { padding: 4px 16px; font-size: 12px; border-radius: 999px; text-transform: lowercase; }
+.vs-btn--lg { padding: 8px 28px; font-size: 26px; }
+.vs-btn--sm { padding: 5px 14px; font-size: 18px; }
+.vs-btn--pill { padding: 3px 16px; font-size: 17px; border-radius: 999px; text-transform: lowercase; }
 
 /* Main Menu Pyramid Composition */
 .vs-menu-stage {
@@ -168,11 +174,11 @@
 
 .vs-start-wrap { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 12px; }
 .vs-start-tick { width: 22px; height: 5px; background: #ffffff; border: 1.5px solid #18080a; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.6); }
-.vs-start-btn { min-width: clamp(210px, 34vw, 270px); min-height: 52px; font-size: 21px; letter-spacing: 0.08em; }
+.vs-start-btn { min-width: clamp(210px, 34vw, 270px); min-height: 52px; font-size: 32px; letter-spacing: 0.08em; }
 
 .vs-menu-pyramid { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; width: 100%; }
-.vs-powerup-cta { min-width: 196px; min-height: 54px; font-size: 19px; letter-spacing: 0.05em; }
-.vs-menu-side-btn { min-width: 152px; min-height: 44px; font-size: 14px; }
+.vs-powerup-cta { min-width: 196px; min-height: 54px; font-size: 28px; letter-spacing: 0.05em; }
+.vs-menu-side-btn { min-width: 152px; min-height: 44px; font-size: 20px; }
 .vs-menu-pills { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; padding-top: 4px; }
 
 .vs-version-tag {

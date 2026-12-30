@@ -128,7 +128,7 @@ export function drawFloatingDamageNumbers(
 
     const isCrit = d.kind === "crit";
     const isHeal = d.kind === "heal";
-    ctx.font = isCrit ? "900 18px monospace" : "bold 13px monospace";
+    ctx.font = isCrit ? '400 24px "VT323", "Cousine", monospace' : '400 18px "VT323", "Cousine", monospace';
     const text = isHeal ? `+${Math.round(d.value)}` : `${Math.round(d.value)}`;
     ctx.lineWidth = isCrit ? 4 : 3;
     ctx.strokeStyle = "#090a0f";

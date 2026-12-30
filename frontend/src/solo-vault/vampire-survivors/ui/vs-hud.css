@@ -7,7 +7,7 @@
   z-index: 70;
   user-select: none;
   -webkit-user-select: none;
-  font-family: "Courier Prime", "JetBrains Mono", monospace;
+  font-family: "VT323", "Cousine", monospace;
 }
 
 .vs-xp-track {
@@ -52,8 +52,8 @@
   top: 50%;
   right: max(10px, env(safe-area-inset-right));
   transform: translateY(-50%);
-  font-size: 12px;
-  font-weight: 900;
+  font-size: 18px;
+  font-weight: 400;
   letter-spacing: 0.06em;
   color: #ffffff;
   text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
@@ -152,9 +152,9 @@
 }
 
 .vs-timer {
-  font-size: clamp(20px, 3vw, 28px);
-  font-weight: 900;
-  line-height: 1;
+  font-size: clamp(28px, 3.8vw, 38px);
+  font-weight: 400;
+  line-height: 0.92;
   letter-spacing: 0.08em;
   color: #ffffff;
   text-align: center;
@@ -178,8 +178,8 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 14px;
-  font-weight: 800;
+  font-size: 21px;
+  font-weight: 400;
   color: #f8fafc;
   font-variant-numeric: tabular-nums;
   text-shadow: 1.5px 1.5px 0 #000, -1px -1px 0 #000;
