@@ -7,6 +7,7 @@ import {dashboard,emailDecision,emailPassword,manage,requestAccess} from "./auth
 import {forgotPassword,resetPassword} from "./auth/reset";
 import {catalog} from "./engine/state";
 import {save} from "./saves";
+import {vsRoutes} from "./vampire-survivors";
 
 export const solo=new Hono<Scope>();
 solo.onError((err,c)=>{
@@ -38,6 +39,7 @@ solo.use("*",async(c,next)=>{
 
   await next();
 });
+solo.route("/vs",vsRoutes);
 solo.use("/admin",async(c,next)=>{if(c.var.user.role!=="OWNER"&&c.var.user.role!=="ADMIN")fail(403,"Admin only");await next();});
 solo.get("/admin",dashboard);
 solo.post("/admin",manage);

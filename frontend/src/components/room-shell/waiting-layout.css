@@ -1,0 +1,216 @@
+/* #08 Frosted Aurora Glass — Waiting Room ONLY ([data-lobby]) & Shared Rejoin Toast.
+ * NEVER applies when [data-playing] is active so every game keeps its native board & theme. */
+
+.aurora-shell .mt-room[data-lobby] {
+  max-width: none;
+  gap: 18px;
+  padding: 14px 0 0;
+}
+
+.aurora-shell[data-low-motion="true"] .mt-room[data-lobby] :is(.arc-switch button, .mt-caption, .mt-guard-chip, .point-book),
+.aurora-modal[data-low-motion="true"] .point-book {
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+}
+
+/* Shared #08 Waiting Room glass utilities */
+.mt-room[data-lobby] .wr-glass-bar,
+.mt-room[data-lobby] .wr-glass-panel {
+  border-radius: 16px;
+  border: 1px solid var(--glass-rim);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  background: var(--glass-panel-bg);
+}
+.mt-room[data-lobby] .wr-glass-bar {
+  background: var(--glass-bar-bg);
+}
+
+.mt-room[data-lobby] .wr-btn,
+.aurora-rejoin .wr-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f4f8fc;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 140ms, border-color 140ms, filter 140ms;
+}
+.mt-room[data-lobby] .wr-btn:hover:not(:disabled),
+.aurora-rejoin .wr-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.36);
+}
+.mt-room[data-lobby] .wr-btn:disabled,
+.aurora-rejoin .wr-btn:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+
+.mt-room[data-lobby] .wr-btn-mint,
+.aurora-rejoin .wr-btn-mint {
+  border-color: rgba(191, 255, 231, 0.72);
+  background: linear-gradient(180deg, #91f8d3, #73ecc4) #88f5cc;
+  color: #0c2524;
+  box-shadow: 0 0 20px rgba(136, 245, 204, 0.34);
+  font-weight: 800;
+}
+.mt-room[data-lobby] .wr-btn-mint:hover:not(:disabled),
+.aurora-rejoin .wr-btn-mint:hover:not(:disabled) {
+  filter: brightness(1.06);
+  background: linear-gradient(180deg, #91f8d3, #73ecc4) #88f5cc;
+}
+
+.mt-room[data-lobby] .wr-btn-gold {
+  border-color: rgba(246, 220, 148, 0.45);
+  background: rgba(246, 220, 148, 0.13);
+  color: #f6dc94;
+}
+.mt-room[data-lobby] .wr-btn-danger,
+.aurora-rejoin .wr-btn-danger {
+  border-color: rgba(255, 133, 148, 0.4);
+  background: rgba(255, 133, 148, 0.12);
+  color: #ff9eaa;
+}
+.mt-room[data-lobby] .wr-btn-danger:hover:not(:disabled),
+.aurora-rejoin .wr-btn-danger:hover:not(:disabled) {
+  background: rgba(255, 133, 148, 0.22);
+  border-color: rgba(255, 133, 148, 0.6);
+}
+
+/* Waiting Room Invite & Control Bar (RemoteGuideBanner) */
+.mt-room[data-lobby] .arc-invite {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 15px;
+  border: 1px solid var(--glass-rim);
+  background: var(--glass-bar-bg);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  font-size: 13px;
+}
+.mt-room[data-lobby] .arc-invite-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.mt-room[data-lobby] .arc-invite-code {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 5px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: var(--glass-input-bg);
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+.mt-room[data-lobby] .arc-invite-code strong {
+  font-family: var(--font-mono);
+  color: var(--cta-mint);
+  letter-spacing: 0.04em;
+}
+.mt-room[data-lobby] .arc-invite-group button {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-primary);
+  font-size: 12.5px;
+  font-weight: 700;
+  transition: background-color 140ms, border-color 140ms;
+}
+.mt-room[data-lobby] .arc-invite-group button:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.36);
+}
+
+/* Live Game Switcher Bar (Frosted Pills + Mint Active Rim) */
+.mt-room[data-lobby] .wr-switch-wrap {
+  display: grid;
+  gap: 7px;
+}
+.mt-room[data-lobby] .wr-switch-label {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding-left: 2px;
+}
+.mt-room[data-lobby] .arc-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.mt-room[data-lobby] .arc-switch button {
+  flex: 0 1 auto;
+  min-width: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  padding: 5px 12px 5px 6px;
+  color: var(--text-muted);
+  font-size: 12.5px;
+  font-weight: 700;
+  gap: 7px;
+  transition: background-color 140ms, border-color 140ms, color 140ms, box-shadow 140ms;
+}
+.mt-room[data-lobby] .arc-switch button:hover:not(:disabled) {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.13);
+  border-color: rgba(255, 255, 255, 0.34);
+}
+.mt-room[data-lobby] .arc-switch button[aria-pressed="true"] {
+  color: var(--cta-mint);
+  border-color: rgba(136, 245, 204, 0.78);
+  background: rgba(136, 245, 204, 0.16);
+  box-shadow: 0 0 16px rgba(136, 245, 204, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+.mt-room[data-lobby] .arc-switch .arc-art {
+  width: 26px;
+  max-width: 26px;
+  border-radius: 50%;
+}
+.mt-room[data-lobby] .arc-switch button span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mt-room[data-lobby] .arc-select {
+  border-radius: 13px;
+  border: 1px solid var(--glass-rim);
+  background: var(--glass-panel-bg);
+  backdrop-filter: var(--glass-filter);
+  -webkit-backdrop-filter: var(--glass-filter);
+  padding: 6px 10px;
+}
+.mt-room[data-lobby] .arc-select select {
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 13.5px;
+}
+.mt-room[data-lobby] .arc-select select option {
+  background: #141e33;
+  color: #f4f8fc;
+}
+

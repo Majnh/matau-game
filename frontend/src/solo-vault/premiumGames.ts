@@ -46,8 +46,32 @@ export const premiumGames: PremiumGame[] = [
     keywords: "joker poker roguelike deckbuilder",
     App: lazy(() => import("./SoloVaultApp")),
   },
+  {
+    slug: "vampire-survivors",
+    title: "Vampire Survivors",
+    description: {
+      vi: "Sinh tồn 30 phút trước biển quái Gothic, nâng 20 PowerUps & tiến hóa vũ khí càn quét 60 FPS.",
+      en: "Survive 30 minutes of gothic hordes, upgrade 20 PowerUps & evolve weapons at 60 FPS.",
+    },
+    genre: { vi: "Hành động Roguelite", en: "Action Roguelite" },
+    modes: ["solo", "coop"],
+    duration: { vi: "15–30 phút/ván", en: "15–30 min/run" },
+    longDescription: {
+      vi: "Phiên bản chuẩn gameplay gốc với 23 tướng kinh điển, 7 màn chơi, 22 thẻ Arcana, Shop 20 PowerUps hoàn vàng 100%, 18 công thức tiến hóa & hợp nhất, Rương Boss 1/3/5 món và lưu tiến độ đa thiết bị. Hỗ trợ Co-op trực tuyến cho 2–4 người.",
+      en: "Authentic survival gameplay featuring 23 classic characters, 7 stages, 22 Arcanas, 20-item PowerUp shop with 100% refund, 18 weapon evolutions & unions, 1/3/5-item Boss Chests, and cloud-synced progress. Play online co-op with 2–4 players.",
+    },
+    previews: [
+      { label: { vi: "Chiến đấu 60 FPS", en: "60 FPS Horde Combat" }, image: "/games/vampire-survivors/preview_1_combat.jpg" },
+      { label: { vi: "Tiến hóa vũ khí", en: "Weapon Evolutions" }, image: "/games/vampire-survivors/preview_2_evolutions.jpg" },
+      { label: { vi: "Chế độ Co-op 2–4P", en: "2–4P Online Co-op" }, image: "/games/vampire-survivors/preview_3_coop.jpg" },
+    ],
+    keywords: "vampire survivors gothic roguelite horde bullet heaven coop",
+    App: lazy(() => import("./vampire-survivors/VampireSurvivorsApp")),
+  },
 ];
 
 export function premiumLink(slug: string) {
-  return slug === "balatro" ? "/balatro" : "/solo?game=" + encodeURIComponent(slug);
+  if (slug === "balatro") return "/balatro";
+  if (slug === "vampire-survivors") return "/vampire-survivors";
+  return "/solo?game=" + encodeURIComponent(slug);
 }

@@ -1,4 +1,6 @@
 import { solo } from "./solo-vault";
+import { coopUpgrade } from "./solo-vault/vampire-survivors/coop-upgrade";
+export { VsCoopRoomServer } from "./solo-vault/vampire-survivors/coop-do";
 import { DurableObject } from "cloudflare:workers";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
@@ -11,6 +13,8 @@ import { archive } from "./db/schema";
 
 const app = new Hono<{ Bindings: Env }>();
 const origins = (env: Env) => env.ALLOWED_ORIGINS.split(",").map(s => s.trim());
+
+app.get("/api/solo/vs/coop/:code", c => coopUpgrade(c.req.raw, c.env, c.req.param("code")));
 
 app.use("/api/*", (c, next) => cors({
   origin: origins(c.env), allowMethods: ["GET", "POST", "OPTIONS"],

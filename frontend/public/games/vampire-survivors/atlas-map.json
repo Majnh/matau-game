@@ -1,0 +1,1175 @@
+{
+  "tileSize": 32,
+  "cols": 16,
+  "rows": 12,
+  "sprites": {
+    "hero_antonio": {
+      "x": 0,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "col": 0,
+      "row": 0
+    },
+    "hero_imelda": {
+      "x": 32,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "col": 1,
+      "row": 0
+    },
+    "hero_pasqualina": {
+      "x": 64,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "col": 2,
+      "row": 0
+    },
+    "hero_gennaro": {
+      "x": 96,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "col": 3,
+      "row": 0
+    },
+    "hero_arca": {
+      "x": 128,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "col": 4,
+      "row": 0
+    },
+    "hero_porta": {
+      "x": 160,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "col": 5,
+      "row": 0
+    },
+    "hero_poe": {
+      "x": 192,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "col": 6,
+      "row": 0
+    },
+    "hero_krochi": {
+      "x": 224,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "col": 7,
+      "row": 0
+    },
+    "hero_lama": {
+      "x": 256,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "col": 8,
+      "row": 0
+    },
+    "hero_clerici": {
+      "x": 288,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "col": 9,
+      "row": 0
+    },
+    "hero_dommario": {
+      "x": 320,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "col": 10,
+      "row": 0
+    },
+    "hero_christine": {
+      "x": 352,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "col": 11,
+      "row": 0
+    },
+    "hero_pugnala": {
+      "x": 384,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "col": 12,
+      "row": 0
+    },
+    "hero_giovanna": {
+      "x": 416,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "col": 13,
+      "row": 0
+    },
+    "hero_poppea": {
+      "x": 448,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "col": 14,
+      "row": 0
+    },
+    "hero_concetta": {
+      "x": 480,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "col": 15,
+      "row": 0
+    },
+    "hero_mortaccio": {
+      "x": 0,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "col": 0,
+      "row": 1
+    },
+    "hero_cavallo": {
+      "x": 32,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "col": 1,
+      "row": 1
+    },
+    "hero_ramba": {
+      "x": 64,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "col": 2,
+      "row": 1
+    },
+    "hero_osole": {
+      "x": 96,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "col": 3,
+      "row": 1
+    },
+    "hero_zi_assunta": {
+      "x": 128,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "col": 4,
+      "row": 1
+    },
+    "hero_sigma": {
+      "x": 160,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "col": 5,
+      "row": 1
+    },
+    "enemy_bat": {
+      "x": 0,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "col": 0,
+      "row": 2
+    },
+    "enemy_bat_red": {
+      "x": 32,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "col": 1,
+      "row": 2
+    },
+    "enemy_zombie": {
+      "x": 64,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "col": 2,
+      "row": 2
+    },
+    "enemy_skeleton": {
+      "x": 96,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "col": 3,
+      "row": 2
+    },
+    "enemy_ghost": {
+      "x": 128,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "col": 4,
+      "row": 2
+    },
+    "enemy_werewolf": {
+      "x": 160,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "col": 5,
+      "row": 2
+    },
+    "enemy_knight": {
+      "x": 192,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "col": 6,
+      "row": 2
+    },
+    "enemy_mummy": {
+      "x": 224,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "col": 7,
+      "row": 2
+    },
+    "enemy_plant": {
+      "x": 256,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "col": 8,
+      "row": 2
+    },
+    "enemy_medusa": {
+      "x": 288,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "col": 9,
+      "row": 2
+    },
+    "enemy_boss": {
+      "x": 320,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "col": 10,
+      "row": 2
+    },
+    "enemy_reaper": {
+      "x": 352,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "col": 11,
+      "row": 2
+    },
+    "gem_blue": {
+      "x": 0,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "col": 0,
+      "row": 3
+    },
+    "gem_green": {
+      "x": 32,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "col": 1,
+      "row": 3
+    },
+    "gem_red": {
+      "x": 64,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "col": 2,
+      "row": 3
+    },
+    "coin_gold": {
+      "x": 96,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "col": 3,
+      "row": 3
+    },
+    "chest": {
+      "x": 128,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "col": 4,
+      "row": 3
+    },
+    "coffin": {
+      "x": 160,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "col": 5,
+      "row": 3
+    },
+    "torch": {
+      "x": 192,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "col": 6,
+      "row": 3
+    },
+    "pickup_chicken": {
+      "x": 224,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "col": 7,
+      "row": 3
+    },
+    "pickup_vacuum": {
+      "x": 256,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "col": 8,
+      "row": 3
+    },
+    "pickup_rosary": {
+      "x": 288,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "col": 9,
+      "row": 3
+    },
+    "pickup_clock": {
+      "x": 320,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "col": 10,
+      "row": 3
+    },
+    "pickup_amulet": {
+      "x": 352,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "col": 11,
+      "row": 3
+    },
+    "tile_mad_forest": {
+      "x": 0,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "col": 0,
+      "row": 4
+    },
+    "tile_library": {
+      "x": 32,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "col": 1,
+      "row": 4
+    },
+    "tile_dairy": {
+      "x": 64,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "col": 2,
+      "row": 4
+    },
+    "tile_tower": {
+      "x": 96,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "col": 3,
+      "row": 4
+    },
+    "tile_cappella": {
+      "x": 128,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "col": 4,
+      "row": 4
+    },
+    "tile_moon": {
+      "x": 160,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "col": 5,
+      "row": 4
+    },
+    "tile_bone_zone": {
+      "x": 192,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "col": 6,
+      "row": 4
+    },
+    "item_whip": {
+      "x": 0,
+      "y": 160,
+      "w": 32,
+      "h": 32,
+      "col": 0,
+      "row": 5
+    },
+    "item_bloody_tear": {
+      "x": 32,
+      "y": 160,
+      "w": 32,
+      "h": 32,
+      "col": 1,
+      "row": 5
+    },
+    "item_magic_wand": {
+      "x": 64,
+      "y": 160,
+      "w": 32,
+      "h": 32,
+      "col": 2,
+      "row": 5
+    },
+    "item_holy_wand": {
+      "x": 96,
+      "y": 160,
+      "w": 32,
+      "h": 32,
+      "col": 3,
+      "row": 5
+    },
+    "item_knife": {
+      "x": 128,
+      "y": 160,
+      "w": 32,
+      "h": 32,
+      "col": 4,
+      "row": 5
+    },
+    "item_thousand_edge": {
+      "x": 160,
+      "y": 160,
+      "w": 32,
+      "h": 32,
+      "col": 5,
+      "row": 5
+    },
+    "item_axe": {
+      "x": 192,
+      "y": 160,
+      "w": 32,
+      "h": 32,
+      "col": 6,
+      "row": 5
+    },
+    "item_death_spiral": {
+      "x": 224,
+      "y": 160,
+      "w": 32,
+      "h": 32,
+      "col": 7,
+      "row": 5
+    },
+    "item_cross": {
+      "x": 256,
+      "y": 160,
+      "w": 32,
+      "h": 32,
+      "col": 8,
+      "row": 5
+    },
+    "item_heaven_sword": {
+      "x": 288,
+      "y": 160,
+      "w": 32,
+      "h": 32,
+      "col": 9,
+      "row": 5
+    },
+    "item_king_bible": {
+      "x": 320,
+      "y": 160,
+      "w": 32,
+      "h": 32,
+      "col": 10,
+      "row": 5
+    },
+    "item_unholy_vespers": {
+      "x": 352,
+      "y": 160,
+      "w": 32,
+      "h": 32,
+      "col": 11,
+      "row": 5
+    },
+    "item_fire_wand": {
+      "x": 384,
+      "y": 160,
+      "w": 32,
+      "h": 32,
+      "col": 12,
+      "row": 5
+    },
+    "item_hellfire": {
+      "x": 416,
+      "y": 160,
+      "w": 32,
+      "h": 32,
+      "col": 13,
+      "row": 5
+    },
+    "item_garlic": {
+      "x": 448,
+      "y": 160,
+      "w": 32,
+      "h": 32,
+      "col": 14,
+      "row": 5
+    },
+    "item_soul_eater": {
+      "x": 480,
+      "y": 160,
+      "w": 32,
+      "h": 32,
+      "col": 15,
+      "row": 5
+    },
+    "item_santa_water": {
+      "x": 0,
+      "y": 192,
+      "w": 32,
+      "h": 32,
+      "col": 0,
+      "row": 6
+    },
+    "item_la_borra": {
+      "x": 32,
+      "y": 192,
+      "w": 32,
+      "h": 32,
+      "col": 1,
+      "row": 6
+    },
+    "item_runetracer": {
+      "x": 64,
+      "y": 192,
+      "w": 32,
+      "h": 32,
+      "col": 2,
+      "row": 6
+    },
+    "item_no_future": {
+      "x": 96,
+      "y": 192,
+      "w": 32,
+      "h": 32,
+      "col": 3,
+      "row": 6
+    },
+    "item_lightning_ring": {
+      "x": 128,
+      "y": 192,
+      "w": 32,
+      "h": 32,
+      "col": 4,
+      "row": 6
+    },
+    "item_thunder_loop": {
+      "x": 160,
+      "y": 192,
+      "w": 32,
+      "h": 32,
+      "col": 5,
+      "row": 6
+    },
+    "item_pentagram": {
+      "x": 192,
+      "y": 192,
+      "w": 32,
+      "h": 32,
+      "col": 6,
+      "row": 6
+    },
+    "item_gorgeous_moon": {
+      "x": 224,
+      "y": 192,
+      "w": 32,
+      "h": 32,
+      "col": 7,
+      "row": 6
+    },
+    "item_gatti_amari": {
+      "x": 256,
+      "y": 192,
+      "w": 32,
+      "h": 32,
+      "col": 8,
+      "row": 6
+    },
+    "item_vicious_hunger": {
+      "x": 288,
+      "y": 192,
+      "w": 32,
+      "h": 32,
+      "col": 9,
+      "row": 6
+    },
+    "item_song_of_mana": {
+      "x": 320,
+      "y": 192,
+      "w": 32,
+      "h": 32,
+      "col": 10,
+      "row": 6
+    },
+    "item_mannajja": {
+      "x": 352,
+      "y": 192,
+      "w": 32,
+      "h": 32,
+      "col": 11,
+      "row": 6
+    },
+    "item_shadow_pinion": {
+      "x": 384,
+      "y": 192,
+      "w": 32,
+      "h": 32,
+      "col": 12,
+      "row": 6
+    },
+    "item_valkyrie_turner": {
+      "x": 416,
+      "y": 192,
+      "w": 32,
+      "h": 32,
+      "col": 13,
+      "row": 6
+    },
+    "item_peachone": {
+      "x": 448,
+      "y": 192,
+      "w": 32,
+      "h": 32,
+      "col": 14,
+      "row": 6
+    },
+    "item_ebony_wings": {
+      "x": 480,
+      "y": 192,
+      "w": 32,
+      "h": 32,
+      "col": 15,
+      "row": 6
+    },
+    "item_vandalier": {
+      "x": 0,
+      "y": 224,
+      "w": 32,
+      "h": 32,
+      "col": 0,
+      "row": 7
+    },
+    "item_phiera": {
+      "x": 32,
+      "y": 224,
+      "w": 32,
+      "h": 32,
+      "col": 1,
+      "row": 7
+    },
+    "item_eight_sparrow": {
+      "x": 64,
+      "y": 224,
+      "w": 32,
+      "h": 32,
+      "col": 2,
+      "row": 7
+    },
+    "item_phieraggi": {
+      "x": 96,
+      "y": 224,
+      "w": 32,
+      "h": 32,
+      "col": 3,
+      "row": 7
+    },
+    "item_clock_lancet": {
+      "x": 128,
+      "y": 224,
+      "w": 32,
+      "h": 32,
+      "col": 4,
+      "row": 7
+    },
+    "item_infinite_corridor": {
+      "x": 160,
+      "y": 224,
+      "w": 32,
+      "h": 32,
+      "col": 5,
+      "row": 7
+    },
+    "item_laurel": {
+      "x": 192,
+      "y": 224,
+      "w": 32,
+      "h": 32,
+      "col": 6,
+      "row": 7
+    },
+    "item_crimson_shroud": {
+      "x": 224,
+      "y": 224,
+      "w": 32,
+      "h": 32,
+      "col": 7,
+      "row": 7
+    },
+    "item_bone": {
+      "x": 256,
+      "y": 224,
+      "w": 32,
+      "h": 32,
+      "col": 8,
+      "row": 7
+    },
+    "item_cherry_bomb": {
+      "x": 288,
+      "y": 224,
+      "w": 32,
+      "h": 32,
+      "col": 9,
+      "row": 7
+    },
+    "item_carrello": {
+      "x": 320,
+      "y": 224,
+      "w": 32,
+      "h": 32,
+      "col": 10,
+      "row": 7
+    },
+    "item_celestial_dusting": {
+      "x": 352,
+      "y": 224,
+      "w": 32,
+      "h": 32,
+      "col": 11,
+      "row": 7
+    },
+    "item_vento_sacro": {
+      "x": 384,
+      "y": 224,
+      "w": 32,
+      "h": 32,
+      "col": 12,
+      "row": 7
+    },
+    "item_fuwalafuwaloo": {
+      "x": 416,
+      "y": 224,
+      "w": 32,
+      "h": 32,
+      "col": 13,
+      "row": 7
+    },
+    "item_victory_sword": {
+      "x": 448,
+      "y": 224,
+      "w": 32,
+      "h": 32,
+      "col": 14,
+      "row": 7
+    },
+    "item_sole_solution": {
+      "x": 480,
+      "y": 224,
+      "w": 32,
+      "h": 32,
+      "col": 15,
+      "row": 7
+    },
+    "item_spinach": {
+      "x": 0,
+      "y": 256,
+      "w": 32,
+      "h": 32,
+      "col": 0,
+      "row": 8
+    },
+    "item_armor": {
+      "x": 32,
+      "y": 256,
+      "w": 32,
+      "h": 32,
+      "col": 1,
+      "row": 8
+    },
+    "item_hollow_heart": {
+      "x": 64,
+      "y": 256,
+      "w": 32,
+      "h": 32,
+      "col": 2,
+      "row": 8
+    },
+    "item_pummarola": {
+      "x": 96,
+      "y": 256,
+      "w": 32,
+      "h": 32,
+      "col": 3,
+      "row": 8
+    },
+    "item_empty_tome": {
+      "x": 128,
+      "y": 256,
+      "w": 32,
+      "h": 32,
+      "col": 4,
+      "row": 8
+    },
+    "item_candelabrador": {
+      "x": 160,
+      "y": 256,
+      "w": 32,
+      "h": 32,
+      "col": 5,
+      "row": 8
+    },
+    "item_bracer": {
+      "x": 192,
+      "y": 256,
+      "w": 32,
+      "h": 32,
+      "col": 6,
+      "row": 8
+    },
+    "item_spellbinder": {
+      "x": 224,
+      "y": 256,
+      "w": 32,
+      "h": 32,
+      "col": 7,
+      "row": 8
+    },
+    "item_duplicator": {
+      "x": 256,
+      "y": 256,
+      "w": 32,
+      "h": 32,
+      "col": 8,
+      "row": 8
+    },
+    "item_wings": {
+      "x": 288,
+      "y": 256,
+      "w": 32,
+      "h": 32,
+      "col": 9,
+      "row": 8
+    },
+    "item_attractorb": {
+      "x": 320,
+      "y": 256,
+      "w": 32,
+      "h": 32,
+      "col": 10,
+      "row": 8
+    },
+    "item_clover": {
+      "x": 352,
+      "y": 256,
+      "w": 32,
+      "h": 32,
+      "col": 11,
+      "row": 8
+    },
+    "item_crown": {
+      "x": 384,
+      "y": 256,
+      "w": 32,
+      "h": 32,
+      "col": 12,
+      "row": 8
+    },
+    "item_stone_mask": {
+      "x": 416,
+      "y": 256,
+      "w": 32,
+      "h": 32,
+      "col": 13,
+      "row": 8
+    },
+    "item_skull_omaniac": {
+      "x": 448,
+      "y": 256,
+      "w": 32,
+      "h": 32,
+      "col": 14,
+      "row": 8
+    },
+    "item_tiragisu": {
+      "x": 480,
+      "y": 256,
+      "w": 32,
+      "h": 32,
+      "col": 15,
+      "row": 8
+    },
+    "item_torronas_box": {
+      "x": 0,
+      "y": 288,
+      "w": 32,
+      "h": 32,
+      "col": 0,
+      "row": 9
+    },
+    "item_silver_ring": {
+      "x": 32,
+      "y": 288,
+      "w": 32,
+      "h": 32,
+      "col": 1,
+      "row": 9
+    },
+    "item_gold_ring": {
+      "x": 64,
+      "y": 288,
+      "w": 32,
+      "h": 32,
+      "col": 2,
+      "row": 9
+    },
+    "item_metaglio_l": {
+      "x": 96,
+      "y": 288,
+      "w": 32,
+      "h": 32,
+      "col": 3,
+      "row": 9
+    },
+    "item_metaglio_r": {
+      "x": 128,
+      "y": 288,
+      "w": 32,
+      "h": 32,
+      "col": 4,
+      "row": 9
+    },
+    "item_attract_orb": {
+      "x": 320,
+      "y": 256,
+      "w": 32,
+      "h": 32,
+      "col": 10,
+      "row": 8
+    },
+    "item_skull_o_maniac": {
+      "x": 448,
+      "y": 256,
+      "w": 32,
+      "h": 32,
+      "col": 14,
+      "row": 8
+    },
+    "item_metaglio_left": {
+      "x": 96,
+      "y": 288,
+      "w": 32,
+      "h": 32,
+      "col": 3,
+      "row": 9
+    },
+    "item_metaglio_right": {
+      "x": 128,
+      "y": 288,
+      "w": 32,
+      "h": 32,
+      "col": 4,
+      "row": 9
+    },
+    "powerup_might": {
+      "x": 0,
+      "y": 320,
+      "w": 32,
+      "h": 32,
+      "col": 0,
+      "row": 10
+    },
+    "powerup_armor": {
+      "x": 32,
+      "y": 320,
+      "w": 32,
+      "h": 32,
+      "col": 1,
+      "row": 10
+    },
+    "powerup_maxHp": {
+      "x": 64,
+      "y": 320,
+      "w": 32,
+      "h": 32,
+      "col": 2,
+      "row": 10
+    },
+    "powerup_recovery": {
+      "x": 96,
+      "y": 320,
+      "w": 32,
+      "h": 32,
+      "col": 3,
+      "row": 10
+    },
+    "powerup_cooldown": {
+      "x": 128,
+      "y": 320,
+      "w": 32,
+      "h": 32,
+      "col": 4,
+      "row": 10
+    },
+    "powerup_area": {
+      "x": 160,
+      "y": 320,
+      "w": 32,
+      "h": 32,
+      "col": 5,
+      "row": 10
+    },
+    "powerup_speed": {
+      "x": 192,
+      "y": 320,
+      "w": 32,
+      "h": 32,
+      "col": 6,
+      "row": 10
+    },
+    "powerup_duration": {
+      "x": 224,
+      "y": 320,
+      "w": 32,
+      "h": 32,
+      "col": 7,
+      "row": 10
+    },
+    "powerup_amount": {
+      "x": 256,
+      "y": 320,
+      "w": 32,
+      "h": 32,
+      "col": 8,
+      "row": 10
+    },
+    "powerup_moveSpeed": {
+      "x": 288,
+      "y": 320,
+      "w": 32,
+      "h": 32,
+      "col": 9,
+      "row": 10
+    },
+    "powerup_magnet": {
+      "x": 320,
+      "y": 320,
+      "w": 32,
+      "h": 32,
+      "col": 10,
+      "row": 10
+    },
+    "powerup_luck": {
+      "x": 352,
+      "y": 320,
+      "w": 32,
+      "h": 32,
+      "col": 11,
+      "row": 10
+    },
+    "powerup_growth": {
+      "x": 384,
+      "y": 320,
+      "w": 32,
+      "h": 32,
+      "col": 12,
+      "row": 10
+    },
+    "powerup_greed": {
+      "x": 416,
+      "y": 320,
+      "w": 32,
+      "h": 32,
+      "col": 13,
+      "row": 10
+    },
+    "powerup_curse": {
+      "x": 448,
+      "y": 320,
+      "w": 32,
+      "h": 32,
+      "col": 14,
+      "row": 10
+    },
+    "powerup_revival": {
+      "x": 480,
+      "y": 320,
+      "w": 32,
+      "h": 32,
+      "col": 15,
+      "row": 10
+    },
+    "powerup_reroll": {
+      "x": 0,
+      "y": 352,
+      "w": 32,
+      "h": 32,
+      "col": 0,
+      "row": 11
+    },
+    "powerup_skip": {
+      "x": 32,
+      "y": 352,
+      "w": 32,
+      "h": 32,
+      "col": 1,
+      "row": 11
+    },
+    "powerup_banish": {
+      "x": 64,
+      "y": 352,
+      "w": 32,
+      "h": 32,
+      "col": 2,
+      "row": 11
+    },
+    "powerup_seal": {
+      "x": 96,
+      "y": 352,
+      "w": 32,
+      "h": 32,
+      "col": 3,
+      "row": 11
+    }
+  }
+}

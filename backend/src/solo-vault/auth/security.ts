@@ -21,7 +21,7 @@ export function fail(status:400|401|403|404|409|412|429|503,message:string):neve
 export const name=z.string().trim().toLowerCase().regex(/^[a-z0-9_]{3,32}$/);
 export const identity=z.object({username:name,email:z.string().trim().email().max(254).toLowerCase()});
 const sessionIssuer="matau-solo";
-const sessionClaims=z.object({sub:z.string().uuid(),ver:z.number().int().positive(),exp:z.number().int().positive()});
+const sessionClaims=z.object({sub:z.string().uuid(),ver:z.number().int().positive(),exp:z.number().int().positive(),jti:z.string().optional()});
 const passwordMinLength=6;
 export const accountPassword=z.string().max(256).refine(value=>value.trim().length>=passwordMinLength);
 export function config(e:Env):Config{
@@ -94,7 +94,12 @@ export async function login(c:Ctx){
 }
 async function issueSession(c:Ctx,u:User){
   const exp=Math.floor(Date.now()/1000)+86400;
-  const token=await sign({iss:sessionIssuer,sub:u.id,ver:u.version,exp,jti:random()},c.var.config.SOLO_JWT_SECRET,"HS256");
+  const jti=random(),db=c.var.config.DB;
+  const token=await sign({iss:sessionIssuer,sub:u.id,ver:u.version,exp,jti},c.var.config.SOLO_JWT_SECRET,"HS256");
+  await db.batch([
+    db.prepare("DELETE FROM solo_sessions WHERE expires_at<=?").bind(Date.now()),
+    db.prepare("INSERT INTO solo_sessions(jti,user_id,expires_at) VALUES(?,?,?)").bind(jti,u.id,exp*1000)
+  ]);
   return c.json({token,expiresAt:exp*1000,role:u.role,username:u.username});
 }
 export async function changePassword(c:Ctx){
@@ -117,12 +122,12 @@ export async function changePassword(c:Ctx){
   if(!updated?.meta.changes)fail(401,"Session revoked");
   return issueSession(c,{...user,version:user.version+1});
 }
-async function readSession(e:Config,token:string){
+export async function readSession(e:Config,token:string){
   const parts=token.split(".");
   if(parts.length===3){
     try{
-      const {sub,ver}=sessionClaims.parse(await verify(token,e.SOLO_JWT_SECRET,{alg:"HS256",iss:sessionIssuer}));
-      return {id:sub,version:ver};
+      const {sub,ver,jti}=sessionClaims.parse(await verify(token,e.SOLO_JWT_SECRET,{alg:"HS256",iss:sessionIssuer}));
+      return {id:sub,version:ver,jti};
     }catch{fail(401,"Sign in");}
   }
   // Sessions issued before JWT adoption retain their original expiration.

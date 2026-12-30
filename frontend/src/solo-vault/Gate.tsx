@@ -82,7 +82,9 @@ function PremiumPortal() {
   const [slug, select] = useState(() =>
     /^\/balatro\/?$/.test(location.pathname)
       ? "balatro"
-      : new URLSearchParams(location.search).get("game")
+      : /^\/vampire-survivors\/?$/.test(location.pathname)
+        ? "vampire-survivors"
+        : new URLSearchParams(location.search).get("game")
   );
   const game = premiumGames.find((item) => item.slug === slug);
   const [login, setLogin] = useState(false);

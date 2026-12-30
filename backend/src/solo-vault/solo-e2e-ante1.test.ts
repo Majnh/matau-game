@@ -1,6 +1,4 @@
-import { readFileSync } from "node:fs";
-import { build } from "esbuild";
-import { convertV4MiniflareOptions, Miniflare, Response } from "miniflare";
+import { soloTestWorker } from "./solo-test-worker";
 import { expect, it } from "vitest";
 import type { PlayingCard as Card, SoloCatalog, SoloSnapshot } from "../contracts/solo";
 import { evaluate } from "./engine/hand-eval";
@@ -31,69 +29,8 @@ function pickBestFive(hand: Card[]): number[] {
 }
 
 it("verifies the configured admin login, Master Unlock stage select, full Ante 1 playthrough, F5 Auto-Save & VI/EN toggle", async () => {
-  const bundle = await build({
-    entryPoints: ["src/index.ts"],
-    external: ["cloudflare:*", "node:*"],
-    bundle: true,
-    format: "esm",
-    platform: "browser",
-    write: false,
-  });
-  const password = crypto.randomUUID();
-  const origin = "http://localhost:5173";
-  const inbox:{to:string[];html:string}[]=[];
-  const mf = new Miniflare(
-    convertV4MiniflareOptions({
-      modules: true,
-      script: bundle.outputFiles[0]!.text,
-      compatibilityDate: "2025-02-14",
-      compatibilityFlags: ["nodejs_compat"],
-      cf: false,
-      bindings: {
-        ALLOWED_ORIGINS: origin,
-        ENVIRONMENT: "development",
-        SOLO_ADMIN_EMAIL: "admin@example.org",
-        SOLO_APPROVER_EMAIL: "admin@example.org",
-        SOLO_ADMIN_USERNAME: "e2e_admin", RESEND_API_KEY:crypto.randomUUID(),
-        SOLO_ADMIN_PASSWORD: password,
-        SOLO_JWT_SECRET: "matau-e2e-test-jwt-secret-minimum-32-characters",
-        PUBLIC_API_URL: "http://localhost:8787",
-      },
-      durableObjects: { MATAU_ROOM: { className: "MaTauRoomServer", useSQLite: true } },
-      d1Databases: ["DB"],
-      outboundService:async req=>{
-        if(req.url!=="https://api.resend.com/emails")return new Response(null,{status:403});
-        inbox.push(await req.json() as typeof inbox[number]);
-        return Response.json({id:"test"});
-      },
-    })
-  );
-
-  const api = async <T>(path: string, body?: unknown, token = "", expectedStatus?:number): Promise<T> => {
-    const res = await mf.dispatchFetch(`http://localhost:8787/api/solo/${path}`, {
-      method: body !== undefined ? "POST" : "GET",
-      headers: {
-        Origin: origin,
-        "Content-Type": "application/json",
-        Authorization: token ? `Bearer ${token}` : "",
-      },
-      body: body !== undefined ? JSON.stringify(body) : undefined,
-    });
-    if(expectedStatus===undefined)expect(res.status, `API ${path} failed`).toBeLessThan(300);
-    else expect(res.status, `API ${path} returned the wrong status`).toBe(expectedStatus);
-    return (await res.json()) as T;
-  };
-
+  const {mf,api,db,inbox,password}=await soloTestWorker();
   try {
-    const db = await mf.getD1Database("DB");
-    const sql = readFileSync("migrations/0002_solo.sql", "utf8")
-      .replace(/\s+/g, " ")
-      .trim()
-      .replace(/; (?=CREATE )/g, ";\n");
-    await db.exec(sql);
-    await db.exec(readFileSync("migrations/0004_solo_alternate_saves.sql","utf8").replace(/\s+/g," ").trim());
-
-    await db.exec(readFileSync("migrations/0005_solo_owner.sql","utf8"));
     await api("request-access",{username:"solo_test",email:"player@example.org"});
     expect(inbox[0]?.to).toEqual(["admin@example.org"]);
     const link=inbox[0]!.html.match(/href="([^"]+action=approve)"/)![1]!.replaceAll("&amp;","&");

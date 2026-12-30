@@ -37,6 +37,7 @@ it("runs single-use email decisions, accounts and isolated CAS saves in workerd 
       .bind(originalId,"solo_admin",admin,await hash(password),Date.now()).run();
     await db.prepare("UPDATE solo_saves SET revision=17 WHERE user_id=?").bind(originalId).run();
     await db.exec(readFileSync("migrations/0005_solo_owner.sql","utf8"));
+    await db.exec(readFileSync("migrations/0007_solo_sessions.sql","utf8"));
     expect(await db.prepare("SELECT revision FROM solo_saves WHERE user_id=?").bind(originalId).first("revision")).toBe(17);
     const login=async(username:string,password:string,ip?:string)=>{
       const r=await call("login",{username,password},"",ip);expect(r.status).toBe(200);

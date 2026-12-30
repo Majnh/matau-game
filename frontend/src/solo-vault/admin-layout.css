@@ -1,0 +1,159 @@
+/* #08 Frosted Aurora Glass — Admin Panel (/admin, Ref 08) */
+.vault-admin {
+  padding-top: 18px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  font-size: 14.5px;
+  overflow-wrap: anywhere;
+}
+
+.admin-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.admin-hero-title h1 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: clamp(20px, 2.6vw, 28px);
+  font-weight: 850;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+.admin-hero-sub {
+  margin-top: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  color: var(--text-muted);
+}
+.admin-hero-sub strong { color: var(--text-primary); font-weight: 800; }
+
+.admin-nav, .admin-actions, .admin-row, .admin-filter, .admin-create {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+}
+.admin-row { justify-content: space-between; }
+
+/* 4 Frosted KPI Cards */
+.admin-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.admin-kpi {
+  padding: 16px 18px;
+  display: grid;
+  gap: 8px;
+}
+.admin-kpi[data-highlight="true"] {
+  border-color: rgba(246, 220, 148, 0.52);
+  box-shadow: var(--glass-shadow), 0 0 22px rgba(246, 220, 148, 0.14);
+}
+.admin-kpi-label {
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--text-muted);
+}
+.admin-kpi-val {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.admin-kpi-val strong {
+  font-family: var(--font-mono);
+  font-size: clamp(24px, 2.6vw, 32px);
+  font-weight: 900;
+  line-height: 1;
+  color: var(--text-primary);
+}
+.admin-kpi-note { font-size: 12.5px; font-weight: 750; color: var(--text-muted); }
+.admin-kpi-note[data-tone="mint"] { color: var(--cta-mint); }
+.admin-kpi-note[data-tone="gold"] { color: var(--accent-gold-soft); }
+.admin-kpi-note[data-tone="danger"] { color: var(--accent-danger); }
+
+/* Sections & Lists */
+.admin-section {
+  padding: clamp(14px, 1.8vw, 20px);
+  min-width: 0;
+}
+.admin-section h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin-bottom: 12px;
+}
+.admin-count {
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--cta-mint);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.admin-role {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-weight: 850;
+  font-size: 11px;
+  letter-spacing: 0.03em;
+  border: 1px solid rgba(246, 220, 148, 0.45);
+  background: rgba(246, 220, 148, 0.16);
+  color: var(--accent-gold-soft);
+}
+.admin-role[data-role="ADMIN"] {
+  border-color: rgba(136, 245, 204, 0.48);
+  background: rgba(136, 245, 204, 0.15);
+  color: var(--cta-mint);
+}
+
+.admin-status-pill {
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 750;
+  border: 1px solid rgba(255, 133, 148, 0.45);
+  background: rgba(255, 133, 148, 0.14);
+  color: var(--accent-danger);
+}
+.admin-status-pill[data-active="true"] {
+  border-color: rgba(136, 245, 204, 0.48);
+  background: rgba(136, 245, 204, 0.14);
+  color: var(--cta-mint);
+}
+
+.admin-columns {
+  display: grid;
+  grid-template-columns: 1.2fr 0.9fr;
+  gap: 16px;
+  align-items: start;
+}
+.admin-row {
+  padding: 12px 14px;
+  margin-top: 9px;
+  border-radius: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(16, 24, 42, 0.44);
+}
+.admin-row strong { font-size: 15px; font-weight: 800; color: var(--text-primary); }
+.admin-row p { color: var(--text-muted); font-size: 13px; margin-top: 2px; }
+.admin-note { color: var(--accent-gold-soft) !important; font-style: italic; }
+.admin-empty { color: var(--text-muted); font-size: 13.5px; padding: 8px 2px; }
+

@@ -21,6 +21,14 @@ class_name = "MaTauRoomServer"
 tag = "v1"
 new_sqlite_classes = ["MaTauRoomServer"]
 
+[[durable_objects.bindings]]
+name = "VS_COOP_ROOM"
+class_name = "VsCoopRoomServer"
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["VsCoopRoomServer"]
+
 [[d1_databases]]
 binding = "DB"
 database_name = "matau-game-db"
