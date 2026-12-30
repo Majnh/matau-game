@@ -1,17 +1,19 @@
-/* Vampire Survivors Gothic Pixel UI — 1:1 Original Layout & Palette */
+/* Vampire Survivors Standalone Game UI — Strictly Isolated from Outer Website Shell */
 .vs-root {
   position: fixed;
   inset: 0;
   z-index: 40;
+  isolation: isolate;
+  contain: layout style;
   background-color: #180208;
   background-image:
-    radial-gradient(circle at 50% 42%, rgba(210, 12, 48, 0.14) 0%, rgba(36, 3, 12, 0.42) 64%, rgba(10, 1, 5, 0.84) 100%),
+    radial-gradient(circle at 50% 44%, rgba(160, 0, 28, 0.04) 0%, rgba(28, 2, 10, 0.24) 72%, rgba(8, 1, 4, 0.62) 100%),
     url('/games/vampire-survivors/menu-bg.jpg');
   background-size: cover;
   background-position: center;
   image-rendering: pixelated;
   color: #f8f4e8;
-  font-family: "Courier New", "Consolas", "Be Vietnam Pro", monospace;
+  font-family: "Courier Prime", "JetBrains Mono", "Be Vietnam Pro", monospace;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -21,38 +23,31 @@
 
 .vs-root *,
 .vs-root *::before,
-.vs-root *::after {
-  box-sizing: border-box;
-}
+.vs-root *::after { box-sizing: border-box; }
 
 .vs-pixel-title {
-  font-family: "Georgia", "Times New Roman", serif;
+  font-family: "Cinzel", "Georgia", "Times New Roman", serif;
   font-weight: 900;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  text-shadow:
-    3px 3px 0 #1b0307,
-    -2px -2px 0 #1b0307,
-    2px -2px 0 #1b0307,
-    -2px 2px 0 #1b0307,
-    0 5px 18px rgba(0, 0, 0, 0.65);
+  text-shadow: 3px 3px 0 #1b0307, -2px -2px 0 #1b0307, 2px -2px 0 #1b0307, -2px 2px 0 #1b0307, 0 5px 18px rgba(0, 0, 0, 0.65);
 }
 
-/* Authentic Periwinkle-Slate Panel + Thin Golden Pixel Frame with Corner Pips */
+/* Authentic Periwinkle-Slate Panel + Thin Golden Pixel Frame + 4 Gold Corner Pips */
 .vs-panel {
   position: relative;
   background: linear-gradient(180deg, #62689c 0%, #565c8e 100%);
   border: 2.5px solid #edd164;
   outline: 2px solid #16110a;
-  box-shadow:
-    inset 0 0 0 1.5px #33385d,
-    0 12px 28px rgba(0, 0, 0, 0.72);
-  border-radius: 2px;
+  box-shadow: inset 0 0 0 1.5px #33385d, 0 12px 28px rgba(0, 0, 0, 0.72);
+  border-radius: 0;
 }
 
-.vs-panel--dark {
-  background: linear-gradient(180deg, #4b517f 0%, #383e66 100%);
-}
+.vs-panel::before,
+.vs-panel::after { content: ""; position: absolute; inset: -4px; pointer-events: none; z-index: 4; }
+.vs-panel::before { background: linear-gradient(#fff28a, #e2b434) top left / 7px 7px no-repeat, linear-gradient(#fff28a, #e2b434) top right / 7px 7px no-repeat; }
+.vs-panel::after { background: linear-gradient(#fff28a, #e2b434) bottom left / 7px 7px no-repeat, linear-gradient(#fff28a, #e2b434) bottom right / 7px 7px no-repeat; }
+.vs-panel--dark { background: linear-gradient(180deg, #4b517f 0%, #383e66 100%); }
 
 .vs-panel-title {
   text-align: center;
@@ -64,7 +59,7 @@
   padding: 10px 14px 6px;
 }
 
-/* Top Bar — Authentic Centered Cluster: [QUIT/REFUND] [GOLD BAG] [OPTIONS/BACK] */
+/* Top Bar — Authentic Centered Cluster */
 .vs-topbar {
   display: flex;
   align-items: center;
@@ -76,12 +71,7 @@
   flex-wrap: wrap;
 }
 
-.vs-topbar--spread {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  gap: 10px;
-}
-
+.vs-topbar--spread { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; }
 .vs-topbar-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .vs-topbar-group--center { justify-content: center; }
 .vs-topbar-group--right { justify-content: flex-end; }
@@ -104,7 +94,7 @@
   text-shadow: 2px 2px 0 #000;
 }
 
-/* Authentic Pixel-Rounded Beveled Buttons matching Screenshots #1 & #2 */
+/* Pure Original Vampire Survivors Button Palette (Blue / Emerald Green / Crimson Red) */
 .vs-btn {
   display: inline-flex;
   align-items: center;
@@ -123,10 +113,7 @@
   outline: 2px solid #16100a;
   border-radius: 6px;
   cursor: pointer;
-  box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.35),
-    inset 0 -3px 0 rgba(0, 0, 0, 0.32),
-    0 3px 0 #110b07;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), inset 0 -3px 0 rgba(0, 0, 0, 0.32), 0 3px 0 #110b07;
   transition: transform 55ms ease, filter 75ms ease;
   text-decoration: none;
 }
@@ -139,13 +126,13 @@
 .vs-btn--green { background: linear-gradient(180deg, #5be86a 0%, #2eb73e 100%); }
 .vs-btn--red { background: linear-gradient(180deg, #e2443c 0%, #a51f1c 100%); }
 .vs-btn--gold { background: linear-gradient(180deg, #e5a92c 0%, #a56c12 100%); }
-.vs-btn--purple { background: linear-gradient(180deg, #7355e8 0%, #4d32b5 100%); }
+.vs-btn--purple { background: linear-gradient(180deg, #4b6ff6 0%, #2b45b8 100%); }
 .vs-btn--slate { background: linear-gradient(180deg, #646f92 0%, #434c6b 100%); }
 .vs-btn--lg { padding: 11px 28px; font-size: 18px; }
 .vs-btn--sm { padding: 6px 14px; font-size: 13px; }
 .vs-btn--pill { padding: 4px 16px; font-size: 12px; border-radius: 999px; text-transform: lowercase; }
 
-/* Main Menu — 1:1 Pyramid Composition */
+/* Main Menu Pyramid Composition */
 .vs-menu-stage {
   position: relative;
   flex: 1;
@@ -166,11 +153,7 @@
   line-height: 0.96;
   color: #ffe05c;
   -webkit-text-stroke: 2px #3c080a;
-  text-shadow:
-    0 4px 0 #240307,
-    2px 2px 0 #5c1808,
-    -2px -2px 0 #5c1808,
-    0 0 22px rgba(255, 200, 64, 0.55);
+  text-shadow: 0 4px 0 #240307, 2px 2px 0 #5c1808, -2px -2px 0 #5c1808, 0 0 22px rgba(255, 200, 64, 0.55);
 }
 
 .vs-menu-center {
@@ -183,59 +166,14 @@
   margin-top: auto;
 }
 
-.vs-start-wrap {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-}
+.vs-start-wrap { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 12px; }
+.vs-start-tick { width: 22px; height: 5px; background: #ffffff; border: 1.5px solid #18080a; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.6); }
+.vs-start-btn { min-width: clamp(210px, 34vw, 270px); min-height: 52px; font-size: 21px; letter-spacing: 0.08em; }
 
-.vs-start-tick {
-  width: 22px;
-  height: 5px;
-  background: #ffffff;
-  border: 1.5px solid #18080a;
-  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.6);
-}
-
-.vs-start-btn {
-  min-width: clamp(210px, 34vw, 270px);
-  min-height: 52px;
-  font-size: 21px;
-  letter-spacing: 0.08em;
-}
-
-.vs-menu-pyramid {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  flex-wrap: wrap;
-  width: 100%;
-}
-
-.vs-powerup-cta {
-  min-width: 196px;
-  min-height: 54px;
-  font-size: 19px;
-  letter-spacing: 0.05em;
-}
-
-.vs-menu-side-btn {
-  min-width: 152px;
-  min-height: 44px;
-  font-size: 14px;
-}
-
-.vs-menu-pills {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  padding-top: 4px;
-}
+.vs-menu-pyramid { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; width: 100%; }
+.vs-powerup-cta { min-width: 196px; min-height: 54px; font-size: 19px; letter-spacing: 0.05em; }
+.vs-menu-side-btn { min-width: 152px; min-height: 44px; font-size: 14px; }
+.vs-menu-pills { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; padding-top: 4px; }
 
 .vs-version-tag {
   position: fixed;
@@ -248,11 +186,4 @@
   pointer-events: none;
 }
 
-.vs-coop-badge {
-  font-size: 10px;
-  padding: 2px 6px;
-  background: #14100d;
-  border: 1px solid #f5c956;
-  color: #ffe882;
-  border-radius: 3px;
-}
+.vs-coop-badge { font-size: 10px; padding: 2px 6px; background: #14100d; border: 1px solid #f5c956; color: #ffe882; border-radius: 3px; }

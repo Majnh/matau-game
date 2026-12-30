@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import type { VsHeroStats } from "../data/catalog-characters";
 import { VS_PASSIVES, VS_WEAPONS } from "../data/catalog-weapons";
-import type { VsLevelUpOption } from "../engine/sim-types";
+import type { VsHudSlotItem, VsLevelUpOption } from "../engine/sim-types";
 import { VS_COPY, type VsLang } from "./vs-i18n";
+import { findEvoMatch, VsLoadoutBar } from "./VsLoadoutBar";
 import { VsSpriteIcon } from "./VsSpriteIcon";
 import { VsStatSidebar } from "./VsStatSidebar";
 
@@ -18,6 +19,9 @@ export interface VsLevelUpModalProps {
   heroSpriteKey?: string;
   heroName?: string;
   stats?: VsHeroStats;
+  ownedWeapons?: readonly VsHudSlotItem[];
+  ownedPassives?: readonly VsHudSlotItem[];
+  maxSlots?: number;
   showCoopRibbons?: boolean;
   onPick: (index: number) => void;
   onReroll: () => void;
@@ -43,10 +47,12 @@ function getChoiceMeta(opt: VsLevelUpOption, lang: VsLang) {
 
 export function VsLevelUpModal({
   level, choices, rerollsLeft, skipsLeft, banishesLeft, lang,
-  timeoutSec, turnLabel, heroSpriteKey, heroName, stats, showCoopRibbons,
+  timeoutSec, turnLabel, heroSpriteKey, heroName, stats,
+  ownedWeapons = [], ownedPassives = [], maxSlots = 6, showCoopRibbons,
   onPick, onReroll, onSkip, onBanish,
 }: VsLevelUpModalProps) {
   const t = VS_COPY[lang];
+  const vi = lang === "vi";
   const [banishMode, setBanishMode] = useState(false);
 
   useEffect(() => {
@@ -75,14 +81,10 @@ export function VsLevelUpModal({
           <aside className="vs-lvl-left">
             {heroSpriteKey && (
               <div className="vs-lvl-hero-box">
-                <VsSpriteIcon spriteKey={heroSpriteKey} size={48} />
+                <VsSpriteIcon spriteKey={heroSpriteKey} size={46} />
                 <div style={{ minWidth: 0 }}>
-                  <div style={{ fontWeight: 900, fontSize: 13.5, color: "#fff8dc", textShadow: "1px 1px 0 #000" }}>
-                    {heroName ?? "Hero"}
-                  </div>
-                  <div style={{ fontSize: 11.5, fontWeight: 800, color: "#ffef62", textShadow: "1px 1px 0 #000" }}>
-                    LV {level}
-                  </div>
+                  <div style={{ fontWeight: 900, fontSize: 13.5, color: "#fff8dc", textShadow: "1px 1px 0 #000" }}>{heroName ?? "Hero"}</div>
+                  <div style={{ fontSize: 11.5, fontWeight: 800, color: "#ffef62", textShadow: "1px 1px 0 #000" }}>LV {level}</div>
                 </div>
               </div>
             )}
@@ -92,9 +94,9 @@ export function VsLevelUpModal({
 
         <div className="vs-lvl-center-wrap">
           {ribbon}
-          <div className="vs-panel vs-modal-card" style={{ width: "min(520px, 100%)" }}>
+          <div className="vs-panel vs-modal-card" style={{ width: "min(600px, 100%)" }}>
             <div className="vs-panel-title">
-              {turnLabel ?? t.levelUpTitle} <span style={{ color: "#ffef62", fontSize: "0.8em" }}>LV {level}</span>
+              {turnLabel ?? t.levelUpTitle} <span style={{ color: "#ffef62", fontSize: "0.82em" }}>LV {level}</span>
             </div>
 
             {typeof timeoutSec === "number" && (
@@ -103,6 +105,9 @@ export function VsLevelUpModal({
                 <span className="vs-turn-timer-text">⏳ {Math.ceil(Math.max(0, timeoutSec))}s</span>
               </div>
             )}
+
+            {/* Always-visible Owned Weapons & Passives Loadout Strip (Desktop & Mobile!) */}
+            <VsLoadoutBar weapons={ownedWeapons} passives={ownedPassives} maxSlots={maxSlots} lang={lang} />
 
             {banishMode && (
               <div style={{ background: "#7f1d1d", color: "#fecaca", padding: "6px 12px", fontSize: 12, fontWeight: 800, textAlign: "center" }}>
@@ -113,50 +118,73 @@ export function VsLevelUpModal({
             <div className="vs-lvl-list">
               {choices.map((opt, idx) => {
                 const meta = getChoiceMeta(opt, lang);
-                const pairIcon = opt.evoPairKey ? (VS_PASSIVES[opt.evoPairKey]?.icon ?? VS_WEAPONS[opt.evoPairKey]?.icon ?? "✦") : null;
-                const pairName = opt.evoPairKey ? (VS_PASSIVES[opt.evoPairKey]?.name ?? VS_WEAPONS[opt.evoPairKey]?.name ?? opt.evoPairKey) : null;
-                const evoName = opt.evoResultKey ? VS_WEAPONS[opt.evoResultKey]?.name : null;
+                const evo = findEvoMatch(opt.kind, opt.key, opt.nextLevel, ownedWeapons, ownedPassives);
+                const isReady = Boolean(opt.evoReady || evo?.readyNow);
+                const isSynergy = Boolean(evo?.partnerOwned);
+                const cardCls = banishMode
+                  ? "vs-lvl-card vs-lvl-card--banish"
+                  : isReady
+                    ? "vs-lvl-card vs-lvl-card--evo-ready"
+                    : isSynergy
+                      ? "vs-lvl-card vs-lvl-card--evo-match"
+                      : "vs-lvl-card";
+
                 return (
                   <button
                     key={`${opt.kind}-${opt.key}-${idx}`}
                     type="button"
-                    className={banishMode ? "vs-lvl-card vs-lvl-card--banish" : "vs-lvl-card"}
+                    className={cardCls}
                     onClick={() => { if (banishMode) { setBanishMode(false); onBanish(idx); } else onPick(idx); }}
                   >
-                    <span className="vs-icon-box" style={{ width: 46, height: 46 }}>
-                      <VsSpriteIcon spriteKey={meta.spriteKey} size={36} fallback={meta.icon} />
+                    <span className="vs-icon-box" style={{ width: 48, height: 48, borderColor: isReady ? "#ff5e78" : isSynergy ? "#ffd84d" : undefined }}>
+                      <VsSpriteIcon spriteKey={meta.spriteKey} size={38} fallback={meta.icon} />
                     </span>
+
                     <div style={{ minWidth: 0 }}>
                       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6, flexWrap: "wrap" }}>
-                        <span style={{ fontWeight: 900, fontSize: 14.5, color: "#ffffff" }}>{meta.name}</span>
-                        <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-                          {opt.isNew ? <span className="vs-tag vs-tag--new">{t.newTag}</span> : opt.kind === "weapon" || opt.kind === "passive" ? <span className="vs-tag vs-tag--lv">LV {opt.nextLevel}</span> : null}
-                          {opt.evoReady && <span className="vs-tag vs-tag--evo">⚡ {t.evoReady}</span>}
+                        <span style={{ fontWeight: 900, fontSize: 15, color: "#ffffff" }}>{meta.name}</span>
+                        <span style={{ display: "inline-flex", alignItems: "center", gap: 4, flexWrap: "wrap" }}>
+                          {opt.isNew ? (
+                            <span className="vs-tag vs-tag--new">{t.newTag}</span>
+                          ) : opt.kind === "weapon" || opt.kind === "passive" ? (
+                            <span className="vs-tag vs-tag--lv">{vi ? `ĐANG CẦM · LV ${opt.nextLevel}` : `OWNED · LV ${opt.nextLevel}`}</span>
+                          ) : null}
+                          {isReady ? (
+                            <span className="vs-tag vs-tag--evo">🔥 {vi ? "ĐỦ BỘ TIẾN HÓA!" : "EVOLUTION READY!"}</span>
+                          ) : isSynergy ? (
+                            <span className="vs-tag vs-tag--synergy">⚡ {vi ? "KHỚP TIẾN HÓA!" : "EVO SYNERGY!"}</span>
+                          ) : null}
                         </span>
                       </div>
-                      <div style={{ fontSize: 12, color: "#f8fafc", marginTop: 4 }}>{meta.desc}</div>
-                      {pairIcon && pairName && (
-                        <div style={{ fontSize: 11.5, color: "#ffef78", marginTop: 4, fontWeight: 800, display: "flex", alignItems: "center", gap: 4, flexWrap: "wrap" }}>
-                          <span>evo:</span>
-                          <VsSpriteIcon spriteKey={`item_${opt.evoPairKey}`} size={16} fallback={pairIcon} />
-                          <span>{pairName}</span>
-                          {evoName && opt.evoResultKey && (
-                            <>
-                              <span>→</span>
-                              <VsSpriteIcon spriteKey={`item_${opt.evoResultKey}`} size={16} fallback="✨" />
-                              <span>{evoName}</span>
-                            </>
-                          )}
+
+                      <div style={{ fontSize: 12.5, color: "#f8fafc", marginTop: 3 }}>{meta.desc}</div>
+
+                      {evo && (
+                        <div className={isReady || isSynergy ? "vs-evo-bar vs-evo-bar--hot" : "vs-evo-bar"}>
+                          <span className="vs-evo-parts">
+                            {evo.ingredients.map((ing, i) => (
+                              <span key={ing.key} className="vs-evo-part">
+                                {i > 0 && <span className="vs-evo-op">+</span>}
+                                <VsSpriteIcon spriteKey={`item_${ing.key}`} size={18} />
+                                <span style={{ color: ing.owned || ing.isSelf ? "#86efac" : "#cbd5e1" }}>
+                                  {ing.name}{ing.owned ? " ✓" : ""}
+                                </span>
+                              </span>
+                            ))}
+                          </span>
+                          <span className="vs-evo-op">→</span>
+                          <span className="vs-evo-result">
+                            <VsSpriteIcon spriteKey={`item_${evo.evolvedKey}`} size={20} />
+                            <span>{evo.evolvedName}</span>
+                          </span>
                         </div>
                       )}
                     </div>
+
                     <span style={{ fontSize: 11, fontWeight: 900, color: "#fff8dc", opacity: 0.78 }}>[{idx + 1}]</span>
                   </button>
                 );
               })}
-              <div style={{ textAlign: "center", fontSize: 11.5, color: "#e5e8f8", marginTop: 4, opacity: 0.9 }}>
-                {lang === "vi" ? "Tăng May mắn (Luck) để có cơ hội nhận 4 lựa chọn." : "Increase your Luck for a chance to get 4 choices."}
-              </div>
             </div>
 
             <div style={{ padding: "8px 12px", borderTop: "2px solid rgba(240,206,86,0.45)", display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>

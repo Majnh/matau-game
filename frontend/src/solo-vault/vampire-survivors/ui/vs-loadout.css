@@ -1,0 +1,138 @@
+/* Current Loadout Bar & Bold Evolution Synergy Highlights inside Level-Up Modal */
+.vs-loadout-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px 14px;
+  background: rgba(16, 20, 38, 0.86);
+  border-top: 1.5px solid rgba(237, 209, 100, 0.45);
+  border-bottom: 1.5px solid rgba(237, 209, 100, 0.45);
+}
+
+.vs-loadout-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.vs-loadout-lbl {
+  min-width: 92px;
+  font-size: 11px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #ffe882;
+  text-shadow: 1px 1px 0 #000;
+}
+
+.vs-loadout-chips {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  flex: 1;
+}
+
+.vs-loadout-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px 2px 4px;
+  background: #232a47;
+  border: 1.5px solid #7d89b3;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #ffffff;
+  text-shadow: 1px 1px 0 #000;
+}
+
+.vs-loadout-chip--pair {
+  background: #3d3110;
+  border-color: #ffd84d;
+  box-shadow: 0 0 8px rgba(255, 216, 77, 0.35);
+}
+
+.vs-loadout-chip--evo {
+  background: #521325;
+  border-color: #ff6b8b;
+  box-shadow: 0 0 10px rgba(255, 90, 128, 0.45);
+}
+
+.vs-loadout-name { max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vs-loadout-lv { color: #ffef62; font-size: 10px; font-weight: 900; }
+.vs-loadout-spark { font-size: 11px; color: #ffe047; }
+.vs-loadout-empty { font-size: 11px; color: #94a3b8; font-style: italic; }
+
+/* Evolution Synergy & Evolution Ready Card Highlights */
+.vs-lvl-card--evo-match {
+  background: linear-gradient(180deg, #5d5128 0%, #44391a 100%);
+  border-color: #ffe24a;
+  box-shadow: inset 0 0 0 1.5px #ffd026, 0 0 14px rgba(255, 214, 56, 0.42);
+}
+
+.vs-lvl-card--evo-ready {
+  background: linear-gradient(180deg, #6e2236 0%, #4a1524 100%);
+  border-color: #ff8a3d;
+  box-shadow: inset 0 0 0 2px #ffdf4d, 0 0 18px rgba(255, 98, 72, 0.65);
+}
+
+.vs-tag--synergy {
+  background: linear-gradient(90deg, #d97706, #facc15);
+  color: #160c02;
+  text-shadow: none;
+  box-shadow: 0 0 8px rgba(250, 204, 21, 0.55);
+}
+
+/* Visual Evolution Formula Bar at Bottom of Each Level-Up Card */
+.vs-evo-bar {
+  margin-top: 6px;
+  padding: 4px 8px;
+  background: rgba(16, 20, 34, 0.72);
+  border: 1.5px solid rgba(203, 213, 225, 0.28);
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.vs-evo-bar--hot {
+  background: rgba(24, 14, 8, 0.85);
+  border-color: #ffdf4d;
+  box-shadow: inset 0 0 10px rgba(255, 210, 60, 0.18);
+}
+
+.vs-evo-parts { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+.vs-evo-part { display: inline-flex; align-items: center; gap: 3px; }
+.vs-evo-op { color: #fde047; font-weight: 900; margin: 0 2px; }
+.vs-evo-result { display: inline-flex; align-items: center; gap: 4px; color: #ffe866; font-weight: 900; }
+
+/* Clearer HUD Slot Level Number & Evolution Pair Spark */
+.vs-slot-lv {
+  position: absolute;
+  right: 1px;
+  bottom: 0;
+  padding: 0 2px;
+  font-size: 9.5px;
+  line-height: 1.1;
+  font-weight: 900;
+  color: #ffef62;
+  background: rgba(6, 8, 16, 0.82);
+  text-shadow: 1px 1px 0 #000;
+}
+
+.vs-slot-lv--max { color: #ff6b8b; }
+
+.vs-slot-spark {
+  position: absolute;
+  top: -1px;
+  left: 1px;
+  font-size: 9px;
+  line-height: 1;
+  color: #ffe047;
+  text-shadow: 0 0 4px #000;
+}

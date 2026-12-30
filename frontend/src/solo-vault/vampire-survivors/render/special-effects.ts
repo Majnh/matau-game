@@ -120,13 +120,26 @@ export function drawSpecial(
     drawAtlasSpriteRotated(c, atlas, "item_victory_sword", x, y, 1.15, p.angle + t * 4);
     return;
   } else {
-    const isBomb = k === "peachone" || k === "ebony_wings" || k === "vandalier" || k === "cherry_bomb";
+    const isBird = k === "peachone" || k === "ebony_wings" || k === "vandalier";
+    const isBomb = isBird || k === "cherry_bomb";
+    if (isBird) {
+      // Authentic Vampire Survivors pastel-rainbow arcing barrage trails (Ref 05!)
+      const cols = k === "vandalier" ? ["#ff7ab6", "#ffe875", "#7af0ff", "#a7ff83"] : k === "ebony_wings" ? ["#b77aff", "#64d8ff"] : ["#ffffff", "#a8eeff"];
+      for (let i = 0; i < cols.length; i++) {
+        c.strokeStyle = cols[i]!;
+        c.lineWidth = 3;
+        c.beginPath();
+        c.moveTo(-42 + i * 12, -140 * (1 - t));
+        c.quadraticCurveTo(-18 + i * 10, -70, 0, 0);
+        c.stroke();
+      }
+    }
     if (isBomb) {
-      c.fillStyle = k === "ebony_wings" ? "rgba(148, 72, 255, 0.28)" : "rgba(255, 198, 88, 0.28)";
-      c.strokeStyle = k === "ebony_wings" ? "#d69cff" : "#ffe49e";
+      c.fillStyle = k === "ebony_wings" ? "rgba(148, 72, 255, 0.28)" : "rgba(255, 224, 118, 0.28)";
+      c.strokeStyle = k === "ebony_wings" ? "#d69cff" : "#ffe89e";
       c.lineWidth = 3;
       c.beginPath();
-      c.arc(0, 0, Math.max(20, r * (0.55 + 0.45 * t)), 0, Math.PI * 2);
+      c.arc(0, 0, Math.max(22, r * (0.55 + 0.45 * t)), 0, Math.PI * 2);
       c.fill();
       c.stroke();
     }

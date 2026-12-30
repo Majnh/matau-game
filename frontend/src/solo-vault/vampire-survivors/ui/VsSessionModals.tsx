@@ -1,4 +1,5 @@
 import { VS_CHARACTER_MAP } from "../data/catalog-characters";
+import { VS_PASSIVES, VS_WEAPONS } from "../data/catalog-weapons";
 import { VsUpgradeModal } from "./VsUpgradeModal";
 import type { VsPrefs, VsRunSummary } from "../../../contracts/vampire-survivors";
 import { vsAudio } from "../audio/vs-audio";
@@ -66,6 +67,13 @@ export function VsSessionModals({
           heroSpriteKey={sim.player.spriteKey}
           heroName={VS_CHARACTER_MAP[sim.charKey]?.name ?? sim.charKey}
           stats={sim.stats}
+          maxSlots={sim.maxSlots}
+          ownedWeapons={sim.weapons.map((w) => ({
+            key: w.key, level: w.level, maxLevel: w.evolved ? 1 : VS_WEAPONS[w.key]?.levels.length ?? 8, evolved: w.evolved,
+          }))}
+          ownedPassives={sim.passives.map((p) => ({
+            key: p.key, level: p.level, maxLevel: VS_PASSIVES[p.key]?.maxLevel ?? 5,
+          }))}
           onPick={(idx) => {
             const opt = sim.levelUpChoices[idx];
             if (opt) applyLevelUpOption(sim, opt);
@@ -100,6 +108,8 @@ export function VsSessionModals({
         <VsChestModal
           chest={sim.pendingChest}
           lang={prefs.language}
+          openerSpriteKey={sim.player.spriteKey}
+          openerName={VS_CHARACTER_MAP[sim.charKey]?.name ?? sim.charKey}
           onDone={() => {
             sim.pendingChest = null;
             vsAudio.playUiClick();

@@ -60,9 +60,9 @@ export function drawStageBackdrop(
       const sx = Math.round(tx * TILE_DRAW_SIZE - minWorldX);
       const isForestRoad = stageKey === "mad_forest" && (((tx % 18) + 18) % 18 === 0);
       const key = isForestRoad ? "tile_mad_forest_road" : style.tileKey;
-      if (!drawAtlasTile(ctx, atlas, key, sx, sy, TILE_DRAW_SIZE)) {
+      if (!drawAtlasTile(ctx, atlas, key, sx, sy, TILE_DRAW_SIZE + 1)) {
         ctx.fillStyle = (tx + ty) & 1 ? style.baseColor : style.accentColor;
-        ctx.fillRect(sx, sy, TILE_DRAW_SIZE, TILE_DRAW_SIZE);
+        ctx.fillRect(sx, sy, TILE_DRAW_SIZE + 1, TILE_DRAW_SIZE + 1);
       }
       const h = tileHash(tx, ty);
       if (stageKey === "mad_forest" && !isForestRoad) {

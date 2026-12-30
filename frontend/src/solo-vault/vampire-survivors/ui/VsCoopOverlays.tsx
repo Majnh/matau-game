@@ -21,6 +21,8 @@ export interface VsCoopOverlayView {
   pendingChest?: VsPendingChest | null;
   arcanas: number[];
   myWeapons: [string, number][];
+  myPassives?: [string, number][];
+  maxSlots?: number;
 }
 
 export interface VsCoopOverlaysProps {
@@ -166,6 +168,13 @@ export function VsCoopOverlays({
         turnLabel={t.coopYourTurn}
         heroSpriteKey={pickerSpriteKey}
         heroName={pickerName}
+        maxSlots={view.maxSlots ?? lobby.maxWeaponsPerPlayer}
+        ownedWeapons={view.myWeapons.map(([k, lv]) => ({
+          key: k, level: lv, maxLevel: VS_WEAPONS[k]?.evolved ? 1 : VS_WEAPONS[k]?.levels.length ?? 8, evolved: VS_WEAPONS[k]?.evolved,
+        }))}
+        ownedPassives={(view.myPassives ?? []).map(([k, lv]) => ({
+          key: k, level: lv, maxLevel: VS_PASSIVES[k]?.maxLevel ?? 5,
+        }))}
         showCoopRibbons
         onPick={(i) => onChoose(i, "pick")}
         onReroll={() => onChoose(0, "reroll")}

@@ -106,6 +106,7 @@ export function readCoopView(client: CoopClient): { hud: VsCoopHudSnapshot; over
           : s.levelUpChoices.map(({ kind, key, nextLevel }) => ({ kind, key, nextLevel })),
         richChoices: s.levelUpChoices, chestTier: s.pendingChest?.tier, pendingChest: s.pendingChest,
         arcanas: s.arcanas.slice(), myWeapons: me.weapons.map((w) => [w.key, w.level]),
+        myPassives: me.passives.map((p) => [p.key, p.level]), maxSlots: s.maxSlots,
       },
     };
   }
@@ -144,6 +145,7 @@ export function readCoopView(client: CoopClient): { hud: VsCoopHudSnapshot; over
       modal: snap.modal, level: snap.teamLevel, activePickerSlot: snap.activePickerSlot,
       pickerTimeoutSec: snap.pickerTimeoutSec, choices: snap.modalChoices ?? [],
       chestTier: snap.chestTier, arcanas: snap.arcanas ?? [], myWeapons: me?.weapons ?? [],
+      myPassives: me?.passives ?? [], maxSlots: lobby.maxWeaponsPerPlayer,
     },
   };
 }

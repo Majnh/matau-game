@@ -144,16 +144,17 @@ export function VsCoopSession(props: VsCoopSessionProps) {
       const client = clientRef.current, canvas = canvasRef.current;
       if (client && canvas) {
         const dpr = Math.min(2, window.devicePixelRatio || 1), w = window.innerWidth, h = window.innerHeight;
+        const zoom = w >= 900 ? 1.45 : 1.1, vw = w / zoom, vh = h / zoom;
         if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
           canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr);
         }
-        if (client.host) { client.host.state.viewW = Math.max(360, w); client.host.state.viewH = Math.max(320, h); }
+        if (client.host) { client.host.state.viewW = Math.max(360, vw); client.host.state.viewH = Math.max(320, vh); }
         input.getMoveVector(moveVec);
-        const renderState = client.frame(dt, moveVec, w, h);
+        const renderState = client.frame(dt, moveVec, vw, vh);
         const ctx = canvas.getContext("2d");
         if (ctx && renderState && rendererRef.current) {
-          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          rendererRef.current.render(ctx, atlasRef.current, renderState, w, h, dt, {
+          ctx.setTransform(dpr * zoom, 0, 0, dpr * zoom, 0, 0);
+          rendererRef.current.render(ctx, atlasRef.current, renderState, vw, vh, dt, {
             showDamageNumbers: prefsRef.current.damageNumbers, screenShake: prefsRef.current.screenShake,
           });
         }

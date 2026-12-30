@@ -16,6 +16,7 @@ import { VS_COPY } from "./ui/vs-i18n";
 import "./ui/vs-theme.css";
 import "./ui/vs-selection.css";
 import "./ui/vs-dialogs.css";
+import "./ui/vs-loadout.css";
 import "./ui/vs-coop.css";
 import "./ui/vs-coop-hud.css";
 import { VsCoopSession } from "./VsCoopSession";

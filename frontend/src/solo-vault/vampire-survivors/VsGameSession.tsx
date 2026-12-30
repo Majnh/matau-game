@@ -146,12 +146,15 @@ export function VsGameSession({
         const dpr = Math.min(2, window.devicePixelRatio || 1);
         const w = window.innerWidth;
         const h = window.innerHeight;
+        const zoom = w >= 900 ? 1.5 : 1.12;
+        const vw = w / zoom;
+        const vh = h / zoom;
         if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
           canvas.width = Math.floor(w * dpr);
           canvas.height = Math.floor(h * dpr);
         }
-        sim.viewW = w;
-        sim.viewH = h;
+        sim.viewW = vw;
+        sim.viewH = vh;
 
         if (sim.modal === "NONE") {
           acc += dtReal;
@@ -171,8 +174,8 @@ export function VsGameSession({
 
         const ctx = canvas.getContext("2d");
         if (ctx && rendererRef.current) {
-          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          rendererRef.current.render(ctx, atlasRef.current, toRenderState(sim), w, h, dtReal, {
+          ctx.setTransform(dpr * zoom, 0, 0, dpr * zoom, 0, 0);
+          rendererRef.current.render(ctx, atlasRef.current, toRenderState(sim), vw, vh, dtReal, {
             showDamageNumbers: prefsRef.current.damageNumbers,
             screenShake: prefsRef.current.screenShake,
           });

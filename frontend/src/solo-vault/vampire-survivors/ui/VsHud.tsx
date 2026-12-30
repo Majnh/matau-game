@@ -1,6 +1,7 @@
 import { memo, useEffect, useRef, useState } from "react";
 import "./vs-hud.css";
 import { VsSpriteIcon } from "./VsSpriteIcon";
+import { hasOwnedEvoPair } from "./VsLoadoutBar";
 import { VS_PASSIVES, VS_WEAPONS } from "../data/catalog-weapons";
 
 import type { VsHudSlotItem, VsHudSnapshot } from "../engine/sim-types";
@@ -111,18 +112,29 @@ export function useVsHudSnapshot(readSnapshot: () => VsHudSnapshot, active = tru
   return snap;
 }
 
-export function InventoryRow({ items, maxSlots }: { items: readonly VsHudSlotItem[]; maxSlots: number }) {
+export function InventoryRow({
+  items,
+  maxSlots,
+  allWeapons,
+  allPassives,
+}: {
+  items: readonly VsHudSlotItem[];
+  maxSlots: number;
+  allWeapons?: readonly VsHudSlotItem[];
+  allPassives?: readonly VsHudSlotItem[];
+}) {
   return (
     <div className="vs-inv-row">
       {[0, 1, 2, 3, 4, 5].map((idx) => {
         const locked = idx >= maxSlots;
         const item = locked ? undefined : items[idx];
         const maxLv = item?.maxLevel ?? 8;
-        const dots = item ? Math.min(8, Math.max(1, item.level)) : 0;
+        const isMax = Boolean(item && (item.evolved || item.level >= maxLv));
+        const paired = Boolean(item && !item.evolved && allWeapons && allPassives && hasOwnedEvoPair(item.key, allWeapons, allPassives));
         return (
           <div
             key={idx}
-            className={locked ? "vs-slot vs-slot--locked" : item?.evolved ? "vs-slot vs-slot--evolved" : "vs-slot"}
+            className={locked ? "vs-slot vs-slot--locked" : item?.evolved ? "vs-slot vs-slot--evolved" : paired ? "vs-slot vs-slot--paired" : "vs-slot"}
             title={item ? `${(VS_WEAPONS[item.key] ?? VS_PASSIVES[item.key])?.name ?? item.key} Lv.${item.level}` : undefined}
           >
             {item && (
@@ -130,17 +142,13 @@ export function InventoryRow({ items, maxSlots }: { items: readonly VsHudSlotIte
                 <span className="vs-slot-glyph">
                   <VsSpriteIcon
                     spriteKey={`item_${item.key}`}
-                    size={22}
+                    size={24}
                     fallback={item.icon ?? ITEM_GLYPHS[item.key] ?? item.key.slice(0, 2).toUpperCase()}
                   />
                 </span>
-                <span className="vs-slot-dots">
-                  {Array.from({ length: dots }, (_, d) => (
-                    <span
-                      key={d}
-                      className={item.evolved || item.level >= maxLv ? "vs-slot-dot vs-slot-dot--max" : "vs-slot-dot"}
-                    />
-                  ))}
+                {paired && <span className="vs-slot-spark">⚡</span>}
+                <span className={isMax ? "vs-slot-lv vs-slot-lv--max" : "vs-slot-lv"}>
+                  {item.evolved ? "★" : item.level}
                 </span>
               </>
             )}
@@ -177,8 +185,8 @@ export const VsHud = memo(function VsHud({ snapshot, lang = "vi", onPause }: VsH
       {/* Sub-header: 6+6 Slots | Pixel Timer | Kills & Gold + Pause */}
       <div className="vs-hud-bar">
         <div className="vs-inv-grid">
-          <InventoryRow items={snapshot.weapons} maxSlots={maxSlots} />
-          <InventoryRow items={snapshot.passives} maxSlots={maxSlots} />
+          <InventoryRow items={snapshot.weapons} maxSlots={maxSlots} allWeapons={snapshot.weapons} allPassives={snapshot.passives} />
+          <InventoryRow items={snapshot.passives} maxSlots={maxSlots} allWeapons={snapshot.weapons} allPassives={snapshot.passives} />
         </div>
 
         <div className="vs-timer">

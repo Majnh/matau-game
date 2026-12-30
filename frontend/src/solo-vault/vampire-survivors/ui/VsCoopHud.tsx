@@ -67,8 +67,18 @@ export const VsCoopHud = memo(function VsCoopHud({ snapshot, lang, onOpenOptions
                     <VsSpriteIcon spriteKey={inCoffin ? "coffin" : (m.spriteKey ?? "hero_antonio")} size={26} />
                   </div>
                   <div className="vs-inv-grid vs-inv-grid--compact">
-                    <InventoryRow items={m.weapons ?? (m.isSelf ? snapshot.weapons : [])} maxSlots={maxSlots} />
-                    <InventoryRow items={m.passives ?? (m.isSelf ? snapshot.passives : [])} maxSlots={maxSlots} />
+                    <InventoryRow
+                      items={m.weapons ?? (m.isSelf ? snapshot.weapons : [])}
+                      maxSlots={maxSlots}
+                      allWeapons={m.weapons ?? (m.isSelf ? snapshot.weapons : [])}
+                      allPassives={m.passives ?? (m.isSelf ? snapshot.passives : [])}
+                    />
+                    <InventoryRow
+                      items={m.passives ?? (m.isSelf ? snapshot.passives : [])}
+                      maxSlots={maxSlots}
+                      allWeapons={m.weapons ?? (m.isSelf ? snapshot.weapons : [])}
+                      allPassives={m.passives ?? (m.isSelf ? snapshot.passives : [])}
+                    />
                   </div>
                 </div>
               );
