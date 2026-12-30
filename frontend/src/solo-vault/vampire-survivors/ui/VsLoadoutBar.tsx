@@ -1,6 +1,5 @@
 import { VS_EVOLUTION_RECIPES, VS_PASSIVES, VS_WEAPONS, type VsEvolutionRecipe } from "../data/catalog-weapons";
 import type { VsHudSlotItem } from "../engine/sim-types";
-import type { VsLang } from "./vs-i18n";
 import { VsSpriteIcon } from "./VsSpriteIcon";
 
 export interface EvoMatchInfo {
@@ -71,69 +70,67 @@ export function hasOwnedEvoPair(
   });
 }
 
-export function VsLoadoutBar({
+function LoadoutRow({ items, defaultMax }: { items: readonly VsHudSlotItem[]; defaultMax: number }) {
+  if (items.length === 0) return <div className="vs-hl-row vs-hl-row--empty">—</div>;
+  return (
+    <div className="vs-hl-row">
+      {items.map((it) => {
+        const total = it.evolved ? 1 : Math.min(8, Math.max(1, it.maxLevel ?? defaultMax));
+        const name = (VS_WEAPONS[it.key] ?? VS_PASSIVES[it.key])?.name ?? it.key;
+        return (
+          <div key={it.key} className="vs-hl-item" title={`${name} Lv.${it.level}/${total}`}>
+            <VsSpriteIcon spriteKey={`item_${it.key}`} size={26} />
+            <div className="vs-pip-grid">
+              {Array.from({ length: total }, (_, idx) => {
+                const filled = it.evolved || idx < it.level;
+                return (
+                  <span
+                    key={idx}
+                    className={it.evolved ? "vs-pip vs-pip--evo" : filled ? "vs-pip vs-pip--on" : "vs-pip"}
+                  />
+                );
+              })}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Exact Image-4 Top-Left Grey Box: Hero Sprite + Owned Weapons & Passives with Checked Level Boxes */
+export function VsHeroLoadoutCard({
+  heroSpriteKey,
+  heroName,
+  level,
   weapons,
   passives,
-  maxSlots = 6,
-  lang,
+  compact = false,
 }: {
+  heroSpriteKey?: string;
+  heroName?: string;
+  level: number;
   weapons: readonly VsHudSlotItem[];
   passives: readonly VsHudSlotItem[];
-  maxSlots?: number;
-  lang: VsLang;
+  compact?: boolean;
 }) {
-  const vi = lang === "vi";
   return (
-    <div className="vs-loadout-bar">
-      <div className="vs-loadout-row">
-        <span className="vs-loadout-lbl">
-          {vi ? "Vũ khí" : "Weapons"} ({weapons.length}/{maxSlots})
-        </span>
-        <div className="vs-loadout-chips">
-          {weapons.map((w) => {
-            const name = VS_WEAPONS[w.key]?.name ?? w.key;
-            const paired = !w.evolved && hasOwnedEvoPair(w.key, weapons, passives);
-            return (
-              <span
-                key={w.key}
-                className={w.evolved ? "vs-loadout-chip vs-loadout-chip--evo" : paired ? "vs-loadout-chip vs-loadout-chip--pair" : "vs-loadout-chip"}
-                title={name}
-              >
-                <VsSpriteIcon spriteKey={`item_${w.key}`} size={18} />
-                <span className="vs-loadout-name">{name}</span>
-                <span className="vs-loadout-lv">{w.evolved ? "EVO" : `Lv${w.level}/${w.maxLevel ?? 8}`}</span>
-                {paired && <span className="vs-loadout-spark" title={vi ? "Đã có đồ ghép tiến hóa!" : "Evolution pair owned!"}>⚡</span>}
-              </span>
-            );
-          })}
-          {weapons.length === 0 && <span className="vs-loadout-empty">{vi ? "Chưa có" : "None"}</span>}
+    <div className={compact ? "vs-hl-card vs-hl-card--compact" : "vs-hl-card"}>
+      {heroSpriteKey && (
+        <div className="vs-hl-hero">
+          <VsSpriteIcon spriteKey={heroSpriteKey} size={compact ? 42 : 56} />
+          <div style={{ minWidth: 0 }}>
+            <div style={{ fontWeight: 800, fontSize: 13.5, color: "#ffffff", textShadow: "1px 1px 0 #14151c" }}>
+              {heroName ?? "Hero"}
+            </div>
+            <div style={{ fontSize: 12, fontWeight: 700, color: "#ffef62", textShadow: "1px 1px 0 #14151c" }}>
+              LV {level}
+            </div>
+          </div>
         </div>
-      </div>
-
-      <div className="vs-loadout-row">
-        <span className="vs-loadout-lbl">
-          {vi ? "Bị động" : "Passives"} ({passives.length}/{maxSlots})
-        </span>
-        <div className="vs-loadout-chips">
-          {passives.map((p) => {
-            const name = VS_PASSIVES[p.key]?.name ?? p.key;
-            const paired = hasOwnedEvoPair(p.key, weapons, passives);
-            return (
-              <span
-                key={p.key}
-                className={paired ? "vs-loadout-chip vs-loadout-chip--pair" : "vs-loadout-chip"}
-                title={name}
-              >
-                <VsSpriteIcon spriteKey={`item_${p.key}`} size={18} />
-                <span className="vs-loadout-name">{name}</span>
-                <span className="vs-loadout-lv">Lv{p.level}/{p.maxLevel ?? 5}</span>
-                {paired && <span className="vs-loadout-spark">⚡</span>}
-              </span>
-            );
-          })}
-          {passives.length === 0 && <span className="vs-loadout-empty">{vi ? "Chưa có bị động" : "No passives yet"}</span>}
-        </div>
-      </div>
+      )}
+      <LoadoutRow items={weapons} defaultMax={8} />
+      <LoadoutRow items={passives} defaultMax={5} />
     </div>
   );
 }

@@ -9,7 +9,7 @@
   justify-content: center;
   border-bottom: 2px solid var(--slot-color, #f0ce56);
 }
-.vs-inv-grid--compact .vs-slot { width: 21px; height: 21px; }
+.vs-inv-grid--compact .vs-slot { width: 28px; height: 28px; }
 
 .vs-coop-corner-tags {
   position: absolute;

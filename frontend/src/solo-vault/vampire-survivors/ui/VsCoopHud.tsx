@@ -72,12 +72,14 @@ export const VsCoopHud = memo(function VsCoopHud({ snapshot, lang, onOpenOptions
                       maxSlots={maxSlots}
                       allWeapons={m.weapons ?? (m.isSelf ? snapshot.weapons : [])}
                       allPassives={m.passives ?? (m.isSelf ? snapshot.passives : [])}
+                      compact
                     />
                     <InventoryRow
                       items={m.passives ?? (m.isSelf ? snapshot.passives : [])}
                       maxSlots={maxSlots}
                       allWeapons={m.weapons ?? (m.isSelf ? snapshot.weapons : [])}
                       allPassives={m.passives ?? (m.isSelf ? snapshot.passives : [])}
+                      compact
                     />
                   </div>
                 </div>

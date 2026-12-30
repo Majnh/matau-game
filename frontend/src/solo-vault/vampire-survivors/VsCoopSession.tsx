@@ -144,7 +144,7 @@ export function VsCoopSession(props: VsCoopSessionProps) {
       const client = clientRef.current, canvas = canvasRef.current;
       if (client && canvas) {
         const dpr = Math.min(2, window.devicePixelRatio || 1), w = window.innerWidth, h = window.innerHeight;
-        const zoom = w >= 900 ? 1.45 : 1.1, vw = w / zoom, vh = h / zoom;
+        const zoom = w >= 1600 ? 1.82 : w >= 1024 ? 1.7 : 1.1, vw = w / zoom, vh = h / zoom;
         if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
           canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr);
         }

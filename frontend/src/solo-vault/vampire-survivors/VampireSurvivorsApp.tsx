@@ -1,5 +1,4 @@
 import { vsError } from "./ui/vs-errors";
-import { useI18n } from "../../i18n/use-i18n";
 import { useState } from "react";
 import type { VsStageModifiers } from "../../contracts/vampire-survivors";
 import type { SoloSession } from "../api/soloClient";
@@ -48,7 +47,6 @@ export default function VampireSurvivorsApp({ session }: { session: SoloSession 
   const [compendiumTab, setCompendiumTab] = useState<"collection" | "unlocks" | "bestiary" | null>(null);
   const [runNonce, setRunNonce] = useState(0);
 
-  const { locale } = useI18n();
   if (!snap) {
     return (
       <div className="vs-root" style={{ alignItems: "center", justifyContent: "center", padding: 20 }}>
@@ -58,14 +56,14 @@ export default function VampireSurvivorsApp({ session }: { session: SoloSession 
           </div>
           {loadErr ? (
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-              <div style={{ color: "#fca5a5", fontSize: 13 }}>{vsError(loadErr, locale)}</div>
+              <div style={{ color: "#fca5a5", fontSize: 13 }}>{vsError(loadErr, "en")}</div>
               <button type="button" className="vs-btn vs-btn--green" onClick={() => void loadProfile()}>
-                {VS_COPY[locale].retry}
+                {VS_COPY.en.retry}
               </button>
-              <a href="/solo" className="vs-btn vs-btn--slate">{VS_COPY[locale].backToVault}</a>
+              <a href="/solo" className="vs-btn vs-btn--slate">{VS_COPY.en.backToVault}</a>
             </div>
           ) : (
-            <div style={{ fontSize: 14, color: "#fde68a" }}>{VS_COPY[locale].loadingSave}</div>
+            <div style={{ fontSize: 14, color: "#fde68a" }}>{VS_COPY.en.loadingSave}</div>
           )}
         </div>
       </div>
@@ -73,7 +71,8 @@ export default function VampireSurvivorsApp({ session }: { session: SoloSession 
   }
 
   const profile = snap.profile;
-  const lang = profile.prefs.language;
+  const lang = "en" as const;
+  const vsPrefs = { ...profile.prefs, language: "en" as const };
 
   return (
     <div className="vs-root">
@@ -154,7 +153,7 @@ export default function VampireSurvivorsApp({ session }: { session: SoloSession 
           charKey={selectedChar}
           stageKey={selectedStage}
           modifiers={selectedMods}
-          prefs={profile.prefs}
+          prefs={vsPrefs}
           onUpdatePrefs={updatePrefs}
           onSubmitRun={submitRun}
           onExitToMenu={() => { vsAudio.stopBgm(); setScreen("MENU"); }}
@@ -165,7 +164,7 @@ export default function VampireSurvivorsApp({ session }: { session: SoloSession 
         <VsCoopSession
           session={session}
           profile={profile}
-          prefs={profile.prefs}
+          prefs={vsPrefs}
           initialCode={initialCoopCode}
           onUpdatePrefs={updatePrefs}
           onSubmitRun={submitRun}
@@ -181,7 +180,7 @@ export default function VampireSurvivorsApp({ session }: { session: SoloSession 
       )}
 
       {optionsOpen && screen !== "PLAYING" && screen !== "COOP" && (
-        <VsOptionsModal prefs={profile.prefs} onUpdate={updatePrefs} onClose={() => setOptionsOpen(false)} />
+        <VsOptionsModal prefs={vsPrefs} onUpdate={updatePrefs} onClose={() => setOptionsOpen(false)} />
       )}
 
       {compendiumTab && screen !== "PLAYING" && screen !== "COOP" && (

@@ -117,19 +117,19 @@ export function InventoryRow({
   maxSlots,
   allWeapons,
   allPassives,
+  compact = false,
 }: {
   items: readonly VsHudSlotItem[];
   maxSlots: number;
   allWeapons?: readonly VsHudSlotItem[];
   allPassives?: readonly VsHudSlotItem[];
+  compact?: boolean;
 }) {
   return (
     <div className="vs-inv-row">
       {[0, 1, 2, 3, 4, 5].map((idx) => {
         const locked = idx >= maxSlots;
         const item = locked ? undefined : items[idx];
-        const maxLv = item?.maxLevel ?? 8;
-        const isMax = Boolean(item && (item.evolved || item.level >= maxLv));
         const paired = Boolean(item && !item.evolved && allWeapons && allPassives && hasOwnedEvoPair(item.key, allWeapons, allPassives));
         return (
           <div
@@ -138,19 +138,13 @@ export function InventoryRow({
             title={item ? `${(VS_WEAPONS[item.key] ?? VS_PASSIVES[item.key])?.name ?? item.key} Lv.${item.level}` : undefined}
           >
             {item && (
-              <>
-                <span className="vs-slot-glyph">
-                  <VsSpriteIcon
-                    spriteKey={`item_${item.key}`}
-                    size={24}
-                    fallback={item.icon ?? ITEM_GLYPHS[item.key] ?? item.key.slice(0, 2).toUpperCase()}
-                  />
-                </span>
-                {paired && <span className="vs-slot-spark">⚡</span>}
-                <span className={isMax ? "vs-slot-lv vs-slot-lv--max" : "vs-slot-lv"}>
-                  {item.evolved ? "★" : item.level}
-                </span>
-              </>
+              <span className="vs-slot-glyph">
+                <VsSpriteIcon
+                  spriteKey={`item_${item.key}`}
+                  size={compact ? 26 : 32}
+                  fallback={item.icon ?? ITEM_GLYPHS[item.key] ?? item.key.slice(0, 2).toUpperCase()}
+                />
+              </span>
             )}
           </div>
         );

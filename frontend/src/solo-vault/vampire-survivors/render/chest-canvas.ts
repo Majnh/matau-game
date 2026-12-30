@@ -107,12 +107,7 @@ export class VsChestCanvasFx {
       ctx.fill();
     }
 
-    // 2. Inside the bright luminous sky-white chest box: 1 / 3 / 5 solid fanning beams + scrolling reels
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(box.x, box.y, box.w, box.h);
-    ctx.clip();
-
+    // 2. Luminous sky-white chest box backdrop
     const sky = ctx.createLinearGradient(0, box.y, 0, box.y + box.h);
     sky.addColorStop(0, "#ffffff");
     sky.addColorStop(0.55, "#d8e4ff");
@@ -120,34 +115,52 @@ export class VsChestCanvasFx {
     ctx.fillStyle = sky;
     ctx.fillRect(box.x, box.y, box.w, box.h);
 
+    // 2b. Full-screen 1 / 3 / 5 colored light beams piercing ALL THE WAY past the top of the frame!
     const beams = BEAMS[tier];
-    const beamH = box.h + 100;
-    const beamW = tier === 5 ? 48 : tier === 3 ? 58 : 64;
+    const beamH = h + 260;
+    const beamW = tier === 5 ? 54 : tier === 3 ? 64 : 72;
     for (let bi = 0; bi < beams.length; bi++) {
       const b = beams[bi]!;
       ctx.save();
       ctx.translate(chestX, chestY);
       ctx.rotate(b.angle);
-      ctx.fillStyle = b.color;
-      ctx.globalAlpha = phase === "opening" ? 0.9 : 0.65;
+      const bGrad = ctx.createLinearGradient(0, 0, 0, -beamH);
+      bGrad.addColorStop(0, b.color);
+      bGrad.addColorStop(0.62, b.color);
+      bGrad.addColorStop(1, "rgba(255, 255, 255, 0)");
+      ctx.fillStyle = bGrad;
+      ctx.globalAlpha = phase === "opening" ? 0.9 : 0.72;
       ctx.fillRect(-beamW * 0.5, -beamH, beamW, beamH);
-      ctx.globalAlpha = 1;
+      // Bright inner core shaft for dramatic sky-piercing glow
+      ctx.fillStyle = "rgba(255, 255, 255, 0.28)";
+      ctx.fillRect(-beamW * 0.16, -beamH, beamW * 0.32, beamH);
+      ctx.restore();
+    }
 
-      if (phase === "opening") {
-        // Smooth 60 FPS slot-machine item sprites scrolling upward inside each beam
+    // 2c. Smooth 60 FPS slot-machine item reels scrolling inside the beams (clipped neatly inside box)
+    if (phase === "opening") {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(box.x, box.y, box.w, box.h);
+      ctx.clip();
+      for (let bi = 0; bi < beams.length; bi++) {
+        const b = beams[bi]!;
+        ctx.save();
+        ctx.translate(chestX, chestY);
+        ctx.rotate(b.angle);
         const spacing = 54;
         const speed = 520 + bi * 40;
         const offset = (t * speed) % (spacing * REEL_KEYS.length);
         for (let row = 0; row < 10; row++) {
           const idx = (Math.floor(offset / spacing) + row + bi * 3) % REEL_KEYS.length;
           const ry = -36 - row * spacing + (offset % spacing);
-          if (ry < -beamH || ry > -18) continue;
+          if (ry < -(box.h + 80) || ry > -18) continue;
           drawAtlasSprite(ctx, atlas, REEL_KEYS[idx]!, 0, ry, 1.05);
         }
+        ctx.restore();
       }
       ctx.restore();
     }
-    ctx.restore();
 
     // 3. Twin parabolic white-gold firework light ribbons whipping out of the chest (exact 04, 06, 07.jpg!)
     const ribbonProg = Math.min(1, t / 0.55);

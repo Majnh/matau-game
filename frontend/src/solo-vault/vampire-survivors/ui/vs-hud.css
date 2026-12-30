@@ -23,23 +23,24 @@
 
 .vs-xp-fill {
   height: 100%;
-  background: linear-gradient(180deg, #62a4ff 0%, #3376f6 55%, #1d52c4 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  background: linear-gradient(
+    90deg,
+    #4c7dff 0%,
+    #a855f7 22%,
+    #ff4d7e 44%,
+    #ff9a3c 66%,
+    #ffe047 84%,
+    #4c7dff 100%
+  );
+  background-size: 220% 100%;
+  animation: vs-xp-rainbow 3.6s linear infinite;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
   transition: width 90ms linear;
 }
 
 .vs-xp-fill--rainbow {
-  background: linear-gradient(
-    90deg,
-    #ff3b5c 0%,
-    #ffcf33 20%,
-    #4bf088 40%,
-    #43c6ff 60%,
-    #b86bff 80%,
-    #ff3b5c 100%
-  );
-  background-size: 220% 100%;
-  animation: vs-xp-rainbow 0.65s linear infinite;
+  animation: vs-xp-rainbow 0.55s linear infinite;
+  filter: brightness(1.18);
 }
 
 @keyframes vs-xp-rainbow {
@@ -81,52 +82,50 @@
 
 .vs-slot {
   position: relative;
-  width: 30px;
-  height: 30px;
-  background: rgba(16, 20, 30, 0.72);
-  border: 1.5px solid rgba(214, 192, 122, 0.75);
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.75);
+  width: 36px;
+  height: 36px;
+  background: rgba(18, 24, 20, 0.16);
+  border: 1.5px solid rgba(232, 238, 244, 0.44);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.28);
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .vs-slot--paired {
-  border-color: #ffe047;
-  background: rgba(58, 44, 12, 0.82);
-  box-shadow: inset 0 0 6px rgba(255, 224, 71, 0.35), 0 0 5px rgba(255, 224, 71, 0.4);
+  border-color: rgba(255, 224, 71, 0.85);
+  box-shadow: 0 0 6px rgba(255, 224, 71, 0.45);
 }
 
 .vs-slot--evolved {
   border-color: #ffd54f;
-  background: rgba(48, 16, 26, 0.85);
-  box-shadow: inset 0 0 8px rgba(255, 200, 64, 0.35), 0 0 6px rgba(255, 196, 54, 0.45);
+  background: rgba(64, 16, 26, 0.34);
+  box-shadow: 0 0 8px rgba(255, 196, 54, 0.55);
 }
 
 .vs-slot--locked {
-  border-color: rgba(164, 62, 68, 0.78);
-  background: rgba(48, 16, 20, 0.42);
+  border-color: rgba(226, 232, 240, 0.36);
+  background: rgba(24, 20, 20, 0.12);
 }
 
 .vs-slot--locked::before,
 .vs-slot--locked::after {
   content: "";
   position: absolute;
-  width: 110%;
-  height: 2px;
-  background: rgba(214, 52, 58, 0.9);
+  width: 72%;
+  height: 5px;
+  background: rgba(204, 54, 48, 0.72);
+  box-shadow: 0 0 2px rgba(0, 0, 0, 0.45);
 }
 .vs-slot--locked::before { transform: rotate(45deg); }
 .vs-slot--locked::after { transform: rotate(-45deg); }
 
 .vs-slot-glyph {
-  font-size: 13px;
-  line-height: 1;
-  font-weight: 800;
-  color: #f8fafc;
-  text-shadow: 0 1px 2px #000;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(1.5px 1.5px 0 rgba(0, 0, 0, 0.85));
 }
 
 .vs-slot-dots {

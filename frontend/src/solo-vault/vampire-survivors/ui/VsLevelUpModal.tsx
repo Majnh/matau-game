@@ -3,7 +3,7 @@ import type { VsHeroStats } from "../data/catalog-characters";
 import { VS_PASSIVES, VS_WEAPONS } from "../data/catalog-weapons";
 import type { VsHudSlotItem, VsLevelUpOption } from "../engine/sim-types";
 import { VS_COPY, type VsLang } from "./vs-i18n";
-import { findEvoMatch } from "./VsLoadoutBar";
+import { findEvoMatch, VsHeroLoadoutCard } from "./VsLoadoutBar";
 import { VsSpriteIcon } from "./VsSpriteIcon";
 import { VsStatSidebar } from "./VsStatSidebar";
 
@@ -78,22 +78,20 @@ export function VsLevelUpModal({
       <div className="vs-lvl-shell">
         {(heroSpriteKey || stats) && (
           <aside className="vs-lvl-left">
-            {heroSpriteKey && (
-              <div className="vs-lvl-hero-box">
-                <VsSpriteIcon spriteKey={heroSpriteKey} size={46} />
-                <div style={{ minWidth: 0 }}>
-                  <div style={{ fontWeight: 900, fontSize: 13.5, color: "#fff8dc", textShadow: "1px 1px 0 #000" }}>{heroName ?? "Hero"}</div>
-                  <div style={{ fontSize: 11.5, fontWeight: 800, color: "#ffef62", textShadow: "1px 1px 0 #000" }}>LV {level}</div>
-                </div>
-              </div>
-            )}
-            {stats && <VsStatSidebar stats={stats} lang={lang} title={`LV ${level}`} />}
+            <VsHeroLoadoutCard
+              heroSpriteKey={heroSpriteKey}
+              heroName={heroName}
+              level={level}
+              weapons={ownedWeapons}
+              passives={ownedPassives}
+            />
+            {stats && <VsStatSidebar stats={stats} lang={lang} />}
           </aside>
         )}
 
         <div className="vs-lvl-center-wrap">
           {ribbon}
-          <div className="vs-panel vs-modal-card" style={{ width: "min(520px, 100%)" }}>
+          <div className="vs-panel vs-modal-card" style={{ width: "min(540px, 100%)" }}>
             <div className="vs-panel-title">
               {turnLabel ?? t.levelUpTitle} <span style={{ color: "#ffef62", fontSize: "0.82em" }}>LV {level}</span>
             </div>
@@ -104,6 +102,18 @@ export function VsLevelUpModal({
                 <span className="vs-turn-timer-text">⏳ {Math.ceil(Math.max(0, timeoutSec))}s</span>
               </div>
             )}
+
+            {/* Mobile-only compact hero+loadout strip when left sidebar is hidden */}
+            <div className="vs-hl-mobile-only">
+              <VsHeroLoadoutCard
+                heroSpriteKey={heroSpriteKey}
+                heroName={heroName}
+                level={level}
+                weapons={ownedWeapons}
+                passives={ownedPassives}
+                compact
+              />
+            </div>
 
             {banishMode && (
               <div style={{ background: "#7f1d1d", color: "#fecaca", padding: "6px 12px", fontSize: 12, fontWeight: 800, textAlign: "center" }}>
@@ -117,7 +127,6 @@ export function VsLevelUpModal({
                 const evo = findEvoMatch(opt.kind, opt.key, opt.nextLevel, ownedWeapons, ownedPassives);
                 const isReady = Boolean(opt.evoReady || evo?.readyNow);
                 const isSynergy = Boolean(evo?.partnerOwned);
-                const partners = evo ? evo.ingredients.filter((x) => !x.isSelf) : [];
                 const cardCls = banishMode
                   ? "vs-lvl-card vs-lvl-card--banish"
                   : isReady
@@ -148,22 +157,21 @@ export function VsLevelUpModal({
 
                       <div style={{ fontSize: 12.5, color: "#f8fafc", marginTop: 3 }}>{meta.desc}</div>
 
-                      {evo && partners.length > 0 && (
+                      {evo && (
                         <div className="vs-evo-inline">
-                          <span style={{ color: isSynergy || isReady ? "#ffe866" : "#d7dce8" }}>evo:</span>
-                          {partners.map((p) => (
-                            <span key={p.key} className="vs-evo-part" style={{ color: p.owned ? "#86efac" : "#d7dce8" }}>
-                              <VsSpriteIcon spriteKey={`item_${p.key}`} size={16} />
-                              <span>{p.name}{p.owned ? " ✓" : ""}</span>
+                          <span style={{ color: "#ffef62" }}>evo:</span>
+                          {evo.ingredients.map((ing, i) => (
+                            <span key={ing.key} className={ing.owned ? "vs-evo-part vs-evo-owned" : "vs-evo-part"}>
+                              {i > 0 && <span className="vs-evo-op">+</span>}
+                              <VsSpriteIcon spriteKey={`item_${ing.key}`} size={16} />
+                              <span>{ing.name}</span>
                             </span>
                           ))}
-                          {(isSynergy || isReady) && (
-                            <span className="vs-evo-part" style={{ color: "#ffef62", fontWeight: 800 }}>
-                              <span>→</span>
-                              <VsSpriteIcon spriteKey={`item_${evo.evolvedKey}`} size={16} />
-                              <span>{evo.evolvedName}</span>
-                            </span>
-                          )}
+                          <span className="vs-evo-op">→</span>
+                          <span className="vs-evo-part vs-evo-target">
+                            <VsSpriteIcon spriteKey={`item_${evo.evolvedKey}`} size={16} />
+                            <span>{evo.evolvedName}</span>
+                          </span>
                         </div>
                       )}
                     </div>

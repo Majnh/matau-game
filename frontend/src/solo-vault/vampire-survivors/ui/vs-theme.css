@@ -193,3 +193,32 @@
 }
 
 .vs-coop-badge { font-size: 10px; padding: 2px 6px; background: #14100d; border: 1px solid #f5c956; color: #ffe882; border-radius: 3px; }
+
+/* PC-only 120%–125% comfortable scale at 100% browser zoom (zero impact on Mobile or outer site) */
+@media (min-width: 1024px) and (min-height: 680px) {
+  .vs-root .vs-topbar,
+  .vs-root .vs-menu-stage,
+  .vs-root .vs-screen-body,
+  .vs-root .vs-xp-track,
+  .vs-root .vs-hud-bar,
+  .vs-root .vs-modal-card,
+  .vs-root .vs-lvl-shell,
+  .vs-root .vs-chest-wrap { zoom: 1.18; }
+  .vs-root .vs-modal-card,
+  .vs-root .vs-lvl-shell { max-height: 74dvh; }
+  .vs-root .vs-chest-box { height: min(460px, 68dvh); }
+}
+
+@media (min-width: 1600px) and (min-height: 860px) {
+  .vs-root .vs-topbar,
+  .vs-root .vs-menu-stage,
+  .vs-root .vs-screen-body,
+  .vs-root .vs-xp-track,
+  .vs-root .vs-hud-bar,
+  .vs-root .vs-modal-card,
+  .vs-root .vs-lvl-shell,
+  .vs-root .vs-chest-wrap { zoom: 1.25; }
+  .vs-root .vs-modal-card,
+  .vs-root .vs-lvl-shell { max-height: 70dvh; }
+  .vs-root .vs-chest-box { height: min(450px, 65dvh); }
+}
