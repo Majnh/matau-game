@@ -1,9 +1,9 @@
 import { z } from "zod";
-import { fail,hash,identity,mac,random,reserve,same,type Config,type Ctx } from "./security";
+import { accountPassword,fail,hash,identity,mac,random,reserve,same,type Config,type Ctx } from "./security";
 
 const esc=(s:string)=>s.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
 export async function send(e:Config,to:string,subject:string,html:string){
-  if(!e.RESEND_API_KEY)return false;
+  if(!to.includes("@")||!e.RESEND_API_KEY)return false;
   try{
     const reply=await fetch("https://api.resend.com/emails",{
       method:"POST",redirect:"manual",signal:AbortSignal.timeout(8000),
@@ -119,14 +119,15 @@ export async function dashboard(c:Ctx){
   const db=c.env.DB;
   const [requests,users,staff]=await db.batch([
     db.prepare("SELECT id,username,email,note,expires_at FROM solo_access_requests WHERE status='PENDING' AND expires_at>? ORDER BY created_at").bind(Date.now()),
-    db.prepare("SELECT id,username,email,status,role FROM solo_users WHERE role='PLAYER' ORDER BY created_at DESC"),
+    db.prepare("SELECT id,username,CASE WHEN instr(email,'@') THEN email ELSE '' END AS email,status,role FROM solo_users WHERE role='PLAYER' ORDER BY created_at DESC"),
     db.prepare("SELECT id,username,CASE WHEN is_owner=1 THEN 'OWNER' ELSE role END AS role FROM solo_users WHERE role='ADMIN' ORDER BY is_owner DESC,username")
   ]);
   return c.json({viewerRole:c.var.user.role,staff:staff!.results,requests:requests!.results,users:users!.results});
 }
 export async function manage(c:Ctx){
   const e=c.var.config;
-  const cmd=z.union([identity.extend({action:z.literal("create"),role:z.enum(["PLAYER","ADMIN"]).default("PLAYER")}).strict(),z.object({
+  const cmd=z.union([z.object({action:z.literal("create"),identifier:z.union([identity.shape.username,identity.shape.email]),
+    password:accountPassword,role:z.enum(["PLAYER","ADMIN"]).default("PLAYER")}).strict(),z.object({
     id:z.string().uuid(),action:z.enum(["approve","reject","ban","unban","reset","delete","promote","demote"])
   })]).parse(c.var.input);
   const privileged=cmd.action==="promote"||cmd.action==="demote"||cmd.action==="delete"||
@@ -159,19 +160,20 @@ export async function manage(c:Ctx){
     if(!result.meta.changes)fail(404,"Player missing");
     return c.json({ok:true});
   }
-  const password=random(),digest=await hash(password);
-  const stmt=cmd.action==="create"?
-    e.DB.prepare("INSERT OR IGNORE INTO solo_users(id,username,email,password_hash,role,created_at) VALUES(?,?,?,?,?,?) RETURNING username,email")
-      .bind(crypto.randomUUID(),cmd.username,cmd.email,digest,cmd.role,Date.now()):
-    e.DB.prepare("UPDATE solo_users SET password_hash=?,version=version+1 WHERE id=? AND role='PLAYER' RETURNING username,email")
-      .bind(digest,cmd.id);
-  const u=await stmt.first<Account>();
-  if(!u){
-    if(cmd.action!=="create")fail(404,"Player missing");
-    if(cmd.username===e.SOLO_ADMIN_USERNAME||cmd.email===e.SOLO_ADMIN_EMAIL)fail(409,"Admin account already exists");
-    const taken=await e.DB.prepare("SELECT EXISTS(SELECT 1 FROM solo_users WHERE username=?) AS taken")
-      .bind(cmd.username).first<number>("taken");
-    fail(409,taken?"Username already exists":"Email already exists");
+  if(cmd.action==="create"){
+    const id=crypto.randomUUID();
+    const byEmail=cmd.identifier.includes("@");
+    const username=byEmail?"player_"+id.slice(0,8):cmd.identifier;
+    // D1 requires a unique, non-null email. This internal key cannot match a valid login or mail address.
+    const email=byEmail?cmd.identifier:"local:"+id;
+    const result=await e.DB.prepare("INSERT OR IGNORE INTO solo_users(id,username,email,password_hash,role,created_at) VALUES(?,?,?,?,?,?)")
+      .bind(id,username,email,await hash(cmd.password),cmd.role,Date.now()).run();
+    if(!result.meta.changes)fail(409,"Account already exists");
+    return c.json({ok:true});
   }
+  const password=random();
+  const u=await e.DB.prepare("UPDATE solo_users SET password_hash=?,version=version+1 WHERE id=? AND role='PLAYER' RETURNING username,email")
+    .bind(await hash(password),cmd.id).first<Account>();
+  if(!u)fail(404,"Player missing");
   return c.json(await credentials(e,u,password));
 }

@@ -91,16 +91,16 @@ it("runs single-use email decisions, accounts and isolated CAS saves in workerd 
     const expired=inbox.at(-1)!.html.match(/href="([^"]+)"/)![1]!.replace("&amp;","&");
     await db.prepare("UPDATE solo_access_requests SET expires_at=0 WHERE status='PENDING'").run();
     expect((await mf.dispatchFetch(expired)).status).toBe(409);
-    expect((await call("admin",{action:"create",...extra},root)).status).toBe(200);
-    for(const [username,email,message] of [
-      ["TEMP","different@example.org","Username already exists"],
-      ["different","TEMP@example.org","Email already exists"],
-      ["solo_admin","different@example.org","Admin account already exists"],
-    ]){
-      const conflict=await call("admin",{action:"create",username,email},root);
-      expect(conflict.status).toBe(409);
-      expect(await conflict.json()).toEqual({error:message});
+    const sent=inbox.length;
+    const quick=(identifier:string,password="chosen-pass")=>call("admin",{action:"create",identifier,password},root);
+    expect((await quick("temp","short")).status).toBe(400);
+    for(const identifier of ["temp",extra.email]){
+      expect(await (await quick(identifier)).json()).toEqual({ok:true});
+      expect(await login(identifier,"chosen-pass","192.0.2.55")).toBeTruthy();
+      expect((await quick(identifier.toUpperCase())).status).toBe(409);
     }
+    expect(inbox.length).toBe(sent);
+    expect((await quick("solo_admin")).status).toBe(409);
     expect((await call("admin",undefined,user)).status).toBe(403);
     expect(await (await call("save",undefined,user)).json()).toMatchObject({revision:0,profile:{decks:[0]},run:null});
     const start={revision:0,command:{type:"start"}};
@@ -184,10 +184,10 @@ it("runs single-use email decisions, accounts and isolated CAS saves in workerd 
     expect(remaining).toEqual({profiles:0,saves:0,resets:0});
 
     const create=(username:string,role:string,token=root)=>call("admin",{
-      action:"create",username,email:username+"@example.org",role
+      action:"create",identifier:username,password:"helper-pass",role
     },token);
-    const account=await (await create("helper","PLAYER")).json() as {password:string};
-    const old=await login("helper",account.password,"192.0.2.50");
+    expect((await create("helper","PLAYER")).status).toBe(200);
+    const old=await login("helper","helper-pass","192.0.2.50");
     const list=async(token:string)=>await (await call("admin",undefined,token)).json() as AdminQueue;
     const helper=(await list(root)).users.find(u=>u.username==="helper")!.id;
     const act=(action:string,id:string,token=root)=>call("admin",{action,id},token);
@@ -196,10 +196,10 @@ it("runs single-use email decisions, accounts and isolated CAS saves in workerd 
     expect((await act("ban",helper)).status).toBe(200);
     expect((await act("promote",helper)).status).toBe(404);
     await act("unban",helper);
-    const before=await login("helper",account.password,"192.0.2.50");
+    const before=await login("helper","helper-pass","192.0.2.50");
     const promoted=await (await act("promote",helper)).json() as {password:string};
     expect((await call("session",undefined,before)).status).toBe(401);
-    expect((await call("login",{username:"helper",password:account.password},"","192.0.2.51")).status).toBe(401);
+    expect((await call("login",{username:"helper",password:"helper-pass"},"","192.0.2.51")).status).toBe(401);
     const delegated=await login("helper",promoted.password,"192.0.2.50");
     expect((await call("action",jump,delegated)).status).toBe(403);
     const panel=await list(delegated);

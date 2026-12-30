@@ -1,3 +1,4 @@
+import { useAuroraAlert } from "../aurora/AuroraAlert";
 import { useState, type ReactNode } from "react";
 import { ArrowLeft, BookOpen, Check, Link2, Users } from "lucide-react";
 import { useI18n } from "../../i18n/use-i18n";
@@ -20,6 +21,7 @@ export function RemoteGuideBanner({
 }: RemoteGuideBannerProps) {
   const { locale } = useI18n();
   const vi = locale === "vi";
+  const { showAlert, dialog } = useAuroraAlert();
   const [copied, setCopied] = useState(false);
 
   const invite = async () => {
@@ -31,12 +33,18 @@ export function RemoteGuideBanner({
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      window.prompt(vi ? "Liên kết phòng" : "Room link", url.toString());
+      showAlert({
+        title: vi ? "Liên kết phòng" : "Room link",
+        message: vi ? "Không thể tự sao chép. Hãy sao chép liên kết bên dưới để mời bạn."
+          : "Automatic copying failed. Copy the link below to invite friends.",
+        value: url.toString(),
+      });
     }
   };
 
   return (
     <div className="arc-invite">
+      {dialog}
       <div className="arc-invite-group">
         {onLeave ? (
           <button type="button" onClick={onLeave}>

@@ -8,12 +8,13 @@ interface AuroraDialogProps {
   title: string;
   onClose: () => void;
   children: ReactNode;
+  descriptionId?: string;
   wide?: boolean;
   flush?: boolean;
   className?: string;
 }
 
-export function AuroraDialog({ title, onClose, children, wide = false, flush = false, className = "" }: AuroraDialogProps) {
+export function AuroraDialog({ title, onClose, children, descriptionId, wide = false, flush = false, className = "" }: AuroraDialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const { t } = useI18n();
@@ -38,6 +39,8 @@ export function AuroraDialog({ title, onClose, children, wide = false, flush = f
       data-wide={wide}
       data-flush={flush}
       data-low-motion={lowMotion}
+      role={descriptionId ? "alertdialog" : undefined}
+      aria-describedby={descriptionId}
       aria-labelledby={titleId}
       onCancel={(event) => {
         event.preventDefault();

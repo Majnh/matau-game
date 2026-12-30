@@ -174,7 +174,7 @@ export async function soloFetchAdminQueue(token: string): Promise<AdminQueue> {
 }
 
 export type AdminCommand =
-  | { action: "create"; username: string; email: string; role: "ADMIN" | "PLAYER" }
+  | { action: "create"; identifier: string; password: string; role: "ADMIN" | "PLAYER" }
   | { action: "approve" | "reject" | "ban" | "unban" | "reset" | "delete" | "promote" | "demote"; id: string };
 
 export async function soloManageAdmin(

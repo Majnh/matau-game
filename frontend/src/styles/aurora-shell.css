@@ -32,6 +32,7 @@
 }
 
 .aurora-shell {
+  isolation: isolate;
   min-height: 100dvh;
   padding: clamp(10px, 1.6vw, 22px) clamp(10px, 3.6vw, 56px) 44px;
   background:
@@ -301,4 +302,74 @@
 .aurora-shell[data-low-motion="true"] :is(.arc-box, .premium-card),
 .aurora-shell[data-low-motion="true"] .arc-box .arc-art {
   transition: none; transform: none; animation: none;
+}
+
+.aurora-modal .aurora-switch {
+  display: grid; align-items: center; flex: none;
+  width: 52px; height: 30px; padding: 3px;
+  border-radius: 99px; border: 1px solid var(--glass-rim);
+  background: #475569; box-shadow: inset 0 2px 5px #07112266;
+  transition: background 200ms;
+}
+.aurora-switch span {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: linear-gradient(155deg, white, #d7e4ef);
+  box-shadow: 0 2px 5px #07112266;
+  transition: transform 260ms cubic-bezier(.2,.8,.2,1);
+}
+.aurora-modal .aurora-switch[aria-checked="true"] {
+  background: var(--cta-mint); box-shadow: var(--cta-mint-glow);
+}
+.aurora-switch[aria-checked="true"] span {
+  transform: translateX(22px); background: var(--cta-mint-ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .aurora-shell[data-low-motion="false"]::before,
+  .aurora-shell[data-low-motion="false"]::after {
+    content: ""; position: fixed; inset: -12% -15%; z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 56% 40% at 28% 15%, transparent 58%, #ad98ff12 80%, #a891ff45 96%, transparent 100%),
+      radial-gradient(ellipse 54% 44% at 80% 90%, transparent 55%, #66ebd124 85%, #78f7da38 96%, transparent 100%);
+    mask-image: radial-gradient(ellipse closest-side, black 42%, transparent);
+    animation: aurora-flow 16s ease-in-out infinite alternate;
+  }
+  .aurora-shell[data-low-motion="false"]::after {
+    background:
+      radial-gradient(ellipse 52% 46% at 66% 10%, transparent 54%, #77fadb22 87%, #adffed40 97%, transparent 100%),
+      radial-gradient(ellipse 55% 42% at 20% 85%, transparent 55%, #778fff20 90%, #949bff36 97%, transparent 100%);
+    animation: aurora-flow 23s -8s ease-in-out infinite alternate-reverse;
+  }
+  @keyframes aurora-flow {
+    0% { transform: perspective(110vw) translate3d(-6%, -9%, 0) rotateX(20deg) rotateY(-14deg) rotateZ(-12deg); }
+    50% { transform: perspective(110vw) translate3d(3%, 1%, 5vw) rotateX(-8deg) rotateY(8deg) rotateZ(6deg); }
+    100% { transform: perspective(110vw) translate3d(7%, -6%, 0) rotateX(14deg) rotateY(18deg) rotateZ(17deg); }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aurora-modal .aurora-switch, .aurora-switch span { transition: none; }
+}
+
+.aurora-modal.aurora-alert {
+  background: radial-gradient(ellipse at 95% 0%, #43888350, transparent 70%),
+    linear-gradient(135deg, #343958ea, #172538f5);
+}
+.aurora-alert .aurora-title { margin-bottom: 18px; }
+.aurora-alert .alert-symbol {
+  flex: none; display: grid; place-items: center; width: 42px; height: 42px;
+  color: var(--cta-mint); background: #88f5cc17; border: 1px solid #88f5cc52; border-radius: 14px;
+}
+.aurora-alert .alert-symbol[data-danger="true"] {
+  color: #ffa5b0; background: #ff859414; border-color: #ff859460;
+}
+.aurora-modal.aurora-alert .mint-cta[data-danger="true"] {
+  background: linear-gradient(#ffb5be, #ff8594); color: #401521;
+  box-shadow: 0 0 20px #ff859441;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .aurora-alert[open][data-low-motion="false"] { animation: alert-enter 220ms ease-out; }
+  @keyframes alert-enter {
+    from { opacity: 0; transform: perspective(800px) translateY(12px) rotateX(-6deg) scale(.97); }
+  }
 }

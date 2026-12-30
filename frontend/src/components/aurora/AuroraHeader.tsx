@@ -96,12 +96,12 @@ function Account() {
         <>
           <button type="button" className="aurora-chip" ref={trigger} aria-expanded={expanded} onClick={() => expand(!expanded)}>
             👑 <span translate="no" title={member.username}>{member.username}</span>
-            {member.role !== "PLAYER" && <small>{member.role}</small>}
+            {(member.role === "OWNER" || member.role === "ADMIN") && <small>{member.role}</small>}
             <ChevronDown size={14} />
           </button>
           {expanded && (
             <div className="aurora-menu glass-panel">
-              {member.role !== "PLAYER" && (
+              {(member.role === "OWNER" || member.role === "ADMIN") && (
                 <a href="/admin">🛡️ {vi ? "Trang Quản Trị Admin" : "Admin panel"}</a>
               )}
               <button type="button" onClick={() => { expand(false); setTab("change"); }}>

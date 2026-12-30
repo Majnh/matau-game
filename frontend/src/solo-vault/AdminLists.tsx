@@ -1,3 +1,4 @@
+import { useAuroraAlert } from "../components/aurora/AuroraAlert";
 import { useState } from "react";
 import { Check, Inbox, Search, ShieldCheck, Users, X } from "lucide-react";
 import type { AdminQueue } from "../contracts/solo";
@@ -12,8 +13,19 @@ type Props = {
 };
 
 export function AdminLists({ queue, vi, busy, run }: Props) {
+  const [allStaff, setAllStaff] = useState(false);
+  const [allPlayers, setAllPlayers] = useState(false);
+  function toggle(expanded: boolean, setExpanded: (value: boolean) => void) {
+    return (
+      <button type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}
+        className="mx-auto block px-4 py-2 text-xs font-bold text-[#88F5CC] hover:underline">
+        {expanded ? (vi ? "Thu gọn" : "Show less") : (vi ? "Xem tất cả" : "View all")}
+      </button>
+    );
+  }
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
+  const { showAlert, dialog } = useAuroraAlert();
   const owner = queue.viewerRole === "OWNER";
   const query = search.trim().toLowerCase();
   const players = queue.users.filter(
@@ -44,11 +56,26 @@ export function AdminLists({ queue, vi, busy, run }: Props) {
         ? `Từ chối đăng ký của ${name}?`
         : `Reject the request from ${name}?`,
     };
-    if (!messages[action] || window.confirm(messages[action])) void run({ action, id: user.id });
+    const titles: Partial<Record<Action, string>> = {
+      promote: vi ? "Cấp quyền Admin" : "Promote to Admin",
+      demote: vi ? "Thu hồi quyền" : "Revoke Admin",
+      delete: vi ? "Xóa tài khoản" : "Delete account",
+      ban: vi ? "Khóa tài khoản" : "Lock account",
+      reset: vi ? "Cấp lại mật khẩu" : "Reset password",
+      reject: vi ? "Từ chối yêu cầu" : "Reject request",
+    };
+    const message = messages[action];
+    const onConfirm = () => void run({ action, id: user.id });
+    if (!message) return onConfirm();
+    showAlert({
+      title: titles[action] ?? (vi ? "Xác nhận" : "Confirm"), message, onConfirm,
+      danger: ["demote", "delete", "ban", "reject"].includes(action),
+    });
   }
 
   return (
     <>
+      {dialog}
       <div className="admin-columns">
         <section className="glass-panel admin-section">
           <h2>
@@ -96,7 +123,7 @@ export function AdminLists({ queue, vi, busy, run }: Props) {
             Owner &amp; Admin
             <span className="admin-count">{queue.staff.length}</span>
           </h2>
-          {queue.staff.map((u) => (
+          {queue.staff.slice(0, allStaff ? undefined : 3).map((u) => (
             <div key={u.id} className="admin-row">
               <div className="flex items-center gap-2 min-w-0">
                 <span className="admin-role" data-role={u.role}>{u.role}</span>
@@ -114,6 +141,7 @@ export function AdminLists({ queue, vi, busy, run }: Props) {
               )}
             </div>
           ))}
+          {queue.staff.length > 3 && toggle(allStaff, setAllStaff)}
         </section>
       </div>
 
@@ -129,7 +157,7 @@ export function AdminLists({ queue, vi, busy, run }: Props) {
             <input
               type="search"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => { setSearch(e.target.value); setAllPlayers(false); }}
               placeholder={vi ? "Tìm theo tên hoặc email" : "Search name or email"}
               aria-label={vi ? "Tìm người chơi" : "Search players"}
             />
@@ -137,7 +165,7 @@ export function AdminLists({ queue, vi, busy, run }: Props) {
           <select
             className="admin-input admin-status-select"
             value={status}
-            onChange={(e) => setStatus(e.target.value)}
+            onChange={(e) => { setStatus(e.target.value); setAllPlayers(false); }}
             aria-label={vi ? "Trạng thái" : "Status"}
           >
             <option value="">{vi ? "Tất cả" : "All statuses"}</option>
@@ -149,7 +177,7 @@ export function AdminLists({ queue, vi, busy, run }: Props) {
         {!players.length && (
           <p className="admin-empty">{vi ? "Không có người chơi phù hợp." : "No matching players."}</p>
         )}
-        {players.map((u) => {
+        {players.slice(0, allPlayers ? undefined : 6).map((u) => {
           const active = u.status === "ACTIVE";
           return (
             <div key={u.id} className="admin-row">
@@ -160,7 +188,7 @@ export function AdminLists({ queue, vi, busy, run }: Props) {
                     {active ? (vi ? "Hoạt động" : "Active") : (vi ? "Đã khóa" : "Locked")}
                   </span>
                 </div>
-                <p>{u.email}</p>
+                {u.email && <p>{u.email}</p>}
               </div>
               <div className="admin-actions">
                 {owner && active && (
@@ -203,6 +231,7 @@ export function AdminLists({ queue, vi, busy, run }: Props) {
             </div>
           );
         })}
+        {players.length > 6 && toggle(allPlayers, setAllPlayers)}
       </section>
     </>
   );

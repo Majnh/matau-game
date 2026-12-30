@@ -1,3 +1,4 @@
+import { useAuroraAlert } from "../components/aurora/AuroraAlert";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowLeft, LogOut, RefreshCw, Shield, UserPlus } from "lucide-react";
 import type { AdminQueue } from "../contracts/solo";
@@ -23,6 +24,7 @@ export function SoloAdminPanel({ session, lang, onSignOut }: SoloAdminPanelProps
   const [updated, setUpdated] = useState(false);
   const feedback = useRef<HTMLDivElement>(null);
   const vi = lang === "vi";
+  const { showAlert, dialog } = useAuroraAlert();
   const owner = queue?.viewerRole === "OWNER";
   const messages = {
     load: vi ? "Không tải được danh sách. Hãy thử làm mới." : "Could not load accounts. Try refreshing.",
@@ -42,9 +44,10 @@ export function SoloAdminPanel({ session, lang, onSignOut }: SoloAdminPanelProps
     }
   }
 
+  const staff = session.role === "OWNER" || session.role === "ADMIN";
   useEffect(() => {
-    if (session.role !== "PLAYER") void reload();
-  }, [session.token]);
+    if (staff) void reload();
+  }, [session.token, staff]);
 
   useEffect(() => {
     if (issued || error) feedback.current?.scrollIntoView({ block: "nearest" });
@@ -82,16 +85,23 @@ export function SoloAdminPanel({ session, lang, onSignOut }: SoloAdminPanelProps
     event.preventDefault();
     const form = event.currentTarget;
     const data = new FormData(form);
-    const username = String(data.get("username")).trim();
-    const email = String(data.get("email")).trim();
+    const identifier = String(data.get("identifier")).trim();
+    const password = String(data.get("password"));
     const role = owner && data.get("role") === "ADMIN" ? "ADMIN" : "PLAYER";
-    if (role === "ADMIN" && !window.confirm(vi
-      ? `Tạo Admin ${username} và gửi mật khẩu tới ${email}?`
-      : `Create Admin ${username} and send the password to ${email}?`)) return;
-    if (await run({ action: "create", role, username, email })) form.reset();
+    const submit = async () => {
+      if (await run({ action: "create", role, identifier, password })) form.reset();
+    };
+    if (role === "ADMIN") {
+      showAlert({
+        title: vi ? "Tạo Admin" : "Create Admin",
+        message: vi ? `Cho phép ${identifier} quản lý tài khoản Player?`
+          : `Allow ${identifier} to manage player accounts?`,
+        onConfirm: submit,
+      });
+    } else await submit();
   }
 
-  if (session.role === "PLAYER") return (
+  if (!staff) return (
     <main className="mx-auto flex min-h-[70dvh] max-w-md flex-col justify-center px-4">
       <div className="glass-panel p-6 text-center space-y-4">
         <h1 className="text-xl font-extrabold text-[#F4F8FC]">
@@ -112,6 +122,7 @@ export function SoloAdminPanel({ session, lang, onSignOut }: SoloAdminPanelProps
 
   return (
     <main className="vault-admin">
+      {dialog}
       <section className="admin-hero">
         <div className="admin-hero-title">
           <h1>
@@ -198,27 +209,18 @@ export function SoloAdminPanel({ session, lang, onSignOut }: SoloAdminPanelProps
             </h2>
             <form onSubmit={create} className="admin-create">
               <label>
-                <span>{vi ? "Tên đăng nhập" : "Username"}</span>
-                <input
-                  className="admin-input"
-                  name="username"
-                  required
-                  pattern="[a-zA-Z0-9_]{3,32}"
-                  maxLength={32}
-                  autoCapitalize="none"
-                  placeholder={vi ? "3–32 chữ, số hoặc _" : "3–32 letters, digits or _"}
-                />
+                <span>{vi ? "Tên đăng nhập hoặc email" : "Username or email"}</span>
+                <input className="admin-input" name="identifier" required maxLength={254}
+                  autoCapitalize="none" autoComplete="off" spellCheck={false}
+                  pattern="([a-zA-Z0-9_]{3,32}|[^@ ]+@[^@ ]+[.][^@ ]+)"
+                  title={vi ? "Tên gồm 3–32 chữ, số hoặc _ hay email hợp lệ" : "3–32 letters, digits or _ or a valid email"}
+                  placeholder="player_01 / player@example.com" />
               </label>
               <label>
-                <span>Email</span>
-                <input
-                  className="admin-input"
-                  name="email"
-                  required
-                  type="email"
-                  maxLength={254}
-                  placeholder="player@example.com"
-                />
+                <span>{vi ? "Mật khẩu" : "Password"}</span>
+                <input className="admin-input" name="password" type="password" required
+                  autoComplete="new-password" minLength={6} maxLength={256}
+                  placeholder={vi ? "Ít nhất 6 ký tự" : "At least 6 characters"} />
               </label>
               {owner && (
                 <label>
@@ -230,7 +232,7 @@ export function SoloAdminPanel({ session, lang, onSignOut }: SoloAdminPanelProps
                 </label>
               )}
               <button disabled={busy} className="mint-cta admin-submit" type="submit">
-                + {vi ? "Tạo và cấp mật khẩu" : "Create & issue password"}
+                + {vi ? "Tạo tài khoản" : "Create account"}
               </button>
             </form>
           </section>

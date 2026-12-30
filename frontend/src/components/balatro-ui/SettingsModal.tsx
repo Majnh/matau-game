@@ -81,23 +81,23 @@ export function SettingsModal() {
           </label>
         </div>
 
-        {/* Frosted Glass & Aurora Eco Mode */}
+        {/* 3D Aurora Eco Mode */}
         <div className="aurora-row">
           <div className="space-y-0.5">
             <span className="aurora-row-label block">
-              {vi ? "Hiệu ứng kính mờ & Cực quang" : "Frosted Glass & Aurora"}
+              {vi ? "Cực quang 3D" : "3D Aurora"}
             </span>
             <span className="block text-xs text-[#B8C7D9]/75">{t("lowMotionHint")}</span>
           </div>
           <button
             type="button"
-            className="aurora-pill shrink-0 cursor-pointer"
-            data-mint={!lowMotion}
+            className="aurora-switch"
+            role="switch"
+            aria-label={vi ? "Cực quang 3D" : "3D Aurora"}
+            aria-checked={!lowMotion}
             onClick={() => setLowMotion(!lowMotion)}
           >
-            {lowMotion
-              ? (vi ? "Eco tiết kiệm pin" : "Eco battery saver")
-              : (vi ? "Bật (Cao cấp)" : "High quality")}
+            <span aria-hidden="true" />
           </button>
         </div>
 

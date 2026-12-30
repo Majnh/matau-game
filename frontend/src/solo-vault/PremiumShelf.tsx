@@ -48,7 +48,7 @@ export function PremiumShelf() {
 
         <div className="premium-heading-cta">
           {member ? (
-            member.role !== "PLAYER" ? (
+            (member.role === "OWNER" || member.role === "ADMIN") ? (
               <a className="glass-btn" href="/admin">
                 <Shield size={16} />
                 {vi ? "Quản trị Admin" : "Admin Panel"}
