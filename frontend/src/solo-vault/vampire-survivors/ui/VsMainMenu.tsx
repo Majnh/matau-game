@@ -45,18 +45,20 @@ export function VsMainMenu({
     <>
       <header className="vs-topbar">
         <div className="vs-topbar-group">
-          <a href="/solo" className="vs-btn vs-btn--slate vs-btn--sm">
-            {t.backToVault}
-          </a>
+          <button type="button" className="vs-btn vs-btn--slate vs-btn--sm" onClick={onOpenOptions}>
+            {t.options}
+          </button>
         </div>
-        <div className="vs-topbar-group">
+        <div className="vs-topbar-group vs-topbar-group--center">
           <div className="vs-gold-pill" title={lang === "vi" ? "Vàng" : "Gold"}>
-            <span aria-hidden="true">🪙</span>
+            <VsSpriteIcon spriteKey="coin_gold" size={22} fallback="🪙" />
             <span>{Math.floor(profile.gold).toLocaleString()}</span>
           </div>
-          <button type="button" className="vs-btn vs-btn--slate vs-btn--sm" onClick={onOpenOptions}>
-            ⚙ {t.options}
-          </button>
+        </div>
+        <div className="vs-topbar-group vs-topbar-group--right">
+          <a href="/solo" className="vs-btn vs-btn--red vs-btn--sm">
+            {t.backToVault}
+          </a>
         </div>
       </header>
 
@@ -86,16 +88,20 @@ export function VsMainMenu({
 
         <nav className="vs-menu-bottom" aria-label={lang === "vi" ? "Trình đơn" : "Menu"}>
           <button type="button" className="vs-btn vs-btn--gold" onClick={onOpenPowerUps}>
-            ⚡ {t.powerup}
+            <VsSpriteIcon spriteKey="powerup_might" size={20} />
+            <span>{t.powerup}</span>
           </button>
           <button type="button" className="vs-btn" onClick={() => onOpenCompendium("collection")}>
-            📜 {t.collection}
+            <VsSpriteIcon spriteKey="item_king_bible" size={20} />
+            <span>{t.collection}</span>
           </button>
           <button type="button" className="vs-btn" onClick={() => onOpenCompendium("unlocks")}>
-            🏆 {t.unlocks}
+            <VsSpriteIcon spriteKey="item_crown" size={20} />
+            <span>{t.unlocks}</span>
           </button>
           <button type="button" className="vs-btn" onClick={() => onOpenCompendium("bestiary")}>
-            💀 {t.bestiary}
+            <VsSpriteIcon spriteKey="item_skull_omaniac" size={20} />
+            <span>{t.bestiary}</span>
           </button>
           {role === "OWNER" && (
             <button

@@ -1,5 +1,6 @@
 import type { VsHeroStats } from "../data/catalog-characters";
 import { VS_STAT_LABELS, type VsLang } from "./vs-i18n";
+import { VsSpriteIcon } from "./VsSpriteIcon";
 
 interface VsStatSidebarProps {
   stats: VsHeroStats;
@@ -89,7 +90,7 @@ export function VsStatSidebar({ stats, lang, title }: VsStatSidebarProps) {
             return (
               <div key={row.key} className="vs-stat-row">
                 <span className="vs-stat-label">
-                  <span aria-hidden="true">{meta.icon}</span>
+                  <VsSpriteIcon spriteKey={`powerup_${row.key}`} size={16} fallback={meta.icon} />
                   <span>{meta[lang]}</span>
                 </span>
                 <span className={`vs-stat-val vs-stat-val--${formatted.tone}`}>

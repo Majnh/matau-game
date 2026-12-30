@@ -38,21 +38,24 @@
   justify-content: space-between;
   gap: 5px;
   padding: 7px 6px;
-  background: linear-gradient(180deg, #7f8389 0%, #666a74 100%);
-  border: 2.5px solid #cab978;
-  outline: 2px solid #1d202b;
-  border-radius: 2px;
+  background: linear-gradient(180deg, #95979b 0%, #83858a 100%);
+  border: 2.5px solid #e6c656;
+  outline: 2px solid #181a24;
+  border-radius: 0;
   cursor: pointer;
   color: #ffffff;
   text-align: center;
-  transition: transform 70ms ease, border-color 80ms ease;
+  transition: transform 60ms ease, border-color 70ms ease;
 }
 
 .vs-card-tile:hover { filter: brightness(1.08); }
 .vs-card-tile--selected {
-  border-color: #fff078;
-  box-shadow: 0 0 0 2px #ffdf40, inset 0 0 14px rgba(255, 232, 110, 0.35);
-  background: linear-gradient(180deg, #6476a8 0%, #4b5984 100%);
+  border-color: #fff37a;
+  box-shadow:
+    inset 0 0 0 2px #ffdf40,
+    0 0 0 2px #ffdf40,
+    inset 0 0 14px rgba(255, 232, 110, 0.32);
+  background: linear-gradient(180deg, #7484b4 0%, #5b6996 100%);
 }
 
 .vs-card-tile--locked {
@@ -133,11 +136,13 @@
   overflow-y: auto;
   font-size: 12px;
   gap: 2px;
+  background: rgba(138, 140, 144, 0.92);
+  text-shadow: 1px 1px 0 #14151c;
 }
 
 .vs-stat-sep {
   height: 1px;
-  background: rgba(230, 195, 78, 0.3);
+  background: rgba(240, 206, 86, 0.45);
   margin: 4px 0;
 }
 
@@ -146,26 +151,26 @@
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  padding: 2px 3px;
+  padding: 1.5px 2px;
 }
 
 .vs-stat-label {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  color: #e6e9f5;
-  font-weight: 700;
+  gap: 6px;
+  color: #ffffff;
+  font-weight: 800;
 }
 
 .vs-stat-val {
   font-weight: 900;
-  color: #fff3b0;
+  color: #ffffff;
   font-variant-numeric: tabular-nums;
 }
 
-.vs-stat-val--pos { color: #7af099; }
-.vs-stat-val--neg { color: #ff8080; }
-.vs-stat-val--zero { color: #8c95b0; }
+.vs-stat-val--pos { color: #ffef66; }
+.vs-stat-val--neg { color: #ff9494; }
+.vs-stat-val--zero { color: #e2e5ef; opacity: 0.78; }
 
 .vs-char-grid {
   flex: 1;
@@ -195,18 +200,19 @@
   align-items: center;
   gap: 12px;
   padding: 10px 14px;
-  background: linear-gradient(180deg, #525d83 0%, #3d4667 100%);
-  border: 2.5px solid #cbb76c;
+  background: linear-gradient(180deg, #919397 0%, #7d7f84 100%);
+  border: 2.5px solid #e6c656;
   outline: 2px solid #161822;
   cursor: pointer;
   text-align: left;
   color: #fff;
+  text-shadow: 1px 1px 0 #14151c;
 }
 
 .vs-stage-card--selected {
   border-color: #fff278;
-  box-shadow: 0 0 0 2px #ffdf40, inset 0 0 18px rgba(255, 224, 96, 0.25);
-  background: linear-gradient(180deg, #5d6fa6 0%, #445382 100%);
+  box-shadow: inset 0 0 0 2px #ffdf40, 0 0 0 2px #ffdf40;
+  background: linear-gradient(180deg, #6b7ba9 0%, #52618f 100%);
 }
 
 .vs-stage-card--locked {

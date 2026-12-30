@@ -1,5 +1,5 @@
 import { VS_PASSIVES } from "../data/catalog-weapons";
-import { drawAtlasTile, type VsSpriteAtlas } from "./atlas";
+import { drawAtlasSprite, drawAtlasTile, type VsSpriteAtlas } from "./atlas";
 import { getCoopPlayerColor } from "./coop-visuals";
 import type { VsRenderMarker, VsRenderPickup, VsRenderPlayer, VsStageKey } from "./types";
 
@@ -58,40 +58,40 @@ export function drawStageBackdrop(
     const sy = Math.round(ty * TILE_DRAW_SIZE - minWorldY);
     for (let tx = startTx; tx <= endTx; tx++) {
       const sx = Math.round(tx * TILE_DRAW_SIZE - minWorldX);
-      if (!drawAtlasTile(ctx, atlas, style.tileKey, sx, sy, TILE_DRAW_SIZE)) {
+      const isForestRoad = stageKey === "mad_forest" && (((tx % 18) + 18) % 18 === 0);
+      const key = isForestRoad ? "tile_mad_forest_road" : style.tileKey;
+      if (!drawAtlasTile(ctx, atlas, key, sx, sy, TILE_DRAW_SIZE)) {
         ctx.fillStyle = (tx + ty) & 1 ? style.baseColor : style.accentColor;
         ctx.fillRect(sx, sy, TILE_DRAW_SIZE, TILE_DRAW_SIZE);
       }
-      // Deterministic subtle variation accents (grass tufts, cracks, stone mosaic)
       const h = tileHash(tx, ty);
-      if (stageKey === "mad_forest" && Math.abs(((tx % 16) + 16) % 16 - 5) <= 0) {
-        ctx.fillStyle = "rgba(116, 92, 66, 0.28)";
-        ctx.fillRect(sx, sy, TILE_DRAW_SIZE, TILE_DRAW_SIZE);
+      if (stageKey === "mad_forest" && !isForestRoad) {
+        const roll = h & 63;
+        if (roll === 1) drawAtlasSprite(ctx, atlas, "prop_tree", sx + 32, sy + 24, 1.65);
+        else if (roll === 5) drawAtlasSprite(ctx, atlas, "prop_log", sx + 32, sy + 36, 1.35);
+        else if (roll === 9) drawAtlasSprite(ctx, atlas, "prop_skull_post", sx + 32, sy + 28, 1.3);
+        else if (roll === 14 || roll === 31) drawAtlasSprite(ctx, atlas, "prop_fern", sx + 32, sy + 34, 1.15);
+        else if (roll === 22 || roll === 47) drawAtlasSprite(ctx, atlas, "prop_flowers", sx + 32, sy + 36, 1.1);
       } else if ((h & 15) === 0) {
-        ctx.fillStyle = "rgba(0, 0, 0, 0.12)";
+        ctx.fillStyle = "rgba(0, 0, 0, 0.1)";
         ctx.fillRect(sx + (h & 31) + 8, sy + ((h >>> 5) & 31) + 8, 8, 6);
-      } else if ((h & 31) === 7) {
-        ctx.fillStyle = "rgba(255, 255, 255, 0.05)";
-        ctx.fillRect(sx + ((h >>> 8) & 31) + 12, sy + ((h >>> 13) & 31) + 12, 6, 4);
       }
     }
   }
 
-  // Stage geometry boundaries: Inlaid Library (horizontal corridor) & Gallo Tower (vertical shaft)
+  // Stage geometry boundaries: Inlaid Library (bookshelf corridor) & Gallo Tower (vertical shaft)
   if (stageKey === "inlaid_library") {
     const topWallBottom = Math.round(-LIBRARY_HALF_Y - minWorldY);
     const botWallTop = Math.round(LIBRARY_HALF_Y - minWorldY);
     if (topWallBottom > 0) {
       ctx.fillStyle = style.wallFill;
       ctx.fillRect(0, 0, viewW, topWallBottom);
-      ctx.fillStyle = style.wallTrim;
-      ctx.fillRect(0, topWallBottom - 16, viewW, 16);
-      // Repeating pixel bookshelf vertical dividers
-      ctx.fillStyle = "#3a2216";
-      const offset = ((-Math.floor(minWorldX) % 48) + 48) % 48;
-      for (let x = offset - 48; x < viewW + 48; x += 48) {
-        ctx.fillRect(x, Math.max(0, topWallBottom - 64), 6, Math.min(48, topWallBottom));
+      const offset = ((-Math.floor(minWorldX) % 64) + 64) % 64;
+      for (let x = offset - 64; x < viewW + 64; x += 64) {
+        drawAtlasTile(ctx, atlas, "prop_bookshelf", x, topWallBottom - 64, 64);
       }
+      ctx.fillStyle = style.wallTrim;
+      ctx.fillRect(0, topWallBottom - 6, viewW, 6);
     }
     if (botWallTop < viewH) {
       ctx.fillStyle = style.wallFill;

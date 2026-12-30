@@ -54,7 +54,9 @@ export function drawEnemyEntity(
   }
 
   const hitFlash = e.flashTimer > 0;
-  const drew = drawAtlasSprite(ctx, atlas, e.spriteKey, sx, sy - bob, scale, e.facingX < 0, hitFlash);
+  const altFrame = !frozen && (Math.floor(runTime * 7 + (e.walkOffset ?? 0)) & 1) === 1;
+  const frameKey = altFrame && atlas?.map.sprites[`${e.spriteKey}_f1`] ? `${e.spriteKey}_f1` : e.spriteKey;
+  const drew = drawAtlasSprite(ctx, atlas, frameKey, sx, sy - bob, scale, e.facingX < 0, hitFlash);
   if (!drew) {
     ctx.fillStyle = hitFlash ? "#ffffff" : e.isRedDeath ? "#cc1122" : "#66bb6a";
     ctx.fillRect(Math.round(sx - 10 * scale), Math.round(sy - 14 * scale - bob), 20 * scale, 24 * scale);
@@ -85,14 +87,16 @@ export function drawPlayerEntity(
   if (isCoop) drawCoopFootRing(ctx, sx, sy, pl.id, runTime);
 
   const moving = pl.vx * pl.vx + pl.vy * pl.vy > 1;
-  const hop = moving ? Math.abs(Math.sin(pl.walkPhase || runTime * 13)) * 4 : 0;
+  const hop = moving ? Math.abs(Math.sin(pl.walkPhase || runTime * 13)) * 3 : 0;
+  const strideAlt = moving && (Math.floor((pl.walkPhase || runTime * 11) * 0.65) & 1) === 1;
+  const heroKey = strideAlt && atlas?.map.sprites[`${pl.spriteKey}_f1`] ? `${pl.spriteKey}_f1` : pl.spriteKey;
   const blinkSkip = pl.invulnTimer > 0 && Math.floor(pl.invulnTimer * 24) % 2 === 0;
   if (!blinkSkip) {
     if (pl.palette) {
       ctx.save();
       ctx.filter = pl.palette;
     }
-    if (!drawAtlasSprite(ctx, atlas, pl.spriteKey, sx, sy - hop, 1.25, pl.facingX < 0, false)) {
+    if (!drawAtlasSprite(ctx, atlas, heroKey, sx, sy - hop, 1.25, pl.facingX < 0, false)) {
       ctx.fillStyle = "#5cb3ff";
       ctx.fillRect(Math.round(sx - 12), Math.round(sy - 18 - hop), 24, 30);
     }

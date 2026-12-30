@@ -1,3 +1,4 @@
+import { VS_CHARACTER_MAP } from "../data/catalog-characters";
 import { VsUpgradeModal } from "./VsUpgradeModal";
 import type { VsPrefs, VsRunSummary } from "../../../contracts/vampire-survivors";
 import { vsAudio } from "../audio/vs-audio";
@@ -62,6 +63,9 @@ export function VsSessionModals({
           skipsLeft={sim.skipsLeft}
           banishesLeft={sim.banishesLeft}
           lang={prefs.language}
+          heroSpriteKey={sim.player.spriteKey}
+          heroName={VS_CHARACTER_MAP[sim.charKey]?.name ?? sim.charKey}
+          stats={sim.stats}
           onPick={(idx) => {
             const opt = sim.levelUpChoices[idx];
             if (opt) applyLevelUpOption(sim, opt);

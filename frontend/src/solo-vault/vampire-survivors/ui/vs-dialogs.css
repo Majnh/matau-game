@@ -1,13 +1,17 @@
-/* Modal Backdrop & Dialogs */
+/* Modal Backdrop & Dialogs — Authentic Vampire Survivors Layout */
 .vs-modal-backdrop {
   position: fixed;
   inset: 0;
   z-index: 60;
-  background: rgba(8, 6, 12, 0.78);
+  background: rgba(8, 6, 12, 0.62);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+}
+
+.vs-modal-backdrop--live {
+  background: rgba(8, 10, 14, 0.24);
 }
 
 .vs-modal-card {
@@ -22,48 +26,124 @@
   width: min(860px, 100%);
 }
 
-/* Level-Up Cards */
-.vs-lvl-list {
+/* Authentic Level-Up Shell (Left Hero+Stats | Center Panel with Optional Co-op Ribbons) */
+.vs-lvl-shell {
+  width: min(940px, 100%);
+  max-height: 92dvh;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 12px;
+}
+
+.vs-lvl-left {
+  width: 224px;
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 12px;
+}
+
+.vs-lvl-hero-box {
+  background: #929497;
+  border: 2.5px solid #f0ce56;
+  outline: 2px solid #15120c;
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.vs-lvl-center-wrap {
+  display: flex;
+  align-items: stretch;
+  max-width: 100%;
+  flex: 1;
+  min-width: 0;
+  justify-content: center;
+}
+
+.vs-lvl-ribbon {
+  width: 44px;
+  flex-shrink: 0;
+  background: #5b6399;
+  border: 2px solid #f0ce56;
+  outline: 1.5px solid #14100b;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-around;
+  overflow: hidden;
+  padding: 4px 0;
+}
+
+.vs-lvl-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 12px 18px;
   overflow-y: auto;
 }
 
+/* Flat Olive-Grey Level-Up Card + Yellow Inward Selection Triangles */
 .vs-lvl-card {
+  position: relative;
   display: grid;
-  grid-template-columns: 54px 1fr auto;
+  grid-template-columns: 48px 1fr auto;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   padding: 10px 12px;
-  background: linear-gradient(180deg, #56638f 0%, #404b72 100%);
-  border: 2.5px solid #d4bb62;
-  outline: 2px solid #161824;
-  color: #fff;
+  background: linear-gradient(180deg, #989a9e 0%, #86888d 100%);
+  border: 2.5px solid #e6c656;
+  outline: 2px solid #181a24;
+  color: #ffffff;
   text-align: left;
   cursor: pointer;
-  transition: transform 70ms ease, border-color 80ms ease;
+  text-shadow: 1px 1px 0 #181920;
+  transition: transform 60ms ease, filter 70ms ease;
 }
 
 .vs-lvl-card:hover,
 .vs-lvl-card:focus-visible {
-  border-color: #fff27d;
-  transform: translateX(3px);
-  filter: brightness(1.08);
+  border-color: #fff278;
+  filter: brightness(1.07);
   outline: 2px solid #ffe866;
+}
+
+.vs-lvl-card:hover::before,
+.vs-lvl-card:focus-visible::before {
+  content: "▶";
+  position: absolute;
+  left: -16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #ffe84d;
+  font-size: 13px;
+  text-shadow: 1px 1px 0 #000;
+}
+
+.vs-lvl-card:hover::after,
+.vs-lvl-card:focus-visible::after {
+  content: "◀";
+  position: absolute;
+  right: -16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #ffe84d;
+  font-size: 13px;
+  text-shadow: 1px 1px 0 #000;
 }
 
 .vs-lvl-card--banish {
   border-color: #ff5964;
-  background: linear-gradient(180deg, #742b36 0%, #4f1b24 100%);
+  background: linear-gradient(180deg, #7c2f3b 0%, #581e28 100%);
 }
 
 .vs-tag {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 2px 7px;
+  padding: 2px 6px;
   border-radius: 2px;
   font-size: 11px;
   font-weight: 900;
@@ -71,21 +151,30 @@
   text-transform: uppercase;
 }
 
-.vs-tag--new { background: #eab308; color: #191205; }
-.vs-tag--lv { background: #2563eb; color: #ffffff; }
+.vs-tag--new { background: transparent; color: #ffef62; text-shadow: 1px 1px 0 #000; }
+.vs-tag--lv { background: #2d4e9e; color: #ffffff; }
 .vs-tag--evo { background: linear-gradient(90deg, #dc2626, #f59e0b); color: #fff; box-shadow: 0 0 8px rgba(245, 158, 11, 0.7); }
 
-/* Treasure Chest 1/3/5 Animation */
+/* Authentic Slot-Machine Treasure Chest 1/3/5 Stage */
+.vs-chest-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  max-width: 100%;
+}
+
 .vs-chest-stage {
   position: relative;
-  min-height: 440px;
+  width: min(430px, 92vw);
+  min-height: 480px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  padding: 18px 16px;
+  padding: 16px 14px;
   overflow: hidden;
-  background: radial-gradient(circle at 50% 62%, #475894 0%, #1c2340 72%, #0e1120 100%);
+  background: linear-gradient(180deg, #4b5486 0%, #373f6b 65%, #242a4a 100%);
 }
 
 .vs-chest-stage--penta {
@@ -93,71 +182,91 @@
 }
 
 @keyframes vs-disco-bg {
-  0% { background: radial-gradient(circle at 50% 60%, #a21caf 0%, #1e1b4b 75%); }
-  33% { background: radial-gradient(circle at 50% 60%, #ca8a04 0%, #2b1510 75%); }
-  66% { background: radial-gradient(circle at 50% 60%, #0284c7 0%, #111827 75%); }
-  100% { background: radial-gradient(circle at 50% 60%, #a21caf 0%, #1e1b4b 75%); }
+  0% { background: linear-gradient(180deg, #6846a8 0%, #3c296e 75%); }
+  33% { background: linear-gradient(180deg, #8e6c24 0%, #4a3014 75%); }
+  66% { background: linear-gradient(180deg, #2b6ca0 0%, #1d355e 75%); }
+  100% { background: linear-gradient(180deg, #6846a8 0%, #3c296e 75%); }
 }
 
-.vs-chest-rays {
+.vs-chest-beams {
   position: absolute;
-  inset: -40%;
-  background: repeating-conic-gradient(
-    from 0deg,
-    rgba(255, 224, 102, 0.22) 0deg 14deg,
-    transparent 14deg 30deg
-  );
-  animation: vs-spin 12s linear infinite;
+  inset: 0;
   pointer-events: none;
+  overflow: hidden;
 }
 
-.vs-chest-stage--penta .vs-chest-rays {
-  background: repeating-conic-gradient(
-    from 0deg,
-    rgba(255, 82, 130, 0.34) 0deg 12deg,
-    rgba(255, 224, 72, 0.34) 12deg 24deg,
-    rgba(72, 228, 255, 0.34) 24deg 36deg
-  );
-  animation: vs-spin 4s linear infinite;
+.vs-chest-beam {
+  position: absolute;
+  bottom: 84px;
+  left: 50%;
+  width: 64px;
+  height: 420px;
+  transform-origin: bottom center;
+  opacity: 0.78;
 }
 
-@keyframes vs-spin {
-  to { transform: rotate(360deg); }
+.vs-chest-coin {
+  position: absolute;
+  bottom: 92px;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid #201408;
+  background: #ffe047;
+  pointer-events: none;
+  animation: vs-coin-burst 1.25s ease-out infinite;
+}
+
+@keyframes vs-coin-burst {
+  0% { transform: translate(-50%, 0) scale(0.7); opacity: 1; }
+  70% { opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--cx)), var(--cy)) rotate(360deg) scale(1); opacity: 0; }
 }
 
 .vs-chest-beam-row {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
   width: 100%;
   margin: 8px 0;
 }
 
 .vs-chest-reward {
-  min-width: 98px;
-  max-width: 136px;
-  padding: 10px 8px;
-  background: rgba(18, 22, 38, 0.88);
-  border: 2.5px solid #ffd54f;
-  border-radius: 3px;
+  min-width: 92px;
+  max-width: 124px;
+  padding: 8px 6px;
+  background: rgba(24, 28, 46, 0.88);
+  border: 2px solid #f0ce56;
+  border-radius: 2px;
   text-align: center;
-  animation: vs-pop-in 0.32s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  animation: vs-pop-in 0.3s cubic-bezier(0.2, 1.4, 0.4, 1) both;
 }
 
 .vs-chest-reward--evo {
   border-color: #ff5c7c;
-  box-shadow: 0 0 18px rgba(255, 92, 124, 0.75);
+  box-shadow: 0 0 16px rgba(255, 92, 124, 0.8);
 }
 
 @keyframes vs-pop-in {
-  from { opacity: 0; transform: scale(0.45) translateY(26px); }
+  from { opacity: 0; transform: scale(0.45) translateY(28px); }
   to { opacity: 1; transform: scale(1) translateY(0); }
 }
 
-/* Pause & Result Grids */
+.vs-chest-opener {
+  background: #5b6399;
+  border: 3px solid #f0ce56;
+  outline: 2px solid #14100b;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
 .vs-pause-grid {
   display: grid;
   grid-template-columns: 230px 1fr;
@@ -168,38 +277,14 @@
   overflow: hidden;
 }
 
-.vs-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13px;
-}
-
-.vs-table th,
-.vs-table td {
-  padding: 7px 8px;
-  border-bottom: 1px solid rgba(230, 195, 78, 0.22);
-  text-align: left;
-}
-
-.vs-table th {
-  color: #ffe882;
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
+.vs-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.vs-table th, .vs-table td { padding: 7px 8px; border-bottom: 1px solid rgba(230, 195, 78, 0.22); text-align: left; }
+.vs-table th { color: #ffe882; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
 
 @media (max-width: 760px) {
-  .vs-char-layout,
-  .vs-pause-grid {
-    grid-template-columns: 1fr;
-  }
-  .vs-stat-sidebar {
-    max-height: 150px;
-  }
-  .vs-char-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .vs-stage-card {
-    grid-template-columns: 56px 1fr;
-  }
+  .vs-lvl-left, .vs-lvl-ribbon, .vs-chest-opener { display: none; }
+  .vs-char-layout, .vs-pause-grid { grid-template-columns: 1fr; }
+  .vs-stat-sidebar { max-height: 150px; }
+  .vs-char-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .vs-stage-card { grid-template-columns: 56px 1fr; }
 }

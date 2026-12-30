@@ -22,7 +22,7 @@ const STAGE_TILE_SPRITE: Record<VsStageKey, string> = {
   dairy_plant: "tile_dairy",
   gallo_tower: "tile_tower",
   cappella_magna: "tile_cappella",
-  moongolow: "tile_tower",
+  moongolow: "tile_moon",
   bone_zone: "tile_bone_zone",
 };
 
@@ -50,11 +50,13 @@ export function VsStageSelect({ profile, lang, onStart, onBack }: VsStageSelectP
     <>
       <header className="vs-topbar">
         <div className="vs-topbar-group" />
-        <div className="vs-topbar-group">
+        <div className="vs-topbar-group vs-topbar-group--center">
           <div className="vs-gold-pill">
-            <span aria-hidden="true">🪙</span>
+            <VsSpriteIcon spriteKey="coin_gold" size={22} fallback="🪙" />
             <span>{Math.floor(profile.gold).toLocaleString()}</span>
           </div>
+        </div>
+        <div className="vs-topbar-group vs-topbar-group--right">
           <button type="button" className="vs-btn vs-btn--red vs-btn--sm" onClick={onBack}>
             {t.back}
           </button>
@@ -106,28 +108,33 @@ export function VsStageSelect({ profile, lang, onStart, onBack }: VsStageSelectP
                         style={{
                           display: "flex",
                           flexWrap: "wrap",
-                          gap: 6,
+                          alignItems: "center",
+                          gap: 8,
                           marginTop: 6,
-                          fontSize: 11,
-                          color: "#cbd5e1",
+                          fontSize: 11.5,
+                          color: "#f8fafc",
                         }}
                       >
-                        <span>
-                          ⏱{" "}
+                        <span style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>
+                          <VsSpriteIcon spriteKey="pickup_clock" size={16} />
                           {(() => {
                             const sec = mods.hurry && canPlay ? Math.floor(st.timeLimitSec / 2) : st.timeLimitSec;
                             return `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
                           })()}
                         </span>
-                        <span>🪙 {st.goldBonus}</span>
-                        <span>🍀 {st.luckBonus}</span>
+                        <span style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>
+                          <VsSpriteIcon spriteKey="coin_gold" size={16} /> {st.goldBonus}
+                        </span>
+                        <span style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>
+                          <VsSpriteIcon spriteKey="item_clover" size={16} /> {st.luckBonus}
+                        </span>
                         {st.floorItems.map((fi) => (
                           <span
                             key={fi.itemKey}
                             title={VS_PASSIVES[fi.itemKey]?.name ?? fi.itemKey}
-                            style={{ background: "#182032", padding: "1px 5px", border: "1px solid #6b7694" }}
+                            style={{ background: "#161d2b", padding: 2, border: "1px solid #d4b85e", display: "inline-flex" }}
                           >
-                            {VS_PASSIVES[fi.itemKey]?.icon ?? "✦"}
+                            <VsSpriteIcon spriteKey={`item_${fi.itemKey}`} size={18} fallback={VS_PASSIVES[fi.itemKey]?.icon ?? "✦"} />
                           </span>
                         ))}
                       </div>

@@ -42,18 +42,20 @@ export function VsPowerUpShop({
         <div className="vs-topbar-group">
           <button
             type="button"
-            className="vs-btn vs-btn--gold vs-btn--sm"
+            className="vs-btn vs-btn--sm"
             disabled={busy || profile.powerUpSpentGold <= 0}
             onClick={onRefund}
           >
             ↺ {t.refundAll} ({profile.powerUpSpentGold.toLocaleString()}g)
           </button>
         </div>
-        <div className="vs-topbar-group">
+        <div className="vs-topbar-group vs-topbar-group--center">
           <div className="vs-gold-pill">
-            <span aria-hidden="true">🪙</span>
+            <VsSpriteIcon spriteKey="coin_gold" size={22} fallback="🪙" />
             <span>{Math.floor(profile.gold).toLocaleString()}</span>
           </div>
+        </div>
+        <div className="vs-topbar-group vs-topbar-group--right">
           <button type="button" className="vs-btn vs-btn--red vs-btn--sm" onClick={onBack}>
             {t.back}
           </button>
@@ -128,7 +130,9 @@ export function VsPowerUpShop({
                   disabled={busy || !canAfford}
                   onClick={() => onBuy(selected)}
                 >
-                  {t.buy} · 🪙 {price.toLocaleString()}
+                  <span>{t.buy}</span>
+                  <VsSpriteIcon spriteKey="coin_gold" size={18} />
+                  <span>{price.toLocaleString()}</span>
                 </button>
               )}
             </div>

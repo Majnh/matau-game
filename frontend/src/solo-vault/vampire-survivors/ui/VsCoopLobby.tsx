@@ -199,8 +199,8 @@ export function VsCoopLobby(p: VsCoopLobbyProps) {
                       )}
                       <span className="vs-card-name" style={{ fontSize: 11 }}>{owned ? char.name : "???"}</span>
                       <VsSpriteIcon spriteKey={char.spriteKey} palette={char.palette} size={36} silhouette={!owned} />
-                      <span style={{ fontSize: 10, color: isMine ? "#86efac" : "#cbd5e1", fontWeight: 800 }}>
-                        {owned ? (w ? `${w.icon}` : "") : "🔒"}
+                      <span style={{ fontSize: 10, color: isMine ? "#86efac" : "#cbd5e1", fontWeight: 800, display: "inline-flex", alignItems: "center" }}>
+                        {owned && w ? <VsSpriteIcon spriteKey={`item_${w.key}`} size={16} fallback={w.icon} /> : ""}
                       </span>
                     </button>
                   );

@@ -42,11 +42,13 @@ export function VsCharSelect({
     <>
       <header className="vs-topbar">
         <div className="vs-topbar-group" />
-        <div className="vs-topbar-group">
+        <div className="vs-topbar-group vs-topbar-group--center">
           <div className="vs-gold-pill">
-            <span aria-hidden="true">🪙</span>
+            <VsSpriteIcon spriteKey="coin_gold" size={22} fallback="🪙" />
             <span>{Math.floor(profile.gold).toLocaleString()}</span>
           </div>
+        </div>
+        <div className="vs-topbar-group vs-topbar-group--right">
           <button type="button" className="vs-btn vs-btn--red vs-btn--sm" onClick={onBack}>
             {t.back}
           </button>
@@ -80,8 +82,8 @@ export function VsCharSelect({
                       }
                       onClick={() => setSelected(char.key)}
                     >
-                      <span className="vs-card-name">{isUnlocked ? char.name : "???"}</span>
-                      <div style={{ display: "flex", alignItems: "flex-end", gap: 6, padding: "4px 0" }}>
+                      <span className="vs-card-name" style={{ alignSelf: "flex-start" }}>{isUnlocked ? char.name : "???"}</span>
+                      <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", width: "100%", padding: "2px 4px" }}>
                         <VsSpriteIcon
                           spriteKey={char.spriteKey}
                           palette={char.palette}
@@ -107,12 +109,16 @@ export function VsCharSelect({
                       </div>
                       <span
                         style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 4,
                           fontSize: 11,
-                          fontWeight: 800,
-                          color: isOwned ? "#86efac" : isUnlocked ? "#fde047" : "#9ca3af",
+                          fontWeight: 900,
+                          color: isOwned ? "#d9ffe0" : isUnlocked ? "#ffef66" : "#d1d5db",
+                          textShadow: "1px 1px 0 #000",
                         }}
                       >
-                        {isOwned ? `✓ ${t.owned}` : isUnlocked ? `🪙 ${cPrice.toLocaleString()}` : `🔒 ${t.locked}`}
+                        {isOwned ? `✓ ${t.owned}` : isUnlocked ? (<><VsSpriteIcon spriteKey="coin_gold" size={14} /><span>{cPrice.toLocaleString()}</span></>) : t.locked}
                       </span>
                     </button>
                   );
@@ -152,7 +158,9 @@ export function VsCharSelect({
                     disabled={busy || !canAfford}
                     onClick={() => onBuyCharacter(def.key)}
                   >
-                    {t.buyChar} · 🪙 {price.toLocaleString()}
+                    <span>{t.buyChar}</span>
+                    <VsSpriteIcon spriteKey="coin_gold" size={18} />
+                    <span>{price.toLocaleString()}</span>
                   </button>
                 ) : (
                   <span className="vs-btn vs-btn--slate" style={{ pointerEvents: "none" }}>

@@ -1,5 +1,6 @@
 import type { VsCoopHostSnapshot, VsCoopLobbyState } from "../../../contracts/vampire-survivors";
 import { arcanas } from "../data/catalog-arcanas";
+import { VS_CHARACTER_MAP } from "../data/catalog-characters";
 import { VS_PASSIVES, VS_WEAPONS } from "../data/catalog-weapons";
 import type { PickAction } from "../engine/picker";
 import type { VsChestRewardItem, VsLevelUpOption, VsPendingChest } from "../engine/sim-types";
@@ -7,6 +8,7 @@ import { getCoopPlayerColor } from "../render/coop-visuals";
 import { VsChestModal } from "./VsChestModal";
 import { VsLevelUpModal } from "./VsLevelUpModal";
 import { VS_COPY, type VsLang } from "./vs-i18n";
+import { VsSpriteIcon } from "./VsSpriteIcon";
 
 export interface VsCoopOverlayView {
   modal: VsCoopHostSnapshot["modal"];
@@ -35,11 +37,12 @@ export interface VsCoopOverlaysProps {
 
 function describeNetChoice(c: VsCoopOverlayView["choices"][number], lang: VsLang) {
   const t = VS_COPY[lang];
-  if (c.kind === "amulet") return { icon: "🧿", name: t.coopAmuletName, desc: t.coopAmuletDesc, tag: lang === "vi" ? "Cả đội +1" : "ALL +1" };
+  if (c.kind === "amulet") return { spriteKey: "pickup_amulet", icon: "🧿", name: t.coopAmuletName, desc: t.coopAmuletDesc, tag: lang === "vi" ? "Cả đội +1" : "ALL +1" };
   if (c.kind === "weapon" || c.kind === "evo") {
     const def = VS_WEAPONS[c.key];
     const spec = def?.levels[Math.min(Math.max(0, c.nextLevel - 1), (def?.levels.length ?? 1) - 1)];
     return {
+      spriteKey: `item_${c.key}`,
       icon: def?.icon ?? "⚔",
       name: def?.name ?? c.key,
       desc: spec?.desc[lang] ?? "",
@@ -49,14 +52,15 @@ function describeNetChoice(c: VsCoopOverlayView["choices"][number], lang: VsLang
   if (c.kind === "passive") {
     const def = VS_PASSIVES[c.key];
     return {
+      spriteKey: `item_${c.key}`,
       icon: def?.icon ?? "✦",
       name: def?.name ?? c.key,
       desc: def?.perLevelDesc[lang] ?? "",
       tag: c.nextLevel <= 1 ? t.newTag : `LV ${c.nextLevel}`,
     };
   }
-  if (c.kind === "gold") return { icon: "🪙", name: lang === "vi" ? "Túi Vàng" : "Coin Bag", desc: t.goldBagDesc, tag: "+25g" };
-  return { icon: "🍗", name: lang === "vi" ? "Đùi Gà Sàn" : "Floor Chicken", desc: t.chickenDesc, tag: "+30 HP" };
+  if (c.kind === "gold") return { spriteKey: "coin_gold", icon: "🪙", name: lang === "vi" ? "Túi Vàng" : "Coin Bag", desc: t.goldBagDesc, tag: "+25g" };
+  return { spriteKey: "pickup_chicken", icon: "🍗", name: lang === "vi" ? "Đùi Gà Sàn" : "Floor Chicken", desc: t.chickenDesc, tag: "+30 HP" };
 }
 
 export function VsCoopOverlays({
@@ -78,6 +82,7 @@ export function VsCoopOverlays({
   const isMyTurn = view.activePickerSlot === selfSlot;
   const picker = lobby.members.find((m) => m.slot === view.activePickerSlot);
   const pickerName = picker?.username ?? `P${view.activePickerSlot + 1}`;
+  const pickerSpriteKey = picker ? VS_CHARACTER_MAP[picker.charKey]?.spriteKey : undefined;
   const pickerColor = getCoopPlayerColor(view.activePickerSlot);
   const sec = Math.ceil(Math.max(0, view.pickerTimeoutSec));
 
@@ -123,7 +128,9 @@ export function VsCoopOverlays({
                 const meta = describeNetChoice(c, lang);
                 return (
                   <div key={`${c.kind}-${c.key}-${idx}`} className="vs-coop-wait-item">
-                    <span className="vs-icon-box" style={{ width: 34, height: 34, fontSize: 18 }}>{meta.icon}</span>
+                    <span className="vs-icon-box" style={{ width: 34, height: 34 }}>
+                      <VsSpriteIcon spriteKey={meta.spriteKey} size={26} fallback={meta.icon} />
+                    </span>
                     <div style={{ minWidth: 0 }}>
                       <div style={{ fontWeight: 900, fontSize: 13, color: "#fff8dc" }}>{meta.name}</div>
                       {meta.desc && <div style={{ fontSize: 11.5, color: "#cbd5e1" }}>{meta.desc}</div>}
@@ -157,6 +164,9 @@ export function VsCoopOverlays({
         lang={lang}
         timeoutSec={view.pickerTimeoutSec}
         turnLabel={t.coopYourTurn}
+        heroSpriteKey={pickerSpriteKey}
+        heroName={pickerName}
+        showCoopRibbons
         onPick={(i) => onChoose(i, "pick")}
         onReroll={() => onChoose(0, "reroll")}
         onSkip={() => onChoose(0, "skip")}
@@ -173,7 +183,7 @@ export function VsCoopOverlays({
         .filter((c): c is typeof c & { kind: VsChestRewardItem["kind"] } => c.kind !== "chicken")
         .map((c) => ({ kind: c.kind, key: c.key, newLevel: c.nextLevel })),
     };
-    return <VsChestModal chest={chest} lang={lang} onDone={onClaimChest} />;
+    return <VsChestModal chest={chest} lang={lang} openerSpriteKey={pickerSpriteKey} openerName={pickerName} onDone={onClaimChest} />;
   }
 
   // ARCANA or LIMIT BREAK on my turn

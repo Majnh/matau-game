@@ -4,6 +4,7 @@ import { VS_CHARACTER_MAP } from "../data/catalog-characters";
 import { VS_WEAPONS } from "../data/catalog-weapons";
 import { formatRunClock } from "./VsHud";
 import { VS_COPY, type VsLang } from "./vs-i18n";
+import { VsSpriteIcon } from "./VsSpriteIcon";
 
 export interface VsResultModalProps {
   summary: VsRunSummary;
@@ -52,17 +53,24 @@ export function VsResultModal({
             </div>
             <div className="vs-panel vs-panel--dark" style={{ padding: "8px 10px", textAlign: "center" }}>
               <div style={{ fontSize: 11, color: "#cbd5e1" }}>{t.totalKills}</div>
-              <div style={{ fontSize: 18, fontWeight: 900, color: "#fca5a5" }}>💀 {summary.kills.toLocaleString()}</div>
+              <div style={{ fontSize: 18, fontWeight: 900, color: "#fca5a5", display: "inline-flex", alignItems: "center", gap: 5 }}>
+                <VsSpriteIcon spriteKey="item_skull_omaniac" size={18} />
+                <span>{summary.kills.toLocaleString()}</span>
+              </div>
             </div>
             <div className="vs-panel vs-panel--dark" style={{ padding: "8px 10px", textAlign: "center" }}>
               <div style={{ fontSize: 11, color: "#cbd5e1" }}>{t.goldEarned}</div>
-              <div style={{ fontSize: 18, fontWeight: 900, color: "#ffe87a" }}>🪙 +{summary.goldEarned.toLocaleString()}</div>
+              <div style={{ fontSize: 18, fontWeight: 900, color: "#ffe87a", display: "inline-flex", alignItems: "center", gap: 5 }}>
+                <VsSpriteIcon spriteKey="coin_gold" size={18} />
+                <span>+{summary.goldEarned.toLocaleString()}</span>
+              </div>
             </div>
           </div>
 
           <div className="vs-panel vs-panel--dark" style={{ padding: 10 }}>
-            <div style={{ fontSize: 12, fontWeight: 800, color: "#fde68a", marginBottom: 6 }}>
-              {hero ? `${hero.name} ${hero.surname}` : summary.charKey}
+            <div style={{ fontSize: 13, fontWeight: 900, color: "#fde68a", marginBottom: 8, display: "flex", alignItems: "center", gap: 8 }}>
+              {hero && <VsSpriteIcon spriteKey={hero.spriteKey} size={28} />}
+              <span>{hero ? `${hero.name} ${hero.surname}` : summary.charKey}</span>
             </div>
             <table className="vs-table">
               <thead>
@@ -75,20 +83,32 @@ export function VsResultModal({
                 </tr>
               </thead>
               <tbody>
-                {summary.weapons.map((w) => {
-                  const def = VS_WEAPONS[w.key];
-                  return (
-                    <tr key={w.key}>
-                      <td style={{ fontWeight: 800 }}>
-                        {def?.icon ?? "⚔"} {def?.name ?? w.key}
-                      </td>
-                      <td>{def?.evolved ? "EVO" : w.level}</td>
-                      <td>{Math.round(w.totalDamage).toLocaleString()}</td>
-                      <td>{formatRunClock(w.heldSeconds)}</td>
-                      <td style={{ color: "#86efac", fontWeight: 800 }}>{w.dps.toLocaleString()}</td>
-                    </tr>
-                  );
-                })}
+                {(() => {
+                  const maxDmg = Math.max(1, ...summary.weapons.map((x) => x.totalDamage));
+                  return summary.weapons.map((w) => {
+                    const def = VS_WEAPONS[w.key];
+                    const pct = Math.min(100, Math.round((w.totalDamage / maxDmg) * 100));
+                    return (
+                      <tr key={w.key}>
+                        <td style={{ fontWeight: 800 }}>
+                          <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                            <VsSpriteIcon spriteKey={`item_${w.key}`} size={20} fallback={def?.icon ?? "⚔"} />
+                            <span>{def?.name ?? w.key}</span>
+                          </span>
+                        </td>
+                        <td>{def?.evolved ? "EVO" : w.level}</td>
+                        <td>
+                          <div>{Math.round(w.totalDamage).toLocaleString()}</div>
+                          <div style={{ height: 4, background: "#141826", marginTop: 2 }}>
+                            <div style={{ height: "100%", width: `${pct}%`, background: def?.evolved ? "#ff5c7c" : "#f0ce56" }} />
+                          </div>
+                        </td>
+                        <td>{formatRunClock(w.heldSeconds)}</td>
+                        <td style={{ color: "#86efac", fontWeight: 800 }}>{w.dps.toLocaleString()}</td>
+                      </tr>
+                    );
+                  });
+                })()}
               </tbody>
             </table>
           </div>

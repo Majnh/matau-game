@@ -1,5 +1,6 @@
 import type { VsCoopLobbyState, VsRunSummary } from "../../../contracts/vampire-survivors";
 import { vsAudio } from "../audio/vs-audio";
+import { VS_CHARACTER_MAP } from "../data/catalog-characters";
 import { VS_STAGE_MAP } from "../data/catalog-stages";
 import { VS_PASSIVES, VS_WEAPONS } from "../data/catalog-weapons";
 import type { VsSimEvents } from "../engine/sim-types";
@@ -80,11 +81,22 @@ export function readCoopView(client: CoopClient): { hud: VsCoopHudSnapshot; over
         passives: me.passives.map((p) => ({
           key: p.key, level: p.level, maxLevel: VS_PASSIVES[p.key]?.maxLevel ?? 5, icon: VS_PASSIVES[p.key]?.icon,
         })),
-        mates: s.players.filter((p) => p.id !== client.slot).map((p) => ({
-          slot: p.id, name: lobby.members.find((m) => m.slot === p.id)?.username ?? `P${p.id + 1}`,
-          hp: p.hp, maxHp: p.maxHp, coffinProgress: p.coffinProgress,
-          connected: lobby.members.find((m) => m.slot === p.id)?.connected ?? true,
-        })),
+        mates: s.players.map((p) => {
+          const m = lobby.members.find((x) => x.slot === p.id);
+          return {
+            slot: p.id, name: m?.username ?? `P${p.id + 1}`,
+            spriteKey: p.spriteKey,
+            hp: p.hp, maxHp: p.maxHp, coffinProgress: p.coffinProgress,
+            connected: m?.connected ?? true, isSelf: p.id === client.slot,
+            weapons: p.weapons.map((w) => ({
+              key: w.key, level: w.level, maxLevel: w.evolved ? 1 : VS_WEAPONS[w.key]?.levels.length ?? 8,
+              evolved: w.evolved, icon: VS_WEAPONS[w.key]?.icon,
+            })),
+            passives: p.passives.map((pa) => ({
+              key: pa.key, level: pa.level, maxLevel: VS_PASSIVES[pa.key]?.maxLevel ?? 5, icon: VS_PASSIVES[pa.key]?.icon,
+            })),
+          };
+        }),
       },
       overlay: {
         modal: s.modal, level: s.level, activePickerSlot: s.activePickerSlot,
@@ -111,11 +123,22 @@ export function readCoopView(client: CoopClient): { hud: VsCoopHudSnapshot; over
       passives: (me?.passives ?? []).map(([k, lv]) => ({
         key: k, level: lv, maxLevel: VS_PASSIVES[k]?.maxLevel ?? 5, icon: VS_PASSIVES[k]?.icon,
       })),
-      mates: snap.players.filter((p) => p.slot !== client.slot).map((p) => ({
-        slot: p.slot, name: lobby.members.find((m) => m.slot === p.slot)?.username ?? `P${p.slot + 1}`,
-        hp: p.hp, maxHp: p.maxHp, coffinProgress: p.coffinProgress,
-        connected: lobby.members.find((m) => m.slot === p.slot)?.connected ?? true,
-      })),
+      mates: snap.players.map((p) => {
+        const m = lobby.members.find((x) => x.slot === p.slot);
+        return {
+          slot: p.slot, name: m?.username ?? `P${p.slot + 1}`,
+          spriteKey: VS_CHARACTER_MAP[m?.charKey ?? "antonio"]?.spriteKey ?? "hero_antonio",
+          hp: p.hp, maxHp: p.maxHp, coffinProgress: p.coffinProgress,
+          connected: m?.connected ?? true, isSelf: p.slot === client.slot,
+          weapons: p.weapons.map(([k, lv]) => ({
+            key: k, level: lv, maxLevel: VS_WEAPONS[k]?.evolved ? 1 : VS_WEAPONS[k]?.levels.length ?? 8,
+            evolved: VS_WEAPONS[k]?.evolved, icon: VS_WEAPONS[k]?.icon,
+          })),
+          passives: p.passives.map(([k, lv]) => ({
+            key: k, level: lv, maxLevel: VS_PASSIVES[k]?.maxLevel ?? 5, icon: VS_PASSIVES[k]?.icon,
+          })),
+        };
+      }),
     },
     overlay: {
       modal: snap.modal, level: snap.teamLevel, activePickerSlot: snap.activePickerSlot,

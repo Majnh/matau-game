@@ -91,7 +91,8 @@ export class VsCanvasRenderer {
       ctx.beginPath();
       ctx.arc(sx, sy - 4, 24 * flick, 0, Math.PI * 2);
       ctx.fill();
-      if (!drawAtlasSprite(ctx, atlas, l.spriteKey ?? "torch", sx, sy, 1.15)) {
+      const torchKey = ((Math.floor(state.runTime * 6 + i) & 1) === 1 && !l.spriteKey) ? "torch_f1" : (l.spriteKey ?? "torch");
+      if (!drawAtlasSprite(ctx, atlas, torchKey, sx, sy, 1.15)) {
         ctx.fillStyle = "#ff9d2e";
         ctx.fillRect(Math.round(sx - 5), Math.round(sy - 12), 10, 22);
       }

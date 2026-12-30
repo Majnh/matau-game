@@ -190,11 +190,11 @@ export const VsHud = memo(function VsHud({ snapshot, lang = "vi", onPause }: VsH
         <div className="vs-hud-right">
           <span className="vs-stat" title={lang === "vi" ? "Quái đã hạ" : "Kills"}>
             <span>{snapshot.kills}</span>
-            <span aria-hidden="true">💀</span>
+            <VsSpriteIcon spriteKey="item_skull_omaniac" size={16} fallback="💀" />
           </span>
           <span className="vs-stat" title={lang === "vi" ? "Vàng" : "Gold"}>
             <span>{snapshot.gold}</span>
-            <span aria-hidden="true">🪙</span>
+            <VsSpriteIcon spriteKey="coin_gold" size={16} fallback="🪙" />
           </span>
           {onPause && (
             <button type="button" className="vs-pause-btn" onClick={onPause} aria-label={pauseLabel} title={pauseLabel}>
