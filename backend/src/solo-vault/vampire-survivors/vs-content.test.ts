@@ -1,3 +1,4 @@
+import { stageTimeLimit } from "../../contracts/catalog-vs-progress";
 import { expect, it } from "vitest";
 import { allStages, collectionGoal, floorLoot, coffinHeroes } from "../../contracts/catalog-vs-progress";
 import { VS_STAGE_MAP, VS_STAGES } from "../../../../frontend/src/solo-vault/vampire-survivors/data/catalog-stages";
@@ -265,4 +266,24 @@ it("keeps garlic visible between pulses without hitting again", () => {
   stepCollisions(s);
   expect(torch.active).toBe(true);
   expect(s.pools.projectiles.size).toBe(1);
+});
+
+it("distinguishes a time clear from a level unlock and preserves each stage best", () => {
+  for (const stage of VS_STAGES) {
+    expect(stage.timeLimitSec).toBe(stageTimeLimit(stage.key));
+    const profile = newProfile();
+    if (!profile.unlockedStages.includes(stage.key)) profile.unlockedStages.push(stage.key);
+    const sim = start(stage.key);
+    const submit = (seconds: number) => {
+      sim.runTime = seconds;
+      applyCommand(profile, { type: "submitRun", summary: buildRunSummary(sim, false) });
+    };
+    submit(stage.timeLimitSec - dt);
+    expect(profile.stageRecords?.[stage.key]?.clears).toBe(0);
+    if (stage.key === "mad_forest") expect(profile.unlockedStages).not.toContain("inlaid_library");
+    submit(stage.timeLimitSec + 47);
+    submit(stage.timeLimitSec);
+    submit(120);
+    expect(profile.stageRecords?.[stage.key]).toEqual({ bestSeconds: stage.timeLimitSec + 47, clears: 2 });
+  }
 });

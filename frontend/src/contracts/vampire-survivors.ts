@@ -48,6 +48,7 @@ export interface VsProfile {
   bestiaryKills: Record<string, number>;
   bestiaryDeaths: Record<string, number>;
   hyperStages?: string[];
+  stageRecords?: Record<string, { bestSeconds: number; clears: number }>;
   stageKills?: Record<string, number>;
   totalKills: number;
   totalRuns: number;

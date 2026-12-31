@@ -1,3 +1,4 @@
+import { formatRunClock } from "./VsHud";
 import { VsPages } from "./VsPages";
 import { useState } from "react";
 import type { VsProfile, VsStageModifiers } from "../../../contracts/vampire-survivors";
@@ -61,6 +62,7 @@ export function VsStageSelect({ profile, lang, onStart, onBack }: VsStageSelectP
             <VsPages lang={lang} cellWidth={336} rowHeight={108} className="vs-stage-list">
               {VS_STAGES.map((st) => {
                 const canPlay = profile.unlockedStages.includes(st.key);
+                const record = profile.stageRecords?.[st.key];
                 const isSelected = selected === st.key;
                 const sec = mods.hurry && canPlay ? Math.floor(st.timeLimitSec / 2) : st.timeLimitSec;
                 const clock = `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
@@ -79,7 +81,12 @@ export function VsStageSelect({ profile, lang, onStart, onBack }: VsStageSelectP
                         {st.name[lang]}
                       </div>
                       <div style={{ fontSize: 12.5, color: "#ffffff", marginTop: 2 }}>
-                        {canPlay ? st.subtitle[lang] : st.unlockHint[lang]}
+                        {record ? (
+                          <span style={{ color: "#fff5b8" }}>
+                            {lang === "vi" ? "Kỷ lục" : "Best"} {formatRunClock(record.bestSeconds)}
+                            {" · "}{lang === "vi" ? "Phá đảo" : "Clears"} ×{record.clears}
+                          </span>
+                        ) : canPlay ? st.subtitle[lang] : st.unlockHint[lang]}
                       </div>
                       <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, marginTop: 6, fontSize: 11.5, color: "#fff8dc" }}>
                         <span style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>
@@ -103,7 +110,8 @@ export function VsStageSelect({ profile, lang, onStart, onBack }: VsStageSelectP
                       </div>
                     </div>
                     <div style={{ fontWeight: 900, fontSize: 12, color: canPlay ? "#c6ffce" : "#d0d5e2" }}>
-                      {canPlay ? (lang === "vi" ? "SẴN SÀNG" : "READY") : t.locked}
+                      {record?.clears ? (lang === "vi" ? "✓ ĐÃ QUA" : "✓ CLEARED") :
+                        canPlay ? (lang === "vi" ? "SẴN SÀNG" : "READY") : t.locked}
                     </div>
                   </button>
                 );

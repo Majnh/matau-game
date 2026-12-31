@@ -36,7 +36,7 @@ export function buildGuestSummary(
   const stage = VS_STAGE_MAP[lobby.stageKey];
   const kills = Math.max(0, Math.floor(snap!.kills));
   const fallbackEnemy = stage?.waves[0]?.enemyKind ?? "bat";
-  const survived = Math.max(0, Math.round(snap!.runTime * 10) / 10);
+  const survived = Math.max(0, Math.floor(snap!.runTime * 10) / 10);
   const weapons = (me?.weapons ?? []).map(([key, level]) => ({
     key,
     level: Math.max(1, level),

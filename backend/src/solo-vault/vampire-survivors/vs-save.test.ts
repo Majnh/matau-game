@@ -71,6 +71,20 @@ it("authenticates all roles, serializes writes and swaps owner profiles in D1",a
     expect((await get()).profile).toEqual(original.profile);
     expect((await act(4,enable)).status).toBe(200);
     expect((await get()).profile).toEqual(master.profile);
+    expect((await act(5,{type:"masterUnlock",enabled:false})).status).toBe(200);
+    const clear = (stageKey:string, mode:string) => ({
+      ...run,summary:{...run.summary,stageKey,mode,survivedSeconds:1800,victory:mode==="solo"}
+    });
+    expect((await act(6,clear("mad_forest","solo"))).status).toBe(200);
+    expect((await act(7,clear("inlaid_library","coop"))).status).toBe(200);
+    const saved = (await get()).profile;
+    expect(saved.unlockedStages).toContain("dairy_plant");
+    expect(saved.stageRecords).toEqual({
+      mad_forest:{bestSeconds:1800,clears:1},
+      inlaid_library:{bestSeconds:1800,clears:1}
+    });
+    expect((await act(8,enable)).status).toBe(200);
+    expect((await get()).profile).toEqual(master.profile);
   }finally{await mf.dispose()}
 },30000);
 

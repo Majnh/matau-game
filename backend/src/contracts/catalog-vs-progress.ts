@@ -1,4 +1,7 @@
 export const mainStages = ["mad_forest","inlaid_library","dairy_plant","gallo_tower","cappella_magna"];
+export function stageTimeLimit(stageKey: string): number {
+  return stageKey === "moongolow" ? 900 : 1800;
+}
 export const coffinHeroes = ["pugnala","giovanna","poppea","concetta","zi_assunta"];
 export const allStages = [...mainStages, "moongolow", "bone_zone"];
 export const floorLoot = {
@@ -20,7 +23,7 @@ export const collectionGoal = [
 ];
 export const modifierGoals = {
   hyper:["Hạ trùm phút 25","Defeat a minute 25 boss"],
-  hurry:["Đạt cấp 20 ở Mad Forest","Reach level 20 in Mad Forest"],
+  hurry:["Mở Thư Viện Cổ","Unlock Inlaid Library"],
   arcanas:["Mở Gallo Tower","Unlock Gallo Tower"],
   inverse:["Sống 15 phút ở Cappella Magna","Survive 15 minutes in Cappella Magna"],
   endless:["Sống 30 phút ở một màn chính","Survive 30 minutes on a main stage"],

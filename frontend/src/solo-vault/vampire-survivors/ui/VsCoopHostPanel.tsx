@@ -43,7 +43,7 @@ export function VsCoopHostPanel({
               const canPick = Boolean(profile.unlockAll || profile.unlockedStages.includes(st.key));
               return (
                 <option key={st.key} value={st.key} disabled={isHost && !canPick}>
-                  {st.name[lang]} {isHost && !canPick ? "🔒" : ""}
+                  {profile.stageRecords?.[st.key]?.clears ? "✓ " : ""}{st.name[lang]} {isHost && !canPick ? "🔒" : ""}
                 </option>
               );
             })}

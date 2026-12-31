@@ -1,4 +1,4 @@
-import { allStages, mainStages } from "../../contracts/catalog-vs-progress";
+import { allStages, mainStages, stageTimeLimit } from "../../contracts/catalog-vs-progress";
 import type { VsProfile, VsSaveCommand } from "../../contracts/vampire-survivors";
 import { fail } from "../auth/security";
 import { characters, characterPrice } from "./catalog-characters";
@@ -91,8 +91,15 @@ export function applyCommand(p: VsProfile, a: Exclude<VsSaveCommand, { type: "ma
       for (const w of s.weapons) add(p.collection, w.key);
       const stages = (p.stageKills ??= {});
       stages[s.stageKey] = (stages[s.stageKey] ?? 0) + s.kills;
+      const records = (p.stageRecords ??= {});
+      const record = (records[s.stageKey] ??= { bestSeconds: 0, clears: 0 });
+      record.bestSeconds = Math.max(record.bestSeconds, Math.floor(s.survivedSeconds));
+      const cleared = s.survivedSeconds >= stageTimeLimit(s.stageKey);
+      if (cleared) record.clears++;
       const index = mainStages.indexOf(s.stageKey);
-      if (index >= 0 && index < 4 && s.levelReached >= 20 * (index + 1)) add(p.unlockedStages, mainStages[index + 1]!);
+      if (index >= 0 && index < mainStages.length - 1 && (cleared || s.levelReached >= 20 * (index + 1))) {
+        add(p.unlockedStages, mainStages[index + 1]!);
+      }
       if (mainStages.filter((k) => p.unlockedStages.includes(k)).length >= 4) add(p.unlockedStages, "moongolow");
       const hyper = (p.hyperStages ??= []);
       if (index >= 0 && s.enemyKills.elder_lich) add(hyper, s.stageKey);

@@ -218,7 +218,7 @@ export function rollTreasureChest(state: VsSimState): void {
 }
 
 export function buildRunSummary(state: VsSimState, victory: boolean, player = state.player): VsRunSummary {
-  const survived = Math.max(0, Math.round(state.runTime * 10) / 10);
+  const survived = Math.max(0, Math.floor(state.runTime * 10) / 10);
   return {
     stageKey: state.stageKey,
     charKey: player.charKey,

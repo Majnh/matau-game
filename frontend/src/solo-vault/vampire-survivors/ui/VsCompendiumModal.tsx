@@ -1,3 +1,4 @@
+import { formatRunClock } from "./VsHud";
 import { VsPages } from "./VsPages";
 import { floorLoot, modifierGoals } from "../../../contracts/catalog-vs-progress";
 import { VS_STAGES } from "../data/catalog-stages";
@@ -20,6 +21,24 @@ export function VsCompendiumModal({ profile, lang, initialTab, onClose }: VsComp
   const [tab, setTab] = useState(initialTab);
   const i = lang === "vi" ? 0 : 1;
   const goals = [
+    ...(profile.unlockedModifiers.includes("endless") && !profile.unlockAll ? [{
+      name: lang === "vi" ? "Sống sót 30 phút" : "Survive 30 minutes",
+      hint: lang === "vi" ? "Đã đạt mốc 30:00 ở một màn chính." : "Reached 30:00 on a main stage.",
+      done: true,
+    }] : []),
+    ...VS_STAGES.map((st) => {
+      const record = profile.stageRecords?.[st.key];
+      const target = formatRunClock(st.timeLimitSec);
+      const best = record ? formatRunClock(record.bestSeconds) : "—";
+      const kills = (profile.stageKills?.[st.key] ?? 0).toLocaleString();
+      return {
+        name: (lang === "vi" ? "Phá đảo · " : "Clear · ") + st.name[lang],
+        hint: lang === "vi"
+          ? `Kỷ lục ${best} / ${target} · ${record?.clears ?? 0} lần · ${kills} quái`
+          : `Best ${best} / ${target} · ${record?.clears ?? 0} clears · ${kills} kills`,
+        done: Boolean(record?.clears),
+      };
+    }),
     ...VS_STAGES.map((st) => ({
       name: st.name[lang],
       hint: st.unlockHint[lang],

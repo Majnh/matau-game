@@ -1,3 +1,4 @@
+import { stageTimeLimit } from "../../../contracts/catalog-vs-progress";
 import { useState } from "react";
 import { VsPages } from "./VsPages";
 import { vsError } from "./vs-errors";
@@ -29,6 +30,7 @@ export function VsResultModal({
 }: VsResultModalProps) {
   const t = VS_COPY[lang];
   const [details, setDetails] = useState(false);
+  const cleared = summary.survivedSeconds >= stageTimeLimit(summary.stageKey);
   const hero = VS_CHARACTER_MAP[summary.charKey];
 
   return (
@@ -37,11 +39,11 @@ export function VsResultModal({
         <div
           className="vs-panel-title"
           style={{
-            color: summary.victory ? "#86efac" : "#fca5a5",
+            color: cleared ? "#86efac" : "#fca5a5",
             fontSize: 24,
           }}
         >
-          {summary.victory ? `🏆 ${t.stageCompleted}` : `💀 ${t.gameOver}`}
+          {cleared ? `🏆 ${t.stageCompleted}` : `💀 ${t.gameOver}`}
         </div>
 
         <div className="vs-results" data-details={details} style={{ padding: 14, overflowY: "auto", flex: 1, display: "flex", flexDirection: "column", gap: 12 }}>
