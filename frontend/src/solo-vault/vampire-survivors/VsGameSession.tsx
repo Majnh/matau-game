@@ -146,7 +146,7 @@ export function VsGameSession({
         const dpr = Math.min(2, window.devicePixelRatio || 1);
         const w = window.innerWidth;
         const h = window.innerHeight;
-        const zoom = w >= 1600 ? 1.9 : w >= 1024 ? 1.78 : 1.12;
+        const zoom = w >= 900 ? 1.5 : 1.12;
         const vw = w / zoom;
         const vh = h / zoom;
         if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
