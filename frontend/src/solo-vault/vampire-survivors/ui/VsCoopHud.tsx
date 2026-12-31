@@ -51,7 +51,7 @@ export const VsCoopHud = memo(function VsCoopHud({ snapshot, lang, onOpenOptions
       {/* Full-width golden-bordered shared team XP bar */}
       <div className="vs-xp-track" role="progressbar" aria-valuenow={Math.round(ratio * 100)} aria-valuemin={0} aria-valuemax={100}>
         <div className={ratio >= 0.999 ? "vs-xp-fill vs-xp-fill--rainbow" : "vs-xp-fill"} style={{ width: `${(ratio * 100).toFixed(2)}%` }} />
-        <span className="vs-xp-level">LV {snapshot.level}</span>
+        <span className="vs-xp-level">{lang === "vi" ? "Cấp" : "LV"} {snapshot.level}</span>
       </div>
 
       {/* Top HUD Bar: 4-Player Stacked Portrait + 6x2 Slots (Exact Do Mixi Video Layout) | Clock | Kills & Gold */}

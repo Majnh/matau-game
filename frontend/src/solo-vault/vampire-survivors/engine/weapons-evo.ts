@@ -1,5 +1,6 @@
 import type { VsSimState as State, VsWeaponSlot } from "./sim-types";
 import { findNearestEnemy, spawnProj } from "./weapons-core";
+import { launch } from "./flight";
 import { halve, sweep, visible } from "./combat";
 
 const tau = 2 * Math.PI;
@@ -78,8 +79,8 @@ export function fireSpecial(s: State, w: VsWeaponSlot, n: number, speed: number)
       case "santa_water":
       case "la_borra": {
         const target = randomTarget(s);
-        p.x = target?.x ?? player.x + 110 * Math.cos(angle + s.runTime);
-        p.y = target?.y ?? player.y + 110 * Math.sin(angle + s.runTime);
+        launch(p, target?.x ?? player.x + 110 * Math.cos(angle + s.runTime),
+          target?.y ?? player.y + 110 * Math.sin(angle + s.runTime), i);
         p.orbitSpeed = speed;
         break;
       }
@@ -114,8 +115,7 @@ export function fireSpecial(s: State, w: VsWeaponSlot, n: number, speed: number)
       case "ebony_wings":
       case "vandalier": {
         angle = s.runTime * (k === "ebony_wings" || (k === "vandalier" && i % 2) ? -1 : 1) + i * 0.24;
-        p.x += Math.cos(angle) * 155;
-        p.y += Math.sin(angle) * 155;
+        launch(p, p.x + Math.cos(angle) * 155, p.y + Math.sin(angle) * 155, i);
         break;
       }
       case "gatti_amari":

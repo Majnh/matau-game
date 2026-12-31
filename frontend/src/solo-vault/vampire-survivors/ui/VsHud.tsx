@@ -173,7 +173,7 @@ export const VsHud = memo(function VsHud({ snapshot, lang = "vi", onPause }: VsH
           className={rainbow ? "vs-xp-fill vs-xp-fill--rainbow" : "vs-xp-fill"}
           style={{ width: `${(ratio * 100).toFixed(2)}%` }}
         />
-        <span className="vs-xp-level">LV {snapshot.level}</span>
+        <span className="vs-xp-level">{lang === "vi" ? "Cấp" : "LV"} {snapshot.level}</span>
       </div>
 
       {/* Sub-header: 6+6 Slots | Pixel Timer | Kills & Gold + Pause */}

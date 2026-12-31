@@ -41,6 +41,7 @@ export function spawnProj(state: VsSimState, slot: VsWeaponSlot): VsSimProjectil
   p.angle = 0;
   p.radius = 16 * spec.area * state.stats.area;
   p.age = 0;
+  p.landingX = p.landingY = p.damageUntil = undefined;
   p.duration = spec.duration * state.stats.duration;
   p.facingX = state.player.facingX;
   p.ownerX = state.player.x;

@@ -1,0 +1,126 @@
+@import "./vs-mobile-dialogs.css";
+
+.vs-pages, .vs-items, .vs-recipes { display: contents; }
+.vs-stats-toggle, .vs-coop-switch { display: none; }
+@media (max-width: 1023px), (max-height: 640px), (pointer: coarse) {
+  .vs-root { font-family: Arial, sans-serif; }
+  .vs-root .vs-btn, .vs-root .vs-panel-title, .vs-root .vs-gold-pill {
+    font-family: inherit; font-weight: 800; letter-spacing: 0; line-height: 1.12;
+  }
+  .vs-root .vs-btn { min-width: 0; min-height: 35px; font-size: 13px; padding: 5px 9px; gap: 4px; }
+  .vs-root .vs-btn--sm { font-size: 12px; }
+  .vs-root .vs-btn--lg { font-size: 15px; }
+  .vs-root .vs-panel-title { font-size: 17px; padding: 6px; }
+  .vs-root .vs-topbar { gap: 6px; padding-inline: 6px; flex-wrap: nowrap; }
+  .vs-root .vs-gold-pill { min-width: 0; gap: 4px; padding: 3px 6px; font-size: 15px; }
+  .vs-root .vs-menu-stage { justify-content: space-evenly; padding: 8px; gap: 8px; }
+  .vs-logo-wrap, .vs-menu-center { margin: 0; }
+  .vs-logo-main { font-size: clamp(32px, 10vw, 60px); }
+  .vs-root .vs-start-btn { min-width: 180px; font-size: 23px; min-height: 48px; }
+  .vs-menu-pyramid { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .vs-root .vs-powerup-cta { font-size: 14px; }
+  .vs-menu-center { gap: 11px; }
+  .vs-menu-pills { gap: 6px; }
+  .vs-menu-pills .vs-btn { text-transform: none; }
+  .vs-version-tag { font-size: 9px; }
+  .vs-screen-body { padding: 5px max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
+  .vs-pages { display: flex; flex-direction: column; flex: 1; min-height: 0; min-width: 0; padding: 4px; }
+  .vs-root .vs-page-grid {
+    display: grid !important; gap: 6px !important; padding: 1px !important;
+    align-content: start; min-height: 0; overflow: visible; flex: 1;
+  }
+  .vs-pager { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 4px 0 1px; }
+  .vs-pager span { font-size: 13px; font-weight: bold; font-variant-numeric: tabular-nums; }
+  .vs-root .vs-pager button { min-width: 54px; }
+  .vs-pages > .vs-table + .vs-pager { margin-top: auto; }
+  .vs-pages > .vs-table :is(td,th) { font-size: 12px; padding: 4px; }
+  .vs-root .vs-card-tile { min-height: 0; gap: 2px; padding: 4px 5px; font: inherit; }
+  .vs-card-name { font: bold 12px/1.1 Arial, sans-serif; letter-spacing: 0; white-space: normal; }
+  .vs-card-tile--selected::before, .vs-card-tile--selected::after { display: none; }
+  .vs-char-layout, .vs-char-main, .vs-shop-layout, .vs-pause-grid { display: flex; flex-direction: column; gap: 6px; }
+  .vs-char-main { min-height: 0; flex: 1; }
+  .vs-char-footer { padding: 0; }
+  .vs-char-grid .vs-card-tile > div:last-child { padding: 0 !important; zoom: .81; }
+  .vs-char-grid .vs-card-tile > div:first-child { flex-wrap: wrap; }
+  .vs-root .vs-embed-desc { flex-wrap: nowrap; padding: 6px; gap: 6px; }
+  .vs-embed-desc > div { min-width: 0 !important; gap: 4px !important; }
+  .vs-embed-desc .vs-icon-box { zoom: .75; }
+  .vs-embed-desc div div { font-size: 12px !important; line-height: 1.2 !important; }
+  .vs-powerup-grid .vs-icon-box, .vs-items .vs-icon-box { zoom: .8; }
+  .vs-rank-row { flex-wrap: wrap; gap: 1px; }
+  .vs-rank-box { width: 8px; height: 9px; font-size: 8px; }
+  .vs-stage-card { padding: 5px; grid-template-columns: 44px 1fr; gap: 5px; position: relative; }
+  .vs-stage-card > div:first-child { zoom: .7; }
+  .vs-stage-card > div:nth-child(2) > div { font-size: 12px !important; gap: 3px !important; margin-top: 2px !important; }
+  .vs-stage-card > div:last-child { position: absolute; right: 4px; top: 4px; font-size: 10px !important; }
+  .vs-stage-card > div:nth-child(2) > div:first-child { padding-right: 58px; }
+  .vs-root .vs-mod-bar { padding: 6px; gap: 7px; justify-content: center; }
+  .vs-mod-bar > div { display: grid !important; grid-template-columns: repeat(3,1fr); gap: 4px !important; flex: 1; }
+  .vs-mod-toggle { font: bold 11px Arial,sans-serif; min-height: 30px; padding: 3px; }
+  .vs-root .vs-stats-toggle, .vs-root .vs-coop-switch { display: block; align-self: center; min-height: 30px; }
+  .vs-stat-sidebar { display: none; }
+  .vs-stat-sidebar[data-open="true"] {
+    display: grid; position: absolute; z-index: 9; inset: 40px 0 auto; padding: 7px;
+    grid-template-columns: repeat(2,1fr); gap: 7px; max-height: none; background: #303558;
+  }
+  .vs-char-layout, .vs-pause-grid { position: relative; }
+  .vs-stat-sidebar > div { display: contents; }
+  .vs-stat-sidebar .vs-stat-sep { display: none; }
+  .vs-stat-row { gap: 2px; font: bold 11px Arial,sans-serif; padding: 2px; }
+  .vs-stat-label { gap: 2px; }
+  .vs-topbar-group:has(.vs-coop-badge) { flex-wrap: nowrap; gap: 5px; }
+  .vs-topbar-group .vs-gold-pill > span:first-child, .vs-topbar-group .vs-coop-badge { display: none; }
+  .vs-coop-shell[data-settings="true"] .vs-coop-slots { display: none; }
+  .vs-coop-shell { gap: 6px; min-height: 0; }
+  .vs-coop-shell .vs-coop-main { display: flex; overflow: visible; }
+  .vs-coop-main > section { flex: 1; min-width: 0; }
+  .vs-coop-main[data-settings="false"] > section:last-child,
+  .vs-coop-main[data-settings="true"] > section:first-child { display: none !important; }
+  .vs-coop-slots { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4px; }
+  .vs-coop-slots .vs-coop-slot { min-height: 0; padding: 3px; gap: 3px; font-size: 11px; }
+  .vs-coop-shell .vs-coop-footer { padding: 5px; gap: 5px; justify-content: center; }
+  .vs-coop-footer > div:first-child { font-size: 11px !important; }
+  .vs-coop-settings-body { gap: 6px; padding: 5px; }
+  .vs-coop-settings-body .vs-mod-toggle { padding: 3px; }
+  .vs-coop-entry { padding: 10px; }
+  .vs-coop-entry .vs-coop-input { min-width: 0; }
+  .vs-root .vs-coop-hero-grid { max-height: none; }
+  .vs-root .vs-coop-hero-grid > button { min-height: 0; padding: 2px; gap: 1px; }
+  .vs-coop-hero-grid > button > span[aria-hidden] { zoom: .8; }
+  .vs-root .vs-coop-slot > span[aria-hidden] { zoom: .8; }
+  .vs-root .vs-coop-footer > div:last-child { flex-wrap: nowrap !important; }
+  .vs-root .vs-coop-footer .vs-btn { padding-inline: 5px; font-size: 12px; }
+  .vs-topbar .vs-gold-pill { flex-shrink: 0; }
+  .vs-topbar .vs-gold-pill > span[aria-hidden] { zoom: .75; }
+}
+@media (max-height: 500px) {
+  .vs-root .vs-menu-stage { flex-direction: row; }
+  .vs-menu-center { gap: 6px; width: 61%; min-width: 0; }
+  .vs-logo-main { font-size: 5vw; }
+  .vs-char-main .vs-pager button { width: auto !important; }
+  .vs-char-main .vs-embed-desc > div > div { flex-wrap: wrap; gap: 4px !important; }
+  .vs-char-main .vs-embed-desc > div > div > div { flex-basis: 100% !important; }
+  .vs-menu-pills { padding: 0; }
+  .vs-root .vs-start-btn { min-height: 38px; }
+  .vs-root .vs-stats-toggle { position: absolute; right: 5px; top: 1px; z-index: 6; }
+  .vs-stat-sidebar[data-open="true"] { grid-template-columns: repeat(3,1fr); gap: 3px; }
+  .vs-char-layout .vs-char-main { display: grid; grid-template-columns: 1fr 32%; grid-template-rows: 1fr auto; }
+  .vs-char-main > .vs-panel { grid-row: span 2; display: contents !important; }
+  .vs-char-main .vs-panel-title { display: none; }
+  .vs-char-main .vs-pages { grid-row: span 2; }
+  .vs-char-main .vs-embed-desc { align-self: center; background: #343960; margin-top: 32px; }
+  .vs-char-main .vs-btn { min-width: 0 !important; width: 100%; }
+  .vs-shop-layout .vs-mod-bar > div { grid-template-columns: repeat(6,1fr); }
+  .vs-coop-shell .vs-coop-slots { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .vs-root .vs-coop-switch { z-index: 7; position: absolute; top: max(8px,env(safe-area-inset-top)); right: max(10px,env(safe-area-inset-right)); min-height: 35px; }
+  .vs-topbar:has(.vs-topbar-group .vs-coop-badge) { justify-content: flex-start; }
+  .vs-coop-shell .vs-coop-slot > span[aria-hidden] { display: none !important; }
+  .vs-coop-shell .vs-coop-slot > div > div:last-child { font-size: 10px !important; }
+  .vs-coop-main .vs-panel-title { padding: 3px !important; }
+  .vs-coop-shell .vs-coop-footer { flex-wrap: nowrap; }
+  .vs-coop-footer > div:last-child { flex-wrap: nowrap !important; flex-shrink: 0; }
+  .vs-coop-shell .vs-coop-footer .vs-btn { font-size: 12px; }
+  .vs-coop-settings-body .vs-coop-cam-btn { font-size: 11px; padding: 4px; }
+  .vs-coop-settings-body { display: grid; grid-template-columns: 1fr 1fr; }
+  .vs-coop-settings-body > :last-child { grid-column: 1/-1; }
+}

@@ -1,4 +1,5 @@
 import { vsError } from "./ui/vs-errors";
+import { useI18n } from "../../i18n/use-i18n";
 import { useState } from "react";
 import type { VsStageModifiers } from "../../contracts/vampire-survivors";
 import type { SoloSession } from "../api/soloClient";
@@ -18,6 +19,7 @@ import "./ui/vs-dialogs.css";
 import "./ui/vs-loadout.css";
 import "./ui/vs-coop.css";
 import "./ui/vs-coop-hud.css";
+import "./ui/vs-mobile.css";
 import { VsCoopSession } from "./VsCoopSession";
 import { VsGameSession } from "./VsGameSession";
 
@@ -47,6 +49,7 @@ export default function VampireSurvivorsApp({ session }: { session: SoloSession 
   const [compendiumTab, setCompendiumTab] = useState<"collection" | "unlocks" | "bestiary" | null>(null);
   const [runNonce, setRunNonce] = useState(0);
 
+  const { locale } = useI18n();
   if (!snap) {
     return (
       <div className="vs-root" style={{ alignItems: "center", justifyContent: "center", padding: 20 }}>
@@ -56,14 +59,14 @@ export default function VampireSurvivorsApp({ session }: { session: SoloSession 
           </div>
           {loadErr ? (
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-              <div style={{ color: "#fca5a5", fontSize: 13 }}>{vsError(loadErr, "en")}</div>
+              <div style={{ color: "#fca5a5", fontSize: 13 }}>{vsError(loadErr, locale)}</div>
               <button type="button" className="vs-btn vs-btn--green" onClick={() => void loadProfile()}>
-                {VS_COPY.en.retry}
+                {VS_COPY[locale].retry}
               </button>
-              <a href="/solo" className="vs-btn vs-btn--slate">{VS_COPY.en.backToVault}</a>
+              <a href="/solo" className="vs-btn vs-btn--slate">{VS_COPY[locale].backToVault}</a>
             </div>
           ) : (
-            <div style={{ fontSize: 14, color: "#fde68a" }}>{VS_COPY.en.loadingSave}</div>
+            <div style={{ fontSize: 14, color: "#fde68a" }}>{VS_COPY[locale].loadingSave}</div>
           )}
         </div>
       </div>
@@ -71,8 +74,7 @@ export default function VampireSurvivorsApp({ session }: { session: SoloSession 
   }
 
   const profile = snap.profile;
-  const lang = "en" as const;
-  const vsPrefs = { ...profile.prefs, language: "en" as const };
+  const lang = profile.prefs.language;
 
   return (
     <div className="vs-root">
@@ -95,6 +97,7 @@ export default function VampireSurvivorsApp({ session }: { session: SoloSession 
           role={session.role}
           lang={lang}
           busy={busy}
+          onLanguage={(language) => updatePrefs({ language })}
           onStartSolo={() => { vsAudio.playUiClick(); setScreen("CHAR_SELECT"); }}
           onOpenCoop={() => { vsAudio.playUiClick(); setInitialCoopCode(null); setScreen("COOP"); }}
           onOpenPowerUps={() => { vsAudio.playUiClick(); setScreen("POWERUPS"); }}
@@ -153,7 +156,7 @@ export default function VampireSurvivorsApp({ session }: { session: SoloSession 
           charKey={selectedChar}
           stageKey={selectedStage}
           modifiers={selectedMods}
-          prefs={vsPrefs}
+          prefs={profile.prefs}
           onUpdatePrefs={updatePrefs}
           onSubmitRun={submitRun}
           onExitToMenu={() => { vsAudio.stopBgm(); setScreen("MENU"); }}
@@ -164,7 +167,7 @@ export default function VampireSurvivorsApp({ session }: { session: SoloSession 
         <VsCoopSession
           session={session}
           profile={profile}
-          prefs={vsPrefs}
+          prefs={profile.prefs}
           initialCode={initialCoopCode}
           onUpdatePrefs={updatePrefs}
           onSubmitRun={submitRun}
@@ -180,7 +183,7 @@ export default function VampireSurvivorsApp({ session }: { session: SoloSession 
       )}
 
       {optionsOpen && screen !== "PLAYING" && screen !== "COOP" && (
-        <VsOptionsModal prefs={vsPrefs} onUpdate={updatePrefs} onClose={() => setOptionsOpen(false)} />
+        <VsOptionsModal prefs={profile.prefs} onUpdate={updatePrefs} onClose={() => setOptionsOpen(false)} />
       )}
 
       {compendiumTab && screen !== "PLAYING" && screen !== "COOP" && (

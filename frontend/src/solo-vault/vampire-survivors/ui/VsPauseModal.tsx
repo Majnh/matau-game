@@ -1,3 +1,4 @@
+import { VsPages } from "./VsPages";
 import { useState } from "react";
 import { arcanas } from "../data/catalog-arcanas";
 import { VS_EVOLUTION_RECIPES, VS_PASSIVES, VS_WEAPONS } from "../data/catalog-weapons";
@@ -34,7 +35,7 @@ export function VsPauseModal({ sim, lang, onResume, onOpenOptions, onQuit }: VsP
         <div className="vs-panel-title">{t.pauseTitle}</div>
 
         <div className="vs-pause-grid">
-          <VsStatSidebar stats={sim.stats} lang={lang} title={`LV ${sim.level}`} />
+          <VsStatSidebar stats={sim.stats} lang={lang} title={`${lang === "vi" ? "Cấp" : "LV"} ${sim.level}`} />
 
           <div className="vs-panel vs-panel--dark" style={{ display: "flex", flexDirection: "column", minHeight: 0, overflow: "hidden" }}>
             <div style={{ display: "flex", gap: 6, padding: 8, borderBottom: "1px solid rgba(237,209,100,0.35)" }}>
@@ -46,7 +47,7 @@ export function VsPauseModal({ sim, lang, onResume, onOpenOptions, onQuit }: VsP
               </button>
             </div>
 
-            <div style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: 10 }}>
+            <div className="vs-guide" style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: 10 }}>
               {sim.arcanas.length > 0 && (
                 <div style={{ color: "#ffe598", fontSize: 13, marginBottom: 8 }}>
                   {sim.arcanas.map((k) => arcanas[k]![1]).join(" · ")}
@@ -78,45 +79,47 @@ export function VsPauseModal({ sim, lang, onResume, onOpenOptions, onQuit }: VsP
               ) : (
                 <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                   <div style={{ fontSize: 12, color: "#ffef62", marginBottom: 4 }}>{t.grimoireTip}</div>
-                  {VS_EVOLUTION_RECIPES.map((r) => {
-                    const base = VS_WEAPONS[r.baseWeapon]!;
-                    const ingredients = [r.partner, r.passive, r.second].filter((k): k is string => !!k);
-                    const evo = VS_WEAPONS[r.evolvedWeapon]!;
-                    const hasBase = ownedWeapons.has(r.baseWeapon);
-                    const hasEvo = ownedWeapons.has(r.evolvedWeapon);
-                    const hasPas = ingredients.every((k) => ownedPassives.has(k) || ownedWeapons.has(k as typeof r.baseWeapon));
-                    const ready = recipeReady(sim, r);
-                    return (
-                      <div
-                        key={r.baseWeapon}
-                        style={{
-                          display: "grid", gridTemplateColumns: "1fr auto 1.1fr auto 1.2fr", alignItems: "center", gap: 6, padding: "5px 8px",
-                          background: hasEvo ? "rgba(34,197,94,0.22)" : ready ? "rgba(234,179,8,0.25)" : "rgba(255,255,255,0.05)",
-                          border: ready ? "1px solid #facc15" : "1px solid rgba(255,255,255,0.1)", fontSize: 12,
-                        }}
-                      >
-                        <span style={{ display: "inline-flex", alignItems: "center", gap: 5, opacity: hasBase || hasEvo ? 1 : 0.68, fontWeight: hasBase ? 800 : 600 }}>
-                          <VsSpriteIcon spriteKey={`item_${r.baseWeapon}`} size={20} fallback={base.icon} />
-                          <span>{base.name}</span>
-                        </span>
-                        <span>+</span>
-                        <span style={{ display: "inline-flex", alignItems: "center", gap: 4, flexWrap: "wrap", opacity: hasPas ? 1 : 0.68, fontWeight: hasPas ? 800 : 600 }}>
-                          {ingredients.map((k) => (
-                            <span key={k} style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>
-                              <VsSpriteIcon spriteKey={`item_${k}`} size={18} />
-                              <span>{(VS_PASSIVES[k] ?? VS_WEAPONS[k])!.name}</span>
-                            </span>
-                          ))}
-                          {r.max ? " MAX" : ""}
-                        </span>
-                        <span>→</span>
-                        <span style={{ display: "inline-flex", alignItems: "center", gap: 5, fontWeight: 900, color: hasEvo ? "#86efac" : "#ffef62" }}>
-                          <VsSpriteIcon spriteKey={`item_${r.evolvedWeapon}`} size={20} fallback={evo.icon} />
-                          <span>{evo.name}</span>
-                        </span>
-                      </div>
-                    );
-                  })}
+                  <VsPages lang={lang} cellWidth={430} rowHeight={77} className="vs-recipes">
+                    {VS_EVOLUTION_RECIPES.map((r) => {
+                      const base = VS_WEAPONS[r.baseWeapon]!;
+                      const ingredients = [r.partner, r.passive, r.second].filter((k): k is string => !!k);
+                      const evo = VS_WEAPONS[r.evolvedWeapon]!;
+                      const hasBase = ownedWeapons.has(r.baseWeapon);
+                      const hasEvo = ownedWeapons.has(r.evolvedWeapon);
+                      const hasPas = ingredients.every((k) => ownedPassives.has(k) || ownedWeapons.has(k as typeof r.baseWeapon));
+                      const ready = recipeReady(sim, r);
+                      return (
+                        <div
+                          key={r.baseWeapon}
+                          style={{
+                            display: "grid", gridTemplateColumns: "1fr auto 1.1fr auto 1.2fr", alignItems: "center", gap: 6, padding: "5px 8px",
+                            background: hasEvo ? "rgba(34,197,94,0.22)" : ready ? "rgba(234,179,8,0.25)" : "rgba(255,255,255,0.05)",
+                            border: ready ? "1px solid #facc15" : "1px solid rgba(255,255,255,0.1)", fontSize: 12,
+                          }}
+                        >
+                          <span style={{ display: "inline-flex", alignItems: "center", gap: 5, opacity: hasBase || hasEvo ? 1 : 0.68, fontWeight: hasBase ? 800 : 600 }}>
+                            <VsSpriteIcon spriteKey={`item_${r.baseWeapon}`} size={20} fallback={base.icon} />
+                            <span>{base.name}</span>
+                          </span>
+                          <span>+</span>
+                          <span style={{ display: "inline-flex", alignItems: "center", gap: 4, flexWrap: "wrap", opacity: hasPas ? 1 : 0.68, fontWeight: hasPas ? 800 : 600 }}>
+                            {ingredients.map((k) => (
+                              <span key={k} style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>
+                                <VsSpriteIcon spriteKey={`item_${k}`} size={18} />
+                                <span>{(VS_PASSIVES[k] ?? VS_WEAPONS[k])!.name}</span>
+                              </span>
+                            ))}
+                            {r.max ? " MAX" : ""}
+                          </span>
+                          <span>→</span>
+                          <span style={{ display: "inline-flex", alignItems: "center", gap: 5, fontWeight: 900, color: hasEvo ? "#86efac" : "#ffef62" }}>
+                            <VsSpriteIcon spriteKey={`item_${r.evolvedWeapon}`} size={20} fallback={evo.icon} />
+                            <span>{evo.name}</span>
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </VsPages>
                 </div>
               )}
             </div>

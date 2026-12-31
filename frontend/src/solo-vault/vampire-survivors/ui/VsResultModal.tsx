@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { VsPages } from "./VsPages";
 import { vsError } from "./vs-errors";
 import type { VsRunSummary } from "../../../contracts/vampire-survivors";
 import { VS_CHARACTER_MAP } from "../data/catalog-characters";
@@ -26,6 +28,7 @@ export function VsResultModal({
   onDone,
 }: VsResultModalProps) {
   const t = VS_COPY[lang];
+  const [details, setDetails] = useState(false);
   const hero = VS_CHARACTER_MAP[summary.charKey];
 
   return (
@@ -41,7 +44,7 @@ export function VsResultModal({
           {summary.victory ? `🏆 ${t.stageCompleted}` : `💀 ${t.gameOver}`}
         </div>
 
-        <div style={{ padding: 14, overflowY: "auto", flex: 1, display: "flex", flexDirection: "column", gap: 12 }}>
+        <div className="vs-results" data-details={details} style={{ padding: 14, overflowY: "auto", flex: 1, display: "flex", flexDirection: "column", gap: 12 }}>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: 8 }}>
             <div className="vs-panel vs-panel--dark" style={{ padding: "8px 10px", textAlign: "center" }}>
               <div style={{ fontSize: 11, color: "#cbd5e1" }}>{t.survived}</div>
@@ -49,7 +52,7 @@ export function VsResultModal({
             </div>
             <div className="vs-panel vs-panel--dark" style={{ padding: "8px 10px", textAlign: "center" }}>
               <div style={{ fontSize: 11, color: "#cbd5e1" }}>{t.levelReached}</div>
-              <div style={{ fontSize: 18, fontWeight: 900, color: "#7dd3fc" }}>LV {summary.levelReached}</div>
+              <div style={{ fontSize: 18, fontWeight: 900, color: "#7dd3fc" }}>{lang === "vi" ? "Cấp" : "LV"} {summary.levelReached}</div>
             </div>
             <div className="vs-panel vs-panel--dark" style={{ padding: "8px 10px", textAlign: "center" }}>
               <div style={{ fontSize: 11, color: "#cbd5e1" }}>{t.totalKills}</div>
@@ -72,17 +75,16 @@ export function VsResultModal({
               {hero && <VsSpriteIcon spriteKey={hero.spriteKey} size={28} />}
               <span>{hero ? `${hero.name} ${hero.surname}` : summary.charKey}</span>
             </div>
-            <table className="vs-table">
+            <VsPages lang={lang} cellWidth={330} rowHeight={42} tableHead={
               <thead>
                 <tr>
                   <th>{t.weaponCol}</th>
                   <th>{t.lvCol}</th>
-                  <th>{t.dmgCol}</th>
+                  <th>{lang === "vi" ? "Sát thương" : t.dmgCol}</th>
                   <th>{t.timeCol}</th>
                   <th>{t.dpsCol}</th>
                 </tr>
-              </thead>
-              <tbody>
+              </thead>}>
                 {(() => {
                   const maxDmg = Math.max(1, ...summary.weapons.map((x) => x.totalDamage));
                   return summary.weapons.map((w) => {
@@ -109,8 +111,7 @@ export function VsResultModal({
                     );
                   });
                 })()}
-              </tbody>
-            </table>
+              </VsPages>
           </div>
 
           {newlyUnlockedChars.length > 0 && (
@@ -140,6 +141,9 @@ export function VsResultModal({
         </div>
 
         <div style={{ padding: "10px 14px", borderTop: "2px solid rgba(230,195,78,0.35)", display: "flex", justifyContent: "flex-end" }}>
+          <button type="button" className="vs-btn vs-results-switch" onClick={() => setDetails(!details)}>
+            {details ? (lang === "vi" ? "Tổng kết" : "Summary") : (lang === "vi" ? "Sát thương" : "Damage")}
+          </button>
           <button
             type="button"
             className="vs-btn vs-btn--green vs-btn--lg"

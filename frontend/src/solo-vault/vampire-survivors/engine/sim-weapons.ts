@@ -6,7 +6,7 @@ import { VS_WEAPONS } from "../data/catalog-weapons";
 import { cooldownMultiplier } from "./stats";
 import type { VsSimProjectile, VsSimState, VsWeaponSlot } from "./sim-types";
 
-function fireWeapon(state: VsSimState, slot: VsWeaponSlot): void {
+function fireWeapon(state: VsSimState, slot: VsWeaponSlot, period: number): void {
   const def = VS_WEAPONS[slot.key];
   if (!def) return;
   const spec = def.levels[Math.min(slot.level - 1, def.levels.length - 1)]!;
@@ -152,7 +152,9 @@ function fireWeapon(state: VsSimState, slot: VsWeaponSlot): void {
       const p = spawnProj(state, slot);
       if (!p) return;
       p.radius = 58 * scale;
-
+      // Keep the faint ring between pulses without granting extra hits.
+      p.damageUntil = p.duration;
+      p.duration = Math.max(p.duration, period);
       break;
     }
     case "runetracer":
@@ -186,10 +188,10 @@ export function stepWeaponsFire(state: VsSimState, dt: number): void {
       /water|borra|lightning|thunder|garlic|soul_eater/.test(slot.key);
     slot.cooldownTimer -= dt * (fast ? 2 : 1);
     if (slot.cooldownTimer <= 0) {
-      fireWeapon(state, slot);
       const def = VS_WEAPONS[slot.key]!;
       const spec = def.levels[Math.min(slot.level - 1, def.levels.length - 1)]!;
       slot.cooldownTimer = spec.cooldown * cooldownMultiplier(state.stats.cooldown + (slot.bonus?.cooldown ?? 0));
+      fireWeapon(state, slot, slot.cooldownTimer / (fast ? 2 : 1));
     }
   }
 }

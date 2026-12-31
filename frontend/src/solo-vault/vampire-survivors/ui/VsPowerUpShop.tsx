@@ -1,3 +1,4 @@
+import { VsPages } from "./VsPages";
 import { useState } from "react";
 import type { VsPowerUpKey, VsProfile } from "../../../contracts/vampire-survivors";
 import { powerUpPrice, totalPowerUpRanks, VS_POWERUP_LIST, VS_POWERUP_MAP } from "../data/catalog-powerups";
@@ -48,7 +49,7 @@ export function VsPowerUpShop({ profile, lang, busy, onBuy, onRefund, onBack }: 
         <div className="vs-shop-layout">
           <div className="vs-panel" style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
             <div className="vs-panel-title">{t.powerupTitle}</div>
-            <div className="vs-powerup-grid">
+            <VsPages lang={lang} cellWidth={100} rowHeight={87} className="vs-powerup-grid">
               {VS_POWERUP_LIST.map((item) => {
                 const bought = profile.powerUps[item.key] ?? 0;
                 const active = selected === item.key;
@@ -76,7 +77,7 @@ export function VsPowerUpShop({ profile, lang, busy, onBuy, onRefund, onBack }: 
                   </button>
                 );
               })}
-            </div>
+            </VsPages>
 
             <div className="vs-embed-desc">
               <div style={{ display: "flex", alignItems: "center", gap: 12, flex: 1, minWidth: 220 }}>

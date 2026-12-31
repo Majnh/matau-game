@@ -1,0 +1,104 @@
+.vs-results-switch { display: none; }
+.vs-root .vs-panel-title.vs-banish-title {
+  font: bold 12px/1.2 Arial,sans-serif;
+  color: #fee2e2;
+  background: #7f1d1d;
+  padding: 6px;
+}
+@media (max-width: 1023px), (max-height: 640px), (pointer: coarse) {
+  .vs-root .vs-modal-backdrop {
+    padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right))
+      max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  }
+  .vs-root .vs-modal-card, .vs-root .vs-lvl-shell { max-height: 100%; }
+  .vs-modal-card:has(.vs-pages) { height: 100%; }
+  .vs-modal-card > div:last-child:has(> .vs-btn), .vs-modal-card > footer {
+    gap: 6px !important; padding: 7px !important; flex-wrap: nowrap !important;
+  }
+  .vs-root .vs-options { gap: 9px !important; padding: 10px !important; }
+  .vs-options > label { min-height: 35px; }
+  .vs-root .vs-archive, .vs-root .vs-guide { display: flex; flex-direction: column; padding: 5px !important; }
+  .vs-archive > div:not(.vs-pages), .vs-guide > div:has(.vs-pages) {
+    display: flex !important; flex-direction: column; flex: 1; min-height: 0; gap: 4px !important;
+  }
+  .vs-archive > div:first-child > div:first-child { font-size: 13px; }
+  .vs-root .vs-archive .vs-items > div { padding: 3px !important; gap: 3px !important; min-height: 0 !important; }
+  .vs-goals > div { font-size: 13px; padding: 6px !important; }
+  .vs-root .vs-recipes > div { font-size: 11px !important; gap: 2px !important; padding: 3px !important; overflow-wrap: anywhere; }
+  .vs-recipes > div > span { min-width: 0; flex-wrap: wrap; }
+  .vs-pause-grid { padding: 4px; }
+  .vs-pause-grid > .vs-panel { flex: 1; }
+  .vs-guide > div > div[style*="radial-gradient"] { height: min(42dvh, 230px) !important; }
+  .vs-root .vs-upgrades > .vs-btn { text-transform: none; padding: 6px !important; gap: 4px !important; }
+  .vs-upgrades > button span { line-height: 1.2 !important; }
+  .vs-upgrades > div { padding: 5px !important; }
+  .vs-upgrades > div button { margin-top: 5px !important; }
+  .vs-root .vs-lvl-center-wrap { justify-content: center; min-height: 0; }
+  .vs-root .vs-lvl-left, .vs-root .vs-lvl-ribbon, .vs-root .vs-chest-opener { display: none; }
+  .vs-root .vs-hl-mobile-only { display: block; }
+  .vs-hl-card--compact { display: grid; grid-template-columns: auto 1fr; gap: 2px 6px; padding: 4px; margin: 0 7px; }
+  .vs-hl-card--compact .vs-hl-hero { grid-row: span 2; gap: 2px; }
+  .vs-hl-card--compact .vs-hl-hero > div { display: none; }
+  .vs-hl-card--compact .vs-hl-row { gap: 3px; zoom: .8; }
+  .vs-root .vs-lvl-list { gap: 5px; padding: 6px; }
+  .vs-root .vs-lvl-card { grid-template-columns: 36px minmax(0,1fr); gap: 5px; padding: 6px; font-family: inherit; }
+  .vs-lvl-card > .vs-icon-box { zoom: .76; }
+  .vs-lvl-card > span:last-child { display: none; }
+  .vs-lvl-card > div > div:first-child > span:first-child { font-size: 13px !important; }
+  .vs-lvl-card > div > div:nth-child(2) { font-size: 12px !important; line-height: 1.15; }
+  .vs-lvl-card .vs-tag--evo > span { display: none; }
+  .vs-root .vs-tag { font: bold 10px Arial,sans-serif; padding: 2px 4px; }
+  .vs-root .vs-evo-inline { gap: 3px; margin-top: 3px; font-size: 11px; }
+  .vs-evo-part:not(.vs-evo-target) > span:last-child { display: none; }
+  .vs-root .vs-chest-box { width: min(96vw, 520px); height: min(94dvh, 510px); }
+  .vs-chest-overlay-inner { padding: 8px; }
+  .vs-chest-beam-row { gap: 5px; }
+  .vs-chest-beam-row .vs-chest-reward { min-width: 0; flex: 1 1 29%; padding: 4px; overflow-wrap: anywhere; }
+  .vs-root .vs-modal-card:has(.vs-results[data-details="false"]) { height: auto; }
+  .vs-root .vs-results[data-details="false"] { flex: 0 1 auto !important; }
+  .vs-root .vs-results-switch { display: inline-flex; margin-right: auto; }
+  .vs-root .vs-results { gap: 9px !important; padding: 8px !important; min-height: 0; justify-content: center; }
+  .vs-modal-card:has(.vs-results) > .vs-panel-title { font-size: 18px !important; }
+  .vs-results[data-details="true"] > div:nth-child(2) > div:first-child { margin-bottom: 2px !important; }
+  .vs-results[data-details="false"] > div:nth-child(2),
+  .vs-results[data-details="true"] > div:not(:nth-child(2)) { display: none !important; }
+  .vs-results[data-details="true"] > div:nth-child(2) { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+  .vs-results > div:first-child { grid-template-columns: 1fr 1fr !important; gap: 5px !important; }
+  .vs-results .vs-panel { padding: 4px !important; }
+  .vs-root .vs-results .vs-table :is(td,th) { padding: 2px; letter-spacing: 0; color: #fff; font-size: 11px; overflow-wrap: anywhere; }
+  .vs-results .vs-table { table-layout: fixed; }
+  .vs-results .vs-table th:first-child { width: 31%; }
+  .vs-results .vs-table th:nth-child(2) { width: 12%; }
+  .vs-results .vs-table th:nth-child(3) { width: 24%; }
+  .vs-results .vs-table td:first-child span { white-space: normal; }
+}
+@media (max-height: 610px) {
+  .vs-root .vs-hl-mobile-only, .vs-lvl-list > div:last-child { display: none; }
+  .vs-root .vs-lvl-card { padding: 4px; }
+  .vs-root .vs-lvl-card .vs-evo-inline { margin-top: 1px; }
+}
+@media (max-height: 500px) {
+  .vs-root .vs-coop-wait-card { width: 94vw; max-height: 90dvh; }
+  .vs-root .vs-coop-wait-choices { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .vs-root .vs-coop-wait-item { padding: 4px; gap: 4px; }
+  .vs-root .vs-options { display: grid !important; grid-template-columns: 1fr 1fr; align-items: center; }
+  .vs-root .vs-options > div { flex-wrap: wrap; gap: 4px; }
+  .vs-root .vs-lvl-center-wrap .vs-modal-card { width: min(850px,100%) !important; }
+  .vs-root .vs-lvl-list { display: grid; grid-template-columns: 1fr 1fr; }
+  .vs-root .vs-lvl-card { grid-template-columns: 29px 1fr; min-width: 0; }
+  .vs-lvl-card > .vs-icon-box { zoom: .62; }
+  .vs-root .vs-lvl-card > div > div:first-child { gap: 2px !important; }
+  .vs-root .vs-lvl-card .vs-evo-inline > span:first-child { display: none; }
+  .vs-root .vs-pause-grid > .vs-panel > div:first-child { padding: 3px !important; }
+  .vs-root .vs-guide > div > div[style*="radial-gradient"] { height: 31dvh !important; }
+  .vs-root .vs-modal-card:has(.vs-upgrades) > footer { padding: 4px !important; }
+  .vs-upgrades > .vs-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; align-content: start; }
+  .vs-upgrades > .vs-panel strong { grid-column: span 2; }
+  .vs-upgrades > .vs-panel button { margin-top: 0 !important; padding: 3px !important; }
+  .vs-root .vs-chest-overlay-inner { flex-direction: row; gap: 8px; }
+  .vs-root .vs-chest-overlay-inner > div:last-child { margin: auto 0; }
+  .vs-chest-box:not(.vs-chest-box--open) > div { padding: 6px !important; gap: 6px !important; }
+  .vs-results > div:first-child { grid-template-columns: repeat(4,1fr) !important; }
+  .vs-root .vs-results .vs-table :is(td,th) { padding: 1px 3px; }
+  .vs-results > div:first-child .vs-panel > div:last-child { font-size: 14px !important; }
+}

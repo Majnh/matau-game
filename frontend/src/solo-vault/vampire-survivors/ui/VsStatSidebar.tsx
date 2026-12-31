@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { VsHeroStats } from "../data/catalog-characters";
 import { VS_STAT_LABELS, type VsLang } from "./vs-i18n";
 import { VsSpriteIcon } from "./VsSpriteIcon";
@@ -70,43 +71,49 @@ const GROUPS: readonly (readonly RowSpec[])[] = [
 ];
 
 export function VsStatSidebar({ stats, lang, title }: VsStatSidebarProps) {
+  const [open, setOpen] = useState(false);
   return (
-    <aside className="vs-stat-sidebar">
-      {title && (
-        <div
-          style={{
-            fontSize: 12,
-            fontWeight: 900,
-            color: "#ffef62",
-            textAlign: "center",
-            paddingBottom: 4,
-            borderBottom: "1px solid rgba(232,207,104,0.45)",
-            marginBottom: 4,
-          }}
-        >
-          {title}
-        </div>
-      )}
-      {GROUPS.map((group, gIdx) => (
-        <div key={gIdx}>
-          {gIdx > 0 && <div className="vs-stat-sep" />}
-          {group.map((row) => {
-            const meta = VS_STAT_LABELS[row.key]!;
-            const formatted = row.format(stats[row.key]);
-            return (
-              <div key={row.key} className="vs-stat-row">
-                <span className="vs-stat-label">
-                  <VsSpriteIcon spriteKey={`powerup_${row.key}`} size={16} fallback={meta.icon} />
-                  <span>{meta[lang]}</span>
-                </span>
-                <span className={formatted.tone === "base" ? "vs-stat-val" : `vs-stat-val vs-stat-val--${formatted.tone}`}>
-                  {formatted.text}
-                </span>
-              </div>
-            );
-          })}
-        </div>
-      ))}
-    </aside>
+    <>
+      <button type="button" className="vs-btn vs-btn--sm vs-stats-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
+        {lang === "vi" ? "Chỉ số" : "Stats"} {open ? "▲" : "▼"}
+      </button>
+      <aside className="vs-stat-sidebar" data-open={open}>
+        {title && (
+          <div
+            style={{
+              fontSize: 12,
+              fontWeight: 900,
+              color: "#ffef62",
+              textAlign: "center",
+              paddingBottom: 4,
+              borderBottom: "1px solid rgba(232,207,104,0.45)",
+              marginBottom: 4,
+            }}
+          >
+            {title}
+          </div>
+        )}
+        {GROUPS.map((group, gIdx) => (
+          <div key={gIdx}>
+            {gIdx > 0 && <div className="vs-stat-sep" />}
+            {group.map((row) => {
+              const meta = VS_STAT_LABELS[row.key]!;
+              const formatted = row.format(stats[row.key]);
+              return (
+                <div key={row.key} className="vs-stat-row">
+                  <span className="vs-stat-label">
+                    <VsSpriteIcon spriteKey={`powerup_${row.key}`} size={16} fallback={meta.icon} />
+                    <span>{meta[lang]}</span>
+                  </span>
+                  <span className={formatted.tone === "base" ? "vs-stat-val" : `vs-stat-val vs-stat-val--${formatted.tone}`}>
+                    {formatted.text}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        ))}
+      </aside>
+    </>
   );
 }

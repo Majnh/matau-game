@@ -1,3 +1,4 @@
+import { VsPages } from "./VsPages";
 import { useMemo, useState } from "react";
 import type { VsProfile } from "../../../contracts/vampire-survivors";
 import { characterPrice, computeHeroStats, VS_CHARACTER_MAP, VS_CHARACTERS } from "../data/catalog-characters";
@@ -58,7 +59,7 @@ export function VsCharSelect({
             <div className="vs-panel" style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
               <div className="vs-panel-title">{t.charSelectTitle}</div>
 
-              <div className="vs-char-grid">
+              <VsPages lang={lang} cellWidth={135} rowHeight={82} className="vs-char-grid">
                 {VS_CHARACTERS.map((char) => {
                   const isUnlocked = profile.unlockedChars.includes(char.key);
                   const isOwned = profile.purchasedChars.includes(char.key);
@@ -97,7 +98,7 @@ export function VsCharSelect({
                     </button>
                   );
                 })}
-              </div>
+              </VsPages>
 
               {/* Embedded Character Info Strip inside the Character Selection Window (Screenshot #2) */}
               <div className="vs-embed-desc">

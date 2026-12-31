@@ -1,7 +1,6 @@
 import type { VsProfile } from "../../../contracts/vampire-survivors";
 import { computeHeroStats, VS_CHARACTER_MAP } from "../data/catalog-characters";
-import { VS_STAGE_MAP } from "../data/catalog-stages";
-import { clampWalls } from "./stage-events";
+import { constrainToStage } from "./stage-bounds";
 import type { PlayerState, VsSimState, VsStepInput } from "./sim-types";
 import type { VsWeaponEffectKind } from "../render/types";
 
@@ -33,7 +32,6 @@ export function nearest(s:VsSimState,x:number,y:number) {
 
 const idle={dx:0,dy:0};
 export function moveParty(s:VsSimState,inputs:VsStepInput|readonly VsStepInput[],dt:number) {
-  const stage=VS_STAGE_MAP[s.stageKey]!;
   let x=0,y=0,count=0;
   for (const p of s.players) {
     if (p.status==="COFFIN") continue;
@@ -43,9 +41,7 @@ export function moveParty(s:VsSimState,inputs:VsStepInput|readonly VsStepInput[]
     p.x+=p.vx*dt;p.y+=p.vy*dt;
     if (Math.abs(dx)>0.05) p.facingX=dx>=0?1:-1;
     if (dx*dx+dy*dy>0.01) p.walkPhase+=dt*13;
-    if (stage.clampY) p.y=Math.max(-stage.clampY,Math.min(stage.clampY,p.y));
-    if (stage.clampX) p.x=Math.max(-stage.clampX,Math.min(stage.clampX,p.x));
-    if (s.stageKey==="dairy_plant") clampWalls(p);
+    constrainToStage(s.stageKey, p);
     x+=p.x;y+=p.y;count++;
   }
   if (!count) return;

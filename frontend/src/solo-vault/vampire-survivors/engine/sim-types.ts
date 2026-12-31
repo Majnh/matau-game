@@ -89,6 +89,9 @@ export interface VsSimProjectile extends VsRenderProjectile {
   launched?: boolean;
   tickCd: number;
   lastHitEnemy: number;
+  landingX?: number;
+  landingY?: number;
+  damageUntil?: number;
 }
 
 export interface VsSimPickup extends VsRenderPickup {

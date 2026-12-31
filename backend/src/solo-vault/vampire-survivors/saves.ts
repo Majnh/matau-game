@@ -23,7 +23,7 @@ export function newProfile(): VsProfile {
     totalRuns: 0,
     totalHealed: 0,
     beginnersLuckChests: 0,
-    prefs: { bgmVolume: 80, sfxVolume: 80, damageNumbers: true, screenShake: true, showJoystick: true, language: "en" },
+    prefs: { bgmVolume: 80, sfxVolume: 80, damageNumbers: true, screenShake: true, showJoystick: true, language: "vi" },
   };
 }
 

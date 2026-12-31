@@ -1,19 +1,7 @@
 import { coffinHeroes, mainStages } from "../../../contracts/catalog-vs-progress";
-import { VS_STAGE_MAP, dairyWalls } from "../data/catalog-stages";
+import { VS_STAGE_MAP } from "../data/catalog-stages";
 import type { VsSimState } from "./sim-types";
 import { spawnEnemyAroundCamera } from "./sim-waves";
-
-export function clampWalls(p: { x: number; y: number }) {
-  for (const wall of dairyWalls) {
-    const dx = p.x - wall.x - wall.w / 2,
-      dy = p.y - wall.y - wall.h / 2;
-    const ox = wall.w / 2 + 11 - Math.abs(dx),
-      oy = wall.h / 2 + 11 - Math.abs(dy);
-    if (ox <= 0 || oy <= 0) continue;
-    if (ox < oy) p.x += ox * Math.sign(dx || 1);
-    else p.y += oy * Math.sign(dy || 1);
-  }
-}
 
 export function stepMap(s: VsSimState) {
   const coffin = VS_STAGE_MAP[s.stageKey]?.coffinPos;

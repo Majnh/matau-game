@@ -35,10 +35,13 @@ export function drawSpecial(
   const t = Math.min(1, p.age / Math.max(0.05, p.duration));
   c.save();
   c.translate(x, y);
-  c.globalAlpha = Math.min(1, 4 * (1 - t));
+  c.globalAlpha = Math.min(1, 4 * (1 - t), p.age * 24);
+  const arrival = 1 - Math.max(0, 1 - p.age * 8) ** 3;
+  if (!p.beam) c.scale(.55 + .45 * arrival, .55 + .45 * arrival);
 
   if (p.beam) {
     c.rotate(p.angle);
+    c.scale(.1 + .9 * arrival, .6 + .4 * arrival);
     const column = k === "mannajja" || k === "song_of_mana";
     if (column) c.translate(-p.beam * 0.5, 0);
     const color = k === "phieraggi" ? "#ff425e" : k === "mannajja" ? "#bd7aff" : k === "infinite_corridor" ? "#ffe066" : "#47efff";
@@ -123,14 +126,14 @@ export function drawSpecial(
     const isBird = k === "peachone" || k === "ebony_wings" || k === "vandalier";
     const isBomb = isBird || k === "cherry_bomb";
     if (isBird) {
-      // Authentic Vampire Survivors pastel-rainbow arcing barrage trails (Ref 05!)
-      const cols = k === "vandalier" ? ["#ff7ab6", "#ffe875", "#7af0ff", "#a7ff83"] : k === "ebony_wings" ? ["#b77aff", "#64d8ff"] : ["#ffffff", "#a8eeff"];
-      for (let i = 0; i < cols.length; i++) {
-        c.strokeStyle = cols[i]!;
-        c.lineWidth = 3;
+      c.strokeStyle = k === "ebony_wings" ? "#ae95ff" : k === "vandalier" ? "#ff95be" : "#b3faff";
+      c.lineWidth = 2;
+      c.rotate(p.age * 3);
+      for (let i = 0; i < 6; i++) {
+        c.rotate(Math.PI / 3);
         c.beginPath();
-        c.moveTo(-42 + i * 12, -140 * (1 - t));
-        c.quadraticCurveTo(-18 + i * 10, -70, 0, 0);
+        c.moveTo(r * t, 0);
+        c.lineTo(r * (t + .38), 0);
         c.stroke();
       }
     }
@@ -145,8 +148,8 @@ export function drawSpecial(
     }
     const spin = k === "bone" || k === "cherry_bomb" ? p.age * 12 : k === "shadow_pinion" || k === "valkyrie_turner" ? Math.atan2(p.vy, p.vx) + Math.PI * 0.25 : 0;
     const scale = k === "vandalier" || k === "vicious_hunger" ? 1.25 : 1.0;
+    drawAtlasSpriteRotated(c, atlas, `item_${k}`, 0, 0, scale, spin);
     c.restore();
-    drawAtlasSpriteRotated(c, atlas, `item_${k}`, x, y, scale, spin);
     return;
   }
   c.restore();

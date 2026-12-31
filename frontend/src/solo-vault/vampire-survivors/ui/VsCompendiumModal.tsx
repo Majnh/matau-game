@@ -1,3 +1,4 @@
+import { VsPages } from "./VsPages";
 import { floorLoot, modifierGoals } from "../../../contracts/catalog-vs-progress";
 import { VS_STAGES } from "../data/catalog-stages";
 import { useState } from "react";
@@ -71,39 +72,41 @@ export function VsCompendiumModal({ profile, lang, initialTab, onClose }: VsComp
           </button>
         </div>
 
-        <div style={{ padding: 14, overflowY: "auto", flex: 1 }}>
+        <div className="vs-archive" style={{ padding: 14, overflowY: "auto", flex: 1 }}>
           {tab === "collection" && (
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(112px, 1fr))", gap: 8 }}>
               <div style={{ gridColumn: "1/-1", fontWeight: 900, color: "#ffe999" }}>
                 {t.collection} · {found}/{allItems.length} · {Math.floor((100 * found) / allItems.length)}%
                 <progress value={found} max={allItems.length} style={{ width: "100%", accentColor: "#ffe999" }} />
               </div>
-              {allItems.map((it) => {
-                const seen = profile.collection.includes(it.key);
-                return (
-                  <div
-                    key={it.key}
-                    className={seen ? "vs-card-tile" : "vs-card-tile vs-card-tile--locked"}
-                    style={{ cursor: "default" }}
-                  >
-                    <span className="vs-icon-box" style={{ borderColor: it.evolved ? "#ff6b81" : "#6b7694" }}>
-                      {seen ? (
-                        <VsSpriteIcon
-                          spriteKey={it.key in VS_WEAPONS || it.key in VS_PASSIVES ? `item_${it.key}` : it.key}
-                          size={34}
-                          fallback={it.icon}
-                        />
-                      ) : "?"}
-                    </span>
-                    <span className="vs-card-name">{seen ? it.name : "???"}</span>
-                  </div>
-                );
-              })}
+              <VsPages lang={lang} cellWidth={96} rowHeight={86} className="vs-items">
+                {allItems.map((it) => {
+                  const seen = profile.collection.includes(it.key);
+                  return (
+                    <div
+                      key={it.key}
+                      className={seen ? "vs-card-tile" : "vs-card-tile vs-card-tile--locked"}
+                      style={{ cursor: "default" }}
+                    >
+                      <span className="vs-icon-box" style={{ borderColor: it.evolved ? "#ff6b81" : "#6b7694" }}>
+                        {seen ? (
+                          <VsSpriteIcon
+                            spriteKey={it.key in VS_WEAPONS || it.key in VS_PASSIVES ? `item_${it.key}` : it.key}
+                            size={34}
+                            fallback={it.icon}
+                          />
+                        ) : "?"}
+                      </span>
+                      <span className="vs-card-name">{seen ? it.name : "???"}</span>
+                    </div>
+                  );
+                })}
+              </VsPages>
             </div>
           )}
 
           {tab === "unlocks" && (
-            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            <VsPages lang={lang} cellWidth={330} rowHeight={80} className="vs-goals" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
               {goals.map((g) => (
                 <div key={g.name} className="vs-panel vs-panel--dark" style={{ padding: "8px 12px" }}>
                   <strong style={{ color: g.done ? "#86efac" : "#fff3b0" }}>
@@ -138,7 +141,7 @@ export function VsCompendiumModal({ profile, lang, initialTab, onClose }: VsComp
                   </div>
                 );
               })}
-            </div>
+            </VsPages>
           )}
 
           {tab === "bestiary" && (
@@ -155,15 +158,14 @@ export function VsCompendiumModal({ profile, lang, initialTab, onClose }: VsComp
                     : "No enemies recorded yet. Play your first run!"}
                 </div>
               ) : (
-                <table className="vs-table">
+                <VsPages lang={lang} cellWidth={330} rowHeight={38} tableHead={
                   <thead>
                     <tr>
                       <th>{lang === "vi" ? "Quái vật" : "Enemy"}</th>
                       <th>{lang === "vi" ? "Đã hạ" : "Defeated"}</th>
                       <th>{lang === "vi" ? "Bị hạ bởi" : "Deaths to"}</th>
                     </tr>
-                  </thead>
-                  <tbody>
+                  </thead>}>
                     {bestiaryEntries.map(([enemy, kills]) => (
                       <tr key={enemy}>
                         <td style={{ textTransform: "capitalize", fontWeight: 800 }}>{enemy.replace(/_/g, " ")}</td>
@@ -171,8 +173,7 @@ export function VsCompendiumModal({ profile, lang, initialTab, onClose }: VsComp
                         <td>{(profile.bestiaryDeaths[enemy] ?? 0).toLocaleString()}</td>
                       </tr>
                     ))}
-                  </tbody>
-                </table>
+                  </VsPages>
               )}
             </div>
           )}

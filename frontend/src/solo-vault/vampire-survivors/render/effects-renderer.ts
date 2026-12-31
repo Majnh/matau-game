@@ -1,3 +1,5 @@
+import { drawFireball, drawFlight } from "./element-effects";
+export { drawGroundWeaponAura } from "./element-effects";
 import { drawAtlasSpriteRotated, type VsSpriteAtlas } from "./atlas";
 import { drawSpecial } from "./special-effects";
 import type { VsRenderProjectile, VsRenderState } from "./types";
@@ -5,11 +7,13 @@ import type { VsRenderProjectile, VsRenderState } from "./types";
 /** Razor-sharp Vampire Survivors Whip crescent swipe (solid crisp white / crimson Bloody Tear) */
 function drawWhipArc(ctx: CanvasRenderingContext2D, sx: number, sy: number, p: VsRenderProjectile, bloody: boolean): void {
   const t = Math.min(1, p.age / Math.max(0.05, p.duration));
-  const snap = Math.min(1, t * 4.5);
+  const snap = 1 - Math.max(0, 1 - t * 2.6) ** 3;
   const r = Math.max(54, p.radius) * (0.72 + 0.34 * snap);
   ctx.save();
   ctx.translate(sx, sy);
   ctx.scale((p.facingX ?? 1) >= 0 ? 1 : -1, 1);
+  ctx.rotate(.25 * (snap - 1) + .08 * t);
+  ctx.scale(.38 + .62 * snap, .45 + .55 * Math.sin(Math.PI * t));
   ctx.globalAlpha = t > 0.65 ? Math.max(0, (1 - t) / 0.35) : 1;
   ctx.fillStyle = bloody ? "#ff1838" : "#ffffff";
   ctx.beginPath();
@@ -35,6 +39,7 @@ function drawMagicBolt(ctx: CanvasRenderingContext2D, sx: number, sy: number, p:
   ctx.save();
   ctx.translate(sx, sy);
   ctx.rotate(Math.atan2(p.vy, p.vx));
+  ctx.scale(.32 + .68 * Math.min(1, p.age * 9), .92 + .08 * Math.sin(p.age * 31));
   const grad = ctx.createLinearGradient(-r * 4.8, 0, r * 1.2, 0);
   grad.addColorStop(0, "rgba(74, 185, 255, 0)");
   grad.addColorStop(0.55, ev ? "rgba(116, 245, 255, 0.92)" : "rgba(86, 198, 255, 0.86)");
@@ -59,6 +64,8 @@ function drawSpriteWeapon(
   ctx: CanvasRenderingContext2D, atlas: VsSpriteAtlas | null, sx: number, sy: number,
   p: VsRenderProjectile, key: string, scale: number, angle: number, halo?: string, ring?: string,
 ): void {
+  const entry = 1 - Math.max(0, 1 - p.age * 12) ** 2;
+  scale *= .62 + .38 * entry;
   if (halo) {
     const r = Math.max(15, p.radius * 0.95);
     ctx.save(); ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(sx, sy, r, 0, Math.PI * 2); ctx.fill();
@@ -70,70 +77,6 @@ function drawSpriteWeapon(
   }
 }
 
-function drawFireball(ctx: CanvasRenderingContext2D, sx: number, sy: number, p: VsRenderProjectile, ev: boolean): void {
-  const r = Math.max(11, p.radius * 0.8);
-  ctx.save();
-  ctx.translate(sx, sy);
-  ctx.rotate(Math.atan2(p.vy, p.vx));
-  for (let i = 1; i <= 4; i++) {
-    ctx.fillStyle = i <= 2 ? (ev ? "rgba(255, 62, 32, 0.55)" : "rgba(255, 132, 36, 0.5)") : "rgba(56, 42, 46, 0.38)";
-    ctx.beginPath();
-    ctx.arc(-r * (0.95 * i), Math.sin(p.age * 20 + i * 1.6) * 3.5, r * (0.84 - i * 0.13), 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.fillStyle = ev ? "#ff2222" : "#ff6b1a";
-  ctx.beginPath();
-  ctx.arc(0, 0, r * 1.08, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = "#fff199";
-  ctx.beginPath();
-  ctx.arc(r * 0.18, 0, r * 0.56, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-}
-
-export function drawGroundWeaponAura(
-  ctx: CanvasRenderingContext2D,
-  p: VsRenderProjectile,
-  minWorldX: number,
-  minWorldY: number,
-  runTime: number,
-): void {
-  const sx = Math.round(p.x - minWorldX), sy = Math.round(p.y - minWorldY);
-  ctx.save();
-  if (p.kind === "garlic" || p.kind === "soul_eater") {
-    const ev = p.kind === "soul_eater";
-    const r = Math.max(38, p.radius) * (0.94 + 0.06 * Math.sin(runTime * 8));
-    ctx.fillStyle = ev ? "rgba(182, 20, 56, 0.22)" : "rgba(235, 244, 255, 0.14)";
-    ctx.beginPath();
-    ctx.arc(sx, sy, r, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = ev ? "rgba(255, 68, 118, 0.85)" : "rgba(244, 250, 255, 0.72)";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(sx, sy, r, 0, Math.PI * 2);
-    ctx.stroke();
-  } else if (p.kind === "santa_water" || p.kind === "la_borra") {
-    const lb = p.kind === "la_borra", r = Math.max(28, p.radius);
-    ctx.fillStyle = lb ? "rgba(74, 212, 255, 0.36)" : "rgba(44, 152, 255, 0.32)";
-    ctx.beginPath();
-    ctx.arc(sx, sy, r, 0, Math.PI * 2);
-    ctx.fill();
-    for (let i = 0; i < 8; i++) {
-      const a = runTime * 2.2 + (i * Math.PI) / 4;
-      const dist = r * (0.3 + 0.5 * ((i % 3) * 0.32));
-      const fx = sx + Math.cos(a) * dist;
-      const fy = sy + Math.sin(a) * dist;
-      const fh = 10 + Math.sin(runTime * 15 + i * 1.9) * 5;
-      ctx.fillStyle = lb ? "rgba(170, 246, 255, 0.78)" : "rgba(116, 214, 255, 0.72)";
-      ctx.fillRect(Math.round(fx - 3), Math.round(fy - fh), 6, Math.round(fh + 2));
-      ctx.fillStyle = "#e6fcff";
-      ctx.fillRect(Math.round(fx - 1), Math.round(fy - fh * 0.65), 2, Math.round(fh * 0.55));
-    }
-  }
-  ctx.restore();
-}
-
 export function drawActiveProjectile(
   ctx: CanvasRenderingContext2D,
   p: VsRenderProjectile,
@@ -142,8 +85,8 @@ export function drawActiveProjectile(
   atlas: VsSpriteAtlas | null = null,
   trail?: readonly number[],
 ): void {
-  const sx = Math.round(p.x - minWorldX), sy = Math.round(p.y - minWorldY);
-  if (p.age < 0) return;
+  const sx = p.x - minWorldX, sy = p.y - minWorldY;
+  if (p.age < 0) return drawFlight(ctx, p, sx, sy);
   const ang = Math.atan2(p.vy, p.vx);
   switch (p.kind) {
     case "whip": drawWhipArc(ctx, sx, sy, p, false); break;
@@ -155,22 +98,37 @@ export function drawActiveProjectile(
       const ev = p.kind === "thousand_edge", len = Math.max(16, p.radius * 1.3);
       ctx.save(); ctx.translate(sx, sy); ctx.rotate(ang);
       ctx.fillStyle = ev ? "rgba(128, 224, 255, 0.55)" : "rgba(235, 245, 255, 0.38)";
-      ctx.fillRect(-len * 1.75, -2.5, len * 1.3, 5); ctx.restore();
+      const reach = Math.min(len * 1.8, p.age * Math.hypot(p.vx, p.vy));
+      ctx.beginPath(); ctx.moveTo(-reach, 0); ctx.lineTo(0, -3); ctx.lineTo(0, 3); ctx.fill(); ctx.restore();
       drawSpriteWeapon(ctx, atlas, sx, sy, p, ev ? "item_thousand_edge" : "item_knife", ev ? 0.95 : 0.85, ang + Math.PI * 0.25);
       break;
     }
     case "axe":
     case "death_spiral": {
-      const ev = p.kind === "death_spiral", spin = p.angle || p.age * (ev ? 15 : 13);
+      const ev = p.kind === "death_spiral";
+      const spin = (p.angle || p.age * 14) * (p.vx < 0 ? -1 : 1);
       ctx.save(); ctx.strokeStyle = ev ? "rgba(255, 58, 92, 0.45)" : "rgba(220, 232, 248, 0.35)";
-      ctx.lineWidth = ev ? 4 : 3; ctx.beginPath(); ctx.arc(sx, sy, Math.max(14, p.radius * 0.84), spin - 1.5, spin); ctx.stroke(); ctx.restore();
+      ctx.lineWidth = ev ? 4 : 3; ctx.beginPath(); ctx.arc(sx, sy, Math.max(14, p.radius * 0.84), spin + (p.vx < 0 ? 1.5 : -1.5), spin, p.vx < 0); ctx.stroke(); ctx.restore();
       drawSpriteWeapon(ctx, atlas, sx, sy, p, ev ? "item_death_spiral" : "item_axe", Math.max(0.95, (p.radius / 18) * (ev ? 1.25 : 1)), spin);
       break;
     }
     case "cross":
     case "heaven_sword": {
       const ev = p.kind === "heaven_sword";
-      drawSpriteWeapon(ctx, atlas, sx, sy, p, ev ? "item_heaven_sword" : "item_cross", Math.max(0.95, (p.radius / 17) * (ev ? 1.2 : 1)), p.angle || p.age * 14, ev ? "rgba(120, 235, 255, 0.34)" : "rgba(255, 224, 96, 0.32)");
+      const spin = p.angle || p.age * 14;
+      const reach = Math.min(.06, p.age);
+      ctx.save();
+      ctx.strokeStyle = ev ? "#9beeff" : "#ffdf80";
+      ctx.lineWidth = 2;
+      for (let i = 1; i <= 3; i++) {
+        const delay = reach * i / 3;
+        ctx.globalAlpha = .48 - .12 * i;
+        ctx.beginPath();
+        ctx.arc(sx - p.vx * delay, sy - p.vy * delay, p.radius * .7, spin - 14 * delay, spin + 1 - 14 * delay);
+        ctx.stroke();
+      }
+      ctx.restore();
+      drawSpriteWeapon(ctx, atlas, sx, sy, p, ev ? "item_heaven_sword" : "item_cross", Math.max(0.95, (p.radius / 17) * (ev ? 1.2 : 1)), spin, ev ? "rgba(120, 235, 255, 0.34)" : "rgba(255, 224, 96, 0.32)");
       break;
     }
     case "king_bible":
@@ -212,12 +170,14 @@ export function drawActiveProjectile(
     case "lightning_ring":
     case "thunder_loop": {
       const tl = p.kind === "thunder_loop";
+      const t = Math.min(1, p.age / Math.max(.08, p.duration));
+      const jitter = 6 * Math.sin(p.age * 54 + p.x) * (1 - t);
       ctx.save(); ctx.globalAlpha = Math.max(0, 1 - p.age / Math.max(0.08, p.duration));
       ctx.strokeStyle = tl ? "#ffe066" : "#8ce9ff"; ctx.lineWidth = tl ? 6 : 4;
-      ctx.beginPath(); ctx.moveTo(sx, sy - 240); ctx.lineTo(sx - 12, sy - 165); ctx.lineTo(sx + 14, sy - 95); ctx.lineTo(sx - 8, sy - 42); ctx.lineTo(sx, sy); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(sx, sy - 240); ctx.lineTo(sx - 12 + jitter, sy - 165); ctx.lineTo(sx + 14 - jitter, sy - 95); ctx.lineTo(sx - 8 + jitter, sy - 42); ctx.lineTo(sx, sy); ctx.stroke();
       ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2; ctx.stroke();
       ctx.strokeStyle = tl ? "rgba(255, 224, 102, 0.85)" : "rgba(140, 233, 255, 0.8)"; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.ellipse(sx, sy + 4, Math.max(18, p.radius * 0.65), Math.max(8, p.radius * 0.28), 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(sx, sy + 4, Math.max(18, p.radius * (.4 + .65 * t)), Math.max(8, p.radius * (.2 + .3 * t)), 0, 0, Math.PI * 2); ctx.stroke();
       ctx.restore();
       break;
     }

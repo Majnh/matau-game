@@ -1,3 +1,4 @@
+import { VsPages } from "./VsPages";
 import { arcanas, limits } from "../data/catalog-arcanas";
 import { VS_WEAPONS } from "../data/catalog-weapons";
 import { addArcana, breakLimit } from "../engine/upgrades";
@@ -19,7 +20,7 @@ export function VsUpgradeModal({ sim, lang, resume, sync }: Props) {
     <div className="vs-modal-backdrop" role="dialog" aria-modal="true">
       <section className="vs-panel vs-modal-card vs-modal-card--wide">
         <div className="vs-panel-title">{cards ? "Arcana · " + (sim.arcanas.length + 1) + " / 3" : "Limit Break"}</div>
-        <div
+        <VsPages lang={lang} cellWidth={215} rowHeight={cards ? 105 : 270} className="vs-upgrades"
           style={{
             padding: 14,
             overflowY: "auto",
@@ -83,7 +84,7 @@ export function VsUpgradeModal({ sim, lang, resume, sync }: Props) {
                   })}
                 </div>
               ))}
-        </div>
+        </VsPages>
         {!cards && (
           <footer style={{ display: "flex", gap: 10, flexWrap: "wrap", padding: 12 }}>
             <button

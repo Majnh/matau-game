@@ -1,3 +1,4 @@
+import { constrainToStage } from "./stage-bounds";
 import { VS_STAGE_MAP, type VsWaveDef } from "../data/catalog-stages";
 import type { VsPickupKind } from "../render/types";
 import type { VsSimState } from "./sim-types";
@@ -19,6 +20,7 @@ export function spawnPickup(
   pk.kind = kind;
   pk.x = x;
   pk.y = y;
+  constrainToStage(state.stageKey, pk, 18);
   pk.xpValue = xpValue;
   pk.goldValue = goldValue;
   pk.itemKey = itemKey;
@@ -122,7 +124,7 @@ export function spawnEnemyAroundCamera(
   e.walkOffset = state.cosmeticRng() * 6.28;
 }
 
-function maintainTorches(state: VsSimState, dt: number): void {
+function maintainTorches(state: VsSimState, dt: number, narrow: boolean): void {
   state.torchTimer -= dt;
   if (state.torchTimer > 0) return;
   state.torchTimer = 2.6;
@@ -138,11 +140,14 @@ function maintainTorches(state: VsSimState, dt: number): void {
   const slot = state.lightSources.find((l) => !l.active);
   if (!slot) return;
   const ang = state.gameplayRng() * Math.PI * 2;
-  const dist = 360 + state.gameplayRng() * 280;
+  // Narrow stages need nearby targets on both sides of the corridor.
+  const roll = state.gameplayRng();
+  const dist = narrow ? 155 + roll * 155 : 360 + roll * 280;
   slot.active = true;
   slot.hp = 1;
   slot.x = state.player.x + Math.cos(ang) * dist;
   slot.y = state.player.y + Math.sin(ang) * dist;
+  constrainToStage(state.stageKey, slot, 24);
   slot.spriteKey = "torch";
   slot.flickerOffset = state.cosmeticRng() * 6.28;
 }
@@ -250,5 +255,5 @@ export function stepWaves(state: VsSimState, dt: number): void {
     );
   }
 
-  maintainTorches(state, dt);
+  maintainTorches(state, dt, Boolean(stage.clampX || stage.clampY));
 }

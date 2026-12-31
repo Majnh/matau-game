@@ -9,7 +9,7 @@ import {
 } from "../../../../frontend/src/solo-vault/vampire-survivors/data/catalog-weapons";
 import { arcanas } from "../../../../frontend/src/solo-vault/vampire-survivors/data/catalog-arcanas";
 import { createSoloSim, stepSoloSim } from "../../../../frontend/src/solo-vault/vampire-survivors/engine/sim-core";
-import { stepProgress } from "../../../../frontend/src/solo-vault/vampire-survivors/engine/sim-collide";
+import { stepCollisions, stepProjectiles, stepProgress } from "../../../../frontend/src/solo-vault/vampire-survivors/engine/sim-collide";
 import {
   applyLevelUpOption,
   buildRunSummary,
@@ -22,6 +22,7 @@ import {
   spawnPickup,
   dropTorchLoot,
 } from "../../../../frontend/src/solo-vault/vampire-survivors/engine/sim-waves";
+import { stepWeaponsFire } from "../../../../frontend/src/solo-vault/vampire-survivors/engine/sim-weapons";
 import { stepMap } from "../../../../frontend/src/solo-vault/vampire-survivors/engine/stage-events";
 import { kill } from "../../../../frontend/src/solo-vault/vampire-survivors/engine/combat";
 import type { VsStageKey, VsWeaponEffectKind } from "../../../../frontend/src/solo-vault/vampire-survivors/render/types";
@@ -203,4 +204,65 @@ it("grants collection completion without requiring the reward character's gear",
   summary.discoveredItems = ["gold_ring"];
   applyCommand(p, { type: "submitRun", summary });
   expect(p.unlockedChars).toContain("sigma");
+});
+
+it("keeps torches and dropped gold reachable on both sides of narrow stages", () => {
+  for (const key of ["inlaid_library", "gallo_tower", "cappella_magna"] as const) {
+    const map = VS_STAGE_MAP[key]!;
+    for (const sign of [-1, 1]) {
+      const s = start(key);
+      s.player.x = sign * (map.clampX ?? 0);
+      s.player.y = sign * (map.clampY ?? 0);
+      s.gameplayRng = () => (map.clampX ? 0 : 0.25) + (sign < 0 ? 0.5 : 0);
+      s.torchTimer = 0;
+      stepWaves(s, dt);
+      const torch = s.lightSources.find(l => l.active)!;
+      expect(Math.abs(torch.x)).toBeLessThan(map.clampX ?? Infinity);
+      expect(Math.abs(torch.y)).toBeLessThan(map.clampY ?? Infinity);
+      s.gameplayRng = () => .99;
+      dropTorchLoot(s, s.player.x * 3, s.player.y * 3);
+      const coin = s.pools.pickups.items.find(p => p.active && p.kind === "coin_gold")!;
+      expect(Math.hypot(coin.x - s.player.x, coin.y - s.player.y)).toBeLessThan(22);
+      stepProgress(s, dt);
+      expect(coin.active).toBe(false);
+    }
+  }
+});
+
+it("waits for landing before breaking a torch and keeps the full pool duration", () => {
+  for (const key of ["santa_water", "la_borra"] as const) {
+    const s = start();
+    s.weapons[0]!.key = key;
+    s.weapons[0]!.cooldownTimer = 0;
+    stepWeaponsFire(s, dt);
+    const p = s.pools.projectiles.items.find(v => v.active)!;
+    const duration = p.duration;
+    expect(p.x).toBe(s.player.x);
+    stepProjectiles(s, .2);
+    expect(p.x).toBeCloseTo(55);
+    const torch = Object.assign(s.lightSources[0]!, { active: true, x: p.x, y: p.y });
+    stepCollisions(s);
+    expect(torch.active).toBe(true);
+    torch.x = 110;
+    stepProjectiles(s, .2);
+    stepCollisions(s);
+    expect(torch.active).toBe(false);
+    expect(p.age).toBeCloseTo(0);
+    expect(p.duration).toBe(duration);
+  }
+});
+
+it("keeps garlic visible between pulses without hitting again", () => {
+  const s = start();
+  s.weapons[0]!.key = "garlic";
+  s.weapons[0]!.cooldownTimer = 0;
+  stepWeaponsFire(s, dt);
+  const torch = Object.assign(s.lightSources[0]!, { active: true, x: 0, y: 0 });
+  stepCollisions(s);
+  expect(torch.active).toBe(false);
+  torch.active = true;
+  stepProjectiles(s, .4);
+  stepCollisions(s);
+  expect(torch.active).toBe(true);
+  expect(s.pools.projectiles.size).toBe(1);
 });

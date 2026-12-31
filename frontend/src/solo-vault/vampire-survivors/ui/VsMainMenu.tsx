@@ -8,6 +8,7 @@ export interface VsMainMenuProps {
   role: SoloRole;
   lang: VsLang;
   busy: boolean;
+  onLanguage: (language: VsLang) => void;
   onStartSolo: () => void;
   onOpenCoop: () => void;
   onOpenPowerUps: () => void;
@@ -21,6 +22,7 @@ export function VsMainMenu({
   role,
   lang,
   busy,
+  onLanguage,
   onStartSolo,
   onOpenCoop,
   onOpenPowerUps,
@@ -83,6 +85,9 @@ export function VsMainMenu({
           </nav>
 
           <div className="vs-menu-pills">
+            <button type="button" className="vs-btn vs-btn--pill" disabled={busy} onClick={() => onLanguage(lang === "vi" ? "en" : "vi")}>
+              {lang === "vi" ? "English" : "Tiếng Việt"}
+            </button>
             <button type="button" className="vs-btn vs-btn--pill" onClick={() => onOpenCompendium("bestiary")}>
               {t.bestiary}
             </button>

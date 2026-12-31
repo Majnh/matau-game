@@ -24,7 +24,7 @@ function getRewardVisual(item: VsChestRewardItem, lang: VsLang) {
     const spec = def?.levels[Math.min(Math.max(0, item.newLevel - 1), (def?.levels.length ?? 1) - 1)];
     return {
       spriteKey: `item_${item.key}`, icon: def?.icon ?? "⚔", name: def?.name ?? item.key,
-      badge: item.kind === "evo" ? (lang === "vi" ? "TIẾN HÓA!" : "EVOLVED!") : `LV ${item.newLevel}`,
+      badge: item.kind === "evo" ? (lang === "vi" ? "TIẾN HÓA!" : "EVOLVED!") : `${lang === "vi" ? "Cấp" : "LV"} ${item.newLevel}`,
       desc: spec?.desc[lang] ?? "",
     };
   }
@@ -32,7 +32,7 @@ function getRewardVisual(item: VsChestRewardItem, lang: VsLang) {
     const def = VS_PASSIVES[item.key];
     return {
       spriteKey: `item_${item.key}`, icon: def?.icon ?? "✦", name: def?.name ?? item.key,
-      badge: `LV ${item.newLevel}`, desc: def?.perLevelDesc[lang] ?? "",
+      badge: `${lang === "vi" ? "Cấp" : "LV"} ${item.newLevel}`, desc: def?.perLevelDesc[lang] ?? "",
     };
   }
   return {

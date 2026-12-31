@@ -33,7 +33,7 @@ export function stepCollisions(s: VsSimState): void {
   for (let i = pPool.size - 1; i >= 0; i--) {
     const p = pPool.items[pPool.ids[i]!]!;
     s.player=s.players[p.owner]!;
-    if (p.age < 0) continue;
+    if (p.age < 0 || (p.damageUntil !== undefined && p.age >= p.damageUntil)) continue;
     for (let t = 0; t < s.lightSources.length; t++) {
       const l = s.lightSources[t]!;
       if (l.active && touches(p, l.x, l.y, 16)) {

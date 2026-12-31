@@ -1,3 +1,4 @@
+import { VsPages } from "./VsPages";
 import { useState } from "react";
 import type { VsProfile, VsStageModifiers } from "../../../contracts/vampire-survivors";
 import { VS_STAGE_MAP, VS_STAGES } from "../data/catalog-stages";
@@ -57,7 +58,7 @@ export function VsStageSelect({ profile, lang, onStart, onBack }: VsStageSelectP
         <div className="vs-shop-layout">
           <div className="vs-panel" style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
             <div className="vs-panel-title">{t.stageSelectTitle}</div>
-            <div className="vs-stage-list">
+            <VsPages lang={lang} cellWidth={336} rowHeight={108} className="vs-stage-list">
               {VS_STAGES.map((st) => {
                 const canPlay = profile.unlockedStages.includes(st.key);
                 const isSelected = selected === st.key;
@@ -107,7 +108,7 @@ export function VsStageSelect({ profile, lang, onStart, onBack }: VsStageSelectP
                   </button>
                 );
               })}
-            </div>
+            </VsPages>
           </div>
 
           <div className="vs-panel vs-panel--dark vs-mod-bar">

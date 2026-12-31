@@ -1,4 +1,5 @@
 import type { VsSimState, VsSimProjectile } from "./sim-types";
+import { advanceFlight, FLIGHT_SECONDS } from "./flight";
 import { blast } from "./combat";
 
 export function touches(p: VsSimProjectile, x: number, y: number, r: number) {
@@ -61,7 +62,13 @@ export function stepProjectiles(state: VsSimState, dt: number): void {
     const id = pool.ids[i]!;
     const p = pool.items[id]!;
     state.player = state.players[p.owner]!;
+    if (p.landingX !== undefined && p.age < -FLIGHT_SECONDS) {
+      p.ownerX = state.player.x;
+      p.ownerY = state.player.y;
+      p.facingX = state.player.facingX;
+    }
     p.age += dt;
+    if (p.landingX !== undefined) advanceFlight(p);
     if (p.age < 0) continue;
     if (p.tickCd > 0) {
       p.tickCd -= dt;
@@ -113,8 +120,9 @@ export function stepProjectiles(state: VsSimState, dt: number): void {
     }
     if (p.orbitRadius > 0) {
       p.orbitAngle += p.orbitSpeed * dt;
-      p.x = state.player.x + Math.cos(p.orbitAngle) * p.orbitRadius;
-      p.y = state.player.y + Math.sin(p.orbitAngle) * p.orbitRadius;
+      const reach = p.orbitRadius * (1 - Math.max(0, 1 - p.age / 0.22) ** 3);
+      p.x = state.player.x + Math.cos(p.orbitAngle) * reach;
+      p.y = state.player.y + Math.sin(p.orbitAngle) * reach;
       continue;
     }
     if (p.kind === "garlic" || p.kind === "soul_eater") {

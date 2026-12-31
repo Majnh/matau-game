@@ -1,3 +1,4 @@
+import { VsPages } from "./VsPages";
 import type { VsCoopHostSnapshot, VsCoopLobbyState } from "../../../contracts/vampire-survivors";
 import { arcanas } from "../data/catalog-arcanas";
 import { VS_CHARACTER_MAP } from "../data/catalog-characters";
@@ -48,7 +49,7 @@ function describeNetChoice(c: VsCoopOverlayView["choices"][number], lang: VsLang
       icon: def?.icon ?? "⚔",
       name: def?.name ?? c.key,
       desc: spec?.desc[lang] ?? "",
-      tag: c.kind === "evo" ? "EVO!" : c.nextLevel <= 1 ? t.newTag : `LV ${c.nextLevel}`,
+      tag: c.kind === "evo" ? "EVO!" : c.nextLevel <= 1 ? t.newTag : `${lang === "vi" ? "Cấp" : "LV"} ${c.nextLevel}`,
     };
   }
   if (c.kind === "passive") {
@@ -58,7 +59,7 @@ function describeNetChoice(c: VsCoopOverlayView["choices"][number], lang: VsLang
       icon: def?.icon ?? "✦",
       name: def?.name ?? c.key,
       desc: def?.perLevelDesc[lang] ?? "",
-      tag: c.nextLevel <= 1 ? t.newTag : `LV ${c.nextLevel}`,
+      tag: c.nextLevel <= 1 ? t.newTag : `${lang === "vi" ? "Cấp" : "LV"} ${c.nextLevel}`,
     };
   }
   if (c.kind === "gold") return { spriteKey: "coin_gold", icon: "🪙", name: lang === "vi" ? "Túi Vàng" : "Coin Bag", desc: t.goldBagDesc, tag: "+25g" };
@@ -207,7 +208,7 @@ export function VsCoopOverlays({
           <div className="vs-turn-timer-fill" style={{ width: `${Math.max(0, Math.min(100, (view.pickerTimeoutSec / 20) * 100)).toFixed(1)}%` }} />
           <span className="vs-turn-timer-text">⏳ {sec}s</span>
         </div>
-        <div style={{ padding: 12, overflowY: "auto", display: "grid", gap: 8, gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 205px), 1fr))" }}>
+        <VsPages lang={lang} cellWidth={215} rowHeight={105} className="vs-upgrades" style={{ padding: 12, overflowY: "auto", display: "grid", gap: 8, gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 205px), 1fr))" }}>
           {isArcana
             ? arcanas.map(([num, name, v, e], id) =>
                 view.arcanas.includes(id) ? null : (
@@ -234,11 +235,11 @@ export function VsCoopOverlays({
                     onClick={() => onChoose(idx, "pick")}
                   >
                     <span>{w?.icon ?? "⚔"} {w?.name ?? key}</span>
-                    <span>LV {lv} → +1</span>
+                    <span>{lang === "vi" ? "Cấp" : "LV"} {lv} → +1</span>
                   </button>
                 );
               })}
-        </div>
+        </VsPages>
       </section>
     </div>
   );

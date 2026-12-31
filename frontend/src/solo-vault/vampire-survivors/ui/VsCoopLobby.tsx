@@ -1,3 +1,4 @@
+import { VsPages } from "./VsPages";
 import { vsError } from "./vs-errors";
 import { useState } from "react";
 import { vsSlotCap, type VsCoopCameraMode, type VsCoopLobbyState, type VsProfile, type VsStageModifiers } from "../../../contracts/vampire-survivors";
@@ -29,6 +30,7 @@ export interface VsCoopLobbyProps {
 export function VsCoopLobby(p: VsCoopLobbyProps) {
   const t = VS_COPY[p.lang];
   const [joinCode, setJoinCode] = useState("");
+  const [settings, setSettings] = useState(false);
   const [copied, setCopied] = useState(false);
 
   if (!p.lobby) {
@@ -124,7 +126,7 @@ export function VsCoopLobby(p: VsCoopLobbyProps) {
       </header>
 
       <div className="vs-screen-body">
-        <div className="vs-coop-shell">
+        <div className="vs-coop-shell" data-settings={settings}>
           {p.error && (
             <div style={{ background: "#7f1d1d", border: "1.5px solid #fca5a5", padding: "5px 10px", fontSize: 12, fontWeight: 800 }}>
               ⚠ {vsError(p.error, p.lang)}
@@ -167,10 +169,13 @@ export function VsCoopLobby(p: VsCoopLobbyProps) {
           </div>
 
           {/* Center Split: Hero Grid + Host Settings */}
-          <div className="vs-coop-main">
+          <button className="vs-btn vs-btn--sm vs-coop-switch" type="button" onClick={() => setSettings(!settings)}>
+            {settings ? (p.lang === "vi" ? "Chọn tướng" : "Heroes") : t.options}
+          </button>
+          <div className="vs-coop-main" data-settings={settings}>
             <section className="vs-panel" style={{ display: "flex", flexDirection: "column", minHeight: 0 }}>
               <div className="vs-panel-title" style={{ fontSize: 15, padding: "6px 10px" }}>{t.coopPickHero}</div>
-              <div className="vs-coop-hero-grid">
+              <VsPages lang={p.lang} cellWidth={86} rowHeight={84} className="vs-coop-hero-grid">
                 {VS_CHARACTERS.map((char) => {
                   const owned = Boolean(p.profile.unlockAll || p.profile.purchasedChars.includes(char.key));
                   const takenBy = p.lobby!.members.find((m) => m.slot !== p.selfSlot && m.charKey === char.key);
@@ -205,7 +210,7 @@ export function VsCoopLobby(p: VsCoopLobbyProps) {
                     </button>
                   );
                 })}
-              </div>
+              </VsPages>
             </section>
 
             <VsCoopHostPanel

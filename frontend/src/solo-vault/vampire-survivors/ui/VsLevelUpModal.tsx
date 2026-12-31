@@ -79,6 +79,7 @@ export function VsLevelUpModal({
         {(heroSpriteKey || stats) && (
           <aside className="vs-lvl-left">
             <VsHeroLoadoutCard
+              lang={lang}
               heroSpriteKey={heroSpriteKey}
               heroName={heroName}
               level={level}
@@ -92,8 +93,13 @@ export function VsLevelUpModal({
         <div className="vs-lvl-center-wrap">
           {ribbon}
           <div className="vs-panel vs-modal-card" style={{ width: "min(540px, 100%)" }}>
-            <div className="vs-panel-title">
-              {turnLabel ?? t.levelUpTitle} <span style={{ color: "#ffef62", fontSize: "0.82em" }}>LV {level}</span>
+            <div className={banishMode ? "vs-panel-title vs-banish-title" : "vs-panel-title"}>
+              {banishMode ? <>🚫 {t.banishModeOn}</> : (
+                <>
+                  {turnLabel ?? t.levelUpTitle}{" "}
+                  <span style={{ color: "#ffef62", fontSize: "0.82em" }}>{lang === "vi" ? "Cấp" : "LV"} {level}</span>
+                </>
+              )}
             </div>
 
             {typeof timeoutSec === "number" && (
@@ -106,6 +112,7 @@ export function VsLevelUpModal({
             {/* Mobile-only compact hero+loadout strip when left sidebar is hidden */}
             <div className="vs-hl-mobile-only">
               <VsHeroLoadoutCard
+                lang={lang}
                 heroSpriteKey={heroSpriteKey}
                 heroName={heroName}
                 level={level}
@@ -114,12 +121,6 @@ export function VsLevelUpModal({
                 compact
               />
             </div>
-
-            {banishMode && (
-              <div style={{ background: "#7f1d1d", color: "#fecaca", padding: "6px 12px", fontSize: 12, fontWeight: 800, textAlign: "center" }}>
-                🚫 {t.banishModeOn}
-              </div>
-            )}
 
             <div className="vs-lvl-list">
               {choices.map((opt, idx) => {
@@ -150,8 +151,8 @@ export function VsLevelUpModal({
                       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6, flexWrap: "wrap" }}>
                         <span style={{ fontWeight: 800, fontSize: 14.5, color: "#ffffff" }}>{meta.name}</span>
                         <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-                          {opt.isNew ? <span className="vs-tag vs-tag--new">{t.newTag}</span> : opt.kind === "weapon" || opt.kind === "passive" ? <span className="vs-tag vs-tag--lv">LV {opt.nextLevel}</span> : null}
-                          {isReady && <span className="vs-tag vs-tag--evo">⚡ {t.evoReady}</span>}
+                          {opt.isNew ? <span className="vs-tag vs-tag--new">{t.newTag}</span> : opt.kind === "weapon" || opt.kind === "passive" ? <span className="vs-tag vs-tag--lv">{lang === "vi" ? "Cấp" : "LV"} {opt.nextLevel}</span> : null}
+                          {isReady && <span className="vs-tag vs-tag--evo" aria-label={t.evoReady}>⚡ <span>{t.evoReady}</span></span>}
                         </span>
                       </div>
 
@@ -159,9 +160,9 @@ export function VsLevelUpModal({
 
                       {evo && (
                         <div className="vs-evo-inline">
-                          <span style={{ color: "#ffef62" }}>evo:</span>
+                          <span style={{ color: "#ffef62" }}>{lang === "vi" ? "Tiến hóa" : "Evo"}</span>
                           {evo.ingredients.map((ing, i) => (
-                            <span key={ing.key} className={ing.owned ? "vs-evo-part vs-evo-owned" : "vs-evo-part"}>
+                            <span key={ing.key} title={ing.name} className={ing.owned ? "vs-evo-part vs-evo-owned" : "vs-evo-part"}>
                               {i > 0 && <span className="vs-evo-op">+</span>}
                               <VsSpriteIcon spriteKey={`item_${ing.key}`} size={16} />
                               <span>{ing.name}</span>
@@ -181,7 +182,7 @@ export function VsLevelUpModal({
                 );
               })}
               <div style={{ textAlign: "center", fontSize: 11.5, color: "#e5e8f8", marginTop: 2, opacity: 0.9 }}>
-                {lang === "vi" ? "Tăng May mắn (Luck) để có cơ hội nhận 4 lựa chọn." : "Increase your Luck for a chance to get 4 choices."}
+                {lang === "vi" ? "Tăng May mắn để có cơ hội nhận 4 lựa chọn." : "Increase your Luck for a chance to get 4 choices."}
               </div>
             </div>
 

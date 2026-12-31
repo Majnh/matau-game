@@ -100,6 +100,7 @@ function LoadoutRow({ items, defaultMax }: { items: readonly VsHudSlotItem[]; de
 
 /** Exact Image-4 Top-Left Grey Box: Hero Sprite + Owned Weapons & Passives with Checked Level Boxes */
 export function VsHeroLoadoutCard({
+  lang,
   heroSpriteKey,
   heroName,
   level,
@@ -109,6 +110,7 @@ export function VsHeroLoadoutCard({
 }: {
   heroSpriteKey?: string;
   heroName?: string;
+  lang: "vi" | "en";
   level: number;
   weapons: readonly VsHudSlotItem[];
   passives: readonly VsHudSlotItem[];
@@ -124,7 +126,7 @@ export function VsHeroLoadoutCard({
               {heroName ?? "Hero"}
             </div>
             <div style={{ fontSize: 12, fontWeight: 700, color: "#ffef62", textShadow: "1px 1px 0 #14151c" }}>
-              LV {level}
+              {lang === "vi" ? "Cấp" : "LV"} {level}
             </div>
           </div>
         </div>

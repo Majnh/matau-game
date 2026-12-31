@@ -1,4 +1,5 @@
 import { buildRunSummary } from "../engine/sim-progression";
+import { inFlight } from "../engine/flight";
 import { VS_STAGES } from "../data/catalog-stages";
 import { VS_WEAPONS } from "../data/catalog-weapons";
 import type { VsSimState } from "../engine/sim-types";
@@ -62,7 +63,7 @@ export class SnapshotEncoder {
     }
     for(let i=0;i<p.size;i++) {
       const v=p.items[p.ids[i]!]!;
-      if(v.age<0 || !visible(s,v.x,v.y,120+v.radius))continue;
+      if((v.age<0 && !inFlight(v)) || !visible(s,v.x,v.y,120+v.radius))continue;
       projectiles.push(v.id,weapons.indexOf(v.kind),round(v.x),round(v.y),round(v.angle*180/Math.PI),round(v.radius));
       const previous=this.ages.get(v.id);
       if(!delta || previous===undefined || v.age<previous || (v.age<=0.05 && s.modal==="NONE"))
